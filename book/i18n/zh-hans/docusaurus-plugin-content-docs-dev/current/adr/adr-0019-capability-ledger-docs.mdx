@@ -1,0 +1,84 @@
+---
+sidebar_label: 0019 - 能力账本与设备支持文档
+sidebar_position: 19
+rstsr_meta:
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
+---
+
+# ADR 0019 - 设备支持文档的能力账本
+
+*记录于 2026-12-16；独立评审尚待最终维护者验收。*
+
+## 背景
+
+RSTSR 以同一套 API 表面面向多种具体设备类型：串行 CPU 参考设备、Faer、六种 CPU BLAS 库（`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML`、`DeviceAccelerate`）、CUDA 与 HIP，以及诸如页锁定（pinned）主机内存的传输端点。某一 API 形式能做什么，随具体设备类型与调用形式而异：部分设备没有实现，路由与运行时要求各不相同，有些后端只支持某个形式族的一部分（例如 KML 仅支持 2-D 形式 `eigvalsh`，Faer 缺少广义形式 `eigvalsh`）。验证证据是另一项独立事实：CPU CI 运行部分后端，其他后端由人工验证，GPU 测试套件只在 CI 中编译，没有硬件运行器。
+
+目前这些支持信息分散在手写 readme、设备 crate 页面与 book 散文中。各个副本会与代码和测试产生漂移，而遗漏某设备与不支持某设备无法区分。有两个结构性事实使得手写条目页面不足：docs.rs 构建只编译某个 feature 子集，其实现者列表并非完整设备列表；而 book 是另一个独立构建，无法充当 API 页面的权威来源。比较设备的读者，以及询问某形式在给定设备上是否可用的机器消费者，需要同一份带版本、有证据支撑的答案。
+
+## 决策
+
+### 1. 一份随仓库签入的能力账本是唯一事实来源
+
+设备支持记录在一份随仓库签入、带版本化 schema 的结构化能力账本中。事实单元是**语义 API 形式 × 具体设备类型**的一条记录。每条记录携带稳定的标识与 API/形式键、确切的具体设备类型、实现状态、路由、验证、结构化条件、生命周期、证据，以及任何缺口或条件的原因。快照元数据——schema 版本、工作区版本、源码 commit 与日期、纳入范围、参考版本 pin——与数据一同审校，并随生成器版本化。trait 实现与测试为账本提供种子，但不替代账本；发现实现却没有记录时，只作为候选报告，而不作为支持状态发布。`DeviceCpu`、`DeviceBLAS` 等依赖 feature 的别名会解析为具体类型，永不作为账本行。
+
+### 2. 公开设备类别、后端细节与封闭词表
+
+公开呈现恰好使用五种设备类别：**Serial**、**Faer**、**CPU BLAS**、**CUDA**、**HIP**。CPU BLAS 是一个公开类别；摘要视图保持紧凑（rustdoc/facade 投影中每个类别一行，book 详情页则为按形式分组的多行），其具体后端仍是独立的账本记录，并在证据或行为存在差异之处暴露，包括 CPU BLAS 详情视图。分组类值绝不意味着其下各具体后端具有一致的实现或验证；当类别摘要排除某个后端缺口（例如 KML 省略 stacked `eigvalsh`）时，摘要须显式说明该排除，并将其状态限定于列出的可用形式。
+
+实现状态与验证是两套独立的封闭词表。
+
+- **状态**：`implemented`、`conditional`、`not implemented`、`not applicable`。状态只陈述可调用性；它不意味着运行时验证、数值等价或性能。`conditional` 指明路由存在但调用可能被拒绝的运行时条件；`not implemented` 表示该语义形式不存在可用路由——要么没有 trait 实现（通常为编译期失败），要么存在明确命名的运行时拒绝（例如 KML 仅支持 2-D 的 `eigvalsh` 拒绝堆叠输入），且须记录其失败模式；`not applicable` 表示该操作对该设备角色没有意义。形式相关的差异拆分到不同记录，而不是压缩为一个 `partial` 状态。
+- **验证**：`runtime-CI`、`runtime-manual`、`host-CI-only`、`compile-only`、`not verified`。`runtime-CI` 表示测试在 CI 中与匹配硬件上实际运行；`runtime-manual` 要求记录主机/设备、后端/库版本、日期、commit 与复现命令；`host-CI-only` 涵盖仅主机侧逻辑而无设备执行；`compile-only` 表示已编译但未执行；`not verified` 表示没有在明确层级上记录的证据。`compile-only` 与 `host-CI-only` 不是运行时验证。“not tested” 不是词表 token，无限定的 “supported” 也不是状态：“officially supported” 是由策略推导出的表述（已为文档化形式实现、条件与失败模式均有文档、在明确层级具备运行时证据），叠加在事实之上。
+
+路由（专用、通用、回退链、组合、模拟）、条件（feature/crate、运行时库、硬件、dtype、shape、layout、计算策略、工作区）、生命周期（活跃、弃用、移除）与证据（源码、测试、CI 层级、人工记录、豁免）各自独立成字段。`DeviceCudaPinned` 之类的传输端点没有计算操作 trait：对计算操作，其状态是 `not applicable` 而非 `not implemented`，其传输角色另行记录。
+
+### 3. 一份账本生成随仓库签入的 rustdoc、book 与机器视图
+
+三份投影由同一批记录确定性生成并签入：
+
+- **rustdoc**：full 级锚点的 `# Device support` 块与不依赖 feature 的 `rstsr::device_support` facade 页面，在发布前物化到手写或生成的 Markdown 中；绝不在 docs.rs 构建时解析。两者都是简明摘要投影：API 块一行简短的调用方可见可用性说明，facade 一行不依赖 feature 的可用性/验证陈述；每个 API 一张五行的 `Device | Available forms | Status | Verification` 表格（行按公开类别顺序，Device 单元链接类别详情页）；至多四条覆盖重要例外的简短说明；以及指向 book 详情页与机器 JSON 的链接。facade 在链接到确切版本 API 锚点的标题下携带同样的两张表与共享说明。两者不携带快照版本/日期/源码 commit、完备性或 reviewed 状态样板，因为 docs.rs 已提供版本上下文；审校的快照/来源信息与参考版本 pin 保留在 book 详情页、`capabilities.json` 与人工证据中。路由、逐形式条件、证据 ID、完整人工日志、账本计数与图例不在 rustdoc 中重复。
+- **book**：双语、设备优先的页面——一个索引加各设备视图，并有 CPU BLAS 详情——以及不依赖 feature 的 facade 设备支持页面。book 设备页是逐形式权威详情视图：逐形式状态/路由/验证、条件、证据、人工日志、KML 例外、表格标题与图例都在这里。生成的 book 页面为 Markdown 优先的 MDX：带纯文本标题的 Markdown 表格、显式标题锚点、相对 Markdown 链接与 Docusaurus admonition。仅当需求无法用 Markdown 表达时才输出 HTML/JSX；静态能力 JSON 通过 `pathname:///data/capabilities.json` 链接。
+- **机器**：带版本的能力 JSON，包含解析后的记录、图例、计数、快照元数据与校验和。
+
+生成离线、确定性，且不引入新的 npm 依赖；快照版本、commit 与日期是审校输入，绝不取自墙钟时间或环境 `HEAD`。harness 校验 schema 封闭性、唯一 ID、API 与设备引用、逐后端覆盖、原因必填、证据路径、CI 与运行时规则、人工运行元数据、不得出现 `/latest` 链接与工作区本地路径，并检查签入产物是否最新。CI 会在产物过期时失败，因此能力变更与其账本记录必须一起落地。生成文件与标记区域绝不手改；编辑点是账本或生成器。
+
+### 4. API 与 facade 块是自包含的摘要
+
+生成的块遵循 skill `api-doc-conventions`：位于行/列主序提示之后、重载/参数之前；无论 docs.rs feature 集如何都涵盖全部五个公开设备类别；并陈述调用方可见的可用性契约、验证层级与重要例外，无需 docs.rs 解析账本。生成布局以摘要为先：一行简短的调用方可见可用性说明（例如 `Availability and verification across all public device classes.`），一张按公开类别顺序排列的五行的 `Device | Available forms | Status | Verification` Markdown 表格，以及至多四条简短说明。Device 单元链接类别详情页且只写类别名；Available forms 使用人类可读形式，而非 form-key × device 展开；Status 与 Verification 是纯文本封闭词表 token。不设 Route 列，也不设完整的状态/路由/验证图例。说明覆盖相关 Faer 省略项，并对 `eigvalsh` 说明 standard 形式接受只读/owned 输入、不接受 mutable 视图（`eigh` 说明保持不变）；CPU BLAS 逐后端验证以及 KML stacked `eigvalsh` 例外（CPU 的可用形式单元显式排除 KML stacked 形式，状态仅适用于列出的可用形式）；CUDA/HIP 求解器运行时与 2-D builder/子集条件；以及固定传输端点 `not applicable`（绝非 `not implemented`）。对 `eigh`，Faer 只列 standard 与 generalized，CPU 列全部四种形式，CUDA/HIP 列全部四种且为 conditional；对 `eigvalsh`，Faer 只列 standard 2-D/stacked，CPU 列全部可用形式并排除 KML stacked，CUDA/HIP 列全部五种且为 conditional。facade `rstsr::device_support` 页面在链接到确切版本 API 锚点的标题下使用同样的行构成两张表，配一行不依赖 feature 的可用性/验证陈述（无快照/reviewed 样板）、四条共享说明与 book/JSON 链接；它不携带具体设备注册表、源码引用清单、人工日志、证据注册表或重复图例。
+
+此处的“自包含”指摘要陈述设备可用性、验证与重要例外，docs.rs 读者无需账本；并不意味着把每条路由、条件、证据 ID 或人工命令都复制进 rustdoc，也不意味着携带快照版本/日期/源码 commit、完备性或 reviewed 状态样板：docs.rs 已提供版本上下文，审校的快照元数据、参考版本 pin 与人工证据保留在 book 详情页、`capabilities.json` 与证据记录中。逐形式状态/路由/条件/证据、人工日志与逐表图例仍以链接的 book 详情页为权威，完整记录集仍保存在 `capabilities.json`。避免重复细节：不要在标题、表格与说明之间重复快照/reviewed 元数据、账本计数、证据 ID、完整人工日志、穷举路由定义或同一条件；这并不移除锚点文档其他位置中必要的可调用性、错误、所有权、布局或示例契约。绝不从 docs.rs feature 推断缺失，minimal 级变体链接到锚点的块而非重复它。API 链接使用从根 `Cargo.toml` 工作区版本派生的确切版本，绝不用 `/latest`；未发布版本标记为不可用/未发布，而不是悄悄链接另一版本。详细的设备 API 契约仍归设备 crate 所有。
+
+### 5. 英文为规范源；zh-hans 在同一变更中保持同步
+
+英文 book 为规范源。`book/docs/` 或 `book/dev/` 下每个新增或改动的已发布英文页面，必须在同一变更中创建或更新其映射的 zh-hans 对应页；从未有过翻译的未触碰旧页面不追溯要求。生成的表格在共享事实上本地化标签、标题与图例：数字、状态、行键、锚点与链接在两种语言间保持一致，译文永不成为独立的事实来源。基于 diff 的翻译检查要求改动的英文页面相对某个 git 基线有改动或新增的对应页；语义翻译评审仍是评审门禁，而非脚本裁决。生成的 book 页面在两种语言间共享相同的 Markdown 结构（标题、锚点、Markdown 表格、相对链接与 `pathname:///data/capabilities.json`）；harness 校验拒绝不必要的 HTML/JSX，并检查表格/行/链接一致性。rustdoc 的 API/facade 摘要投影是英文 rustdoc 页面；它们链接本地化 book 详情页与共享 JSON，不携带独立语言版本。
+
+### 6. 来源、评审与验收
+
+book 元数据必须真实。`rstsr_version` 是根 `Cargo.toml` 中的文档化源码基线（接受预发布版本）；`date` 记录内容变更，`reviewed` 单独记录评审状态。生成的 book 页面与 `capabilities.json` 从审校快照与工作区版本生成元数据；rustdoc 的 API/facade 摘要不携带快照/reviewed 元数据（docs.rs 已提供版本上下文）。`ai_generated` 与 `translated` 如实反映页面如何产生。在这些条件下允许 AI 起草与编辑 book 或 API 散文：真实的来源标注、针对账本/源码/测试对每项能力声明做独立语义评审，以及最终维护者验收。当独立评审或维护者验收尚待完成时，`reviewed` 保持 `partial`；作者不得把自己尚未评审的页面标为 `reviewed: true`。
+
+## 备选方案
+
+- **在各 readme、设备页面与 book 页面分别手写支持表。** 否决：事实在各表面重复、立即漂移，且无法携带逐后端证据或新鲜度检查。由于没有单一记录拥有该声明，book 与 docs.rs 视图已经与源码不一致。
+- **在 docs.rs 构建时从 docs.rs 构建或 trait 实现推断支持。** 否决：docs.rs 只编译一个 feature 子集，且看不到 book 或账本；据此推断缺失会发布错误的 “not implemented” 声明，而仅有 trait 存在也无法提供路由、条件或验证。rustdoc JSON 与测试清单是验证种子，不是设备声明的来源。
+- **仅按设备类别粒度维护账本。** 否决：把 CPU BLAS 合并为一条事实行会抹去真实的逐库差异（KML 仅 2-D 的 `eigvalsh`、不同的运行时库与证据），并会让类别行暗示一致的官方支持。类别仍只是呈现视图。
+- **以宽幅函数 × 设备矩阵作为规范 book 视图。** 否决：它无法展示形式、路由、验证或原因，且双向增长后变得难以阅读；设备页面为主，小索引为辅，完整数据由 JSON 承载。
+- **单一 `supported`/`partial` 状态词表。** 否决：它混淆实现、验证与条件，招致无限定的支持声明，并掩盖证据是运行时、仅编译还是缺失。分离的封闭状态与验证词表让每项事实都可核查。
+- **先手写 book 镜像、以后再脚本化生成**（NumPy 差异先例）。否决：形式 × 设备表面是结构化的，且会立即漂移，从一开始就生成比审计手工镜像更省成本。
+- **在 docs.rs 构建时从账本解析生成块。** 否决：docs.rs 没有 book、账本或网络访问；要让 API 页面自包含且可渲染，块必须随仓库签入。
+- **允许翻译滞后或维护独立的译文事实。** 否决：中文页面会成为第二份过时的事实来源。在同一变更中基于共享生成事实本地化标签，可让同步成本低且便于评审。
+- **向状态词表加入 `preview` 或其他稳定性状态。** 否决：预发布与稳定性是版本/发布事实，不是设备实现状态；它们应归入版本横幅与显式稳定性元数据。
+
+## 后果
+
+- 能力变更只有一条更新路径：修改代码与测试、更新账本记录（含证据与原因）、运行 `npm run docs:generate`、一起评审账本与生成 diff、翻译改动的英文页面，并运行各项检查。有代码实现而无账本记录，或签入块过期，都是 CI 失败，而不是无声的文档缺口。
+- 账本成为类代码的评审表面：评审者同时检查记录及其生成的视图。生成只证明与账本一致，并不证明账本为真，因此证据与独立语义评审仍然必需。
+- 新增设备或 API 族需要设备注册表条目、形式记录、证据与设备页面，而不仅是 trait 实现。详细后端行为仍由设备 crate 拥有，通过链接引用而非复制到每个条目页面。
+- book 与 API 视图中的设备支持是带版本的：`rstsr_version` 在 book 页面与 JSON 中跟踪根 `Cargo.toml` 的工作区基线，生成的 book 页面显示版本与快照日期，rustdoc 摘要不携带快照元数据（docs.rs 已提供版本上下文），链接指向确切版本的 API 文档。未发布版本必须标注，而不是通过 `/latest` 链接；发布门禁会重新检查版本标签与链接。历史 ADR 元数据不被改写。
+- API 文档策略的范围在概念上与表面无关：`rstsr-core` 与 `rstsr-linalg-traits` 是目前强制执行的表面；设备 crate 在生成块对其文档具有规范力之前先采纳该策略。在文档活动或变更触及之前，既有未触碰的 linalg 函数不追溯要求具备 `doc_draft` 孪生测试。
+- 下列当前实现路径是上述角色的后果，可在不改动决策的情况下演进：`book/docs-harness/` 下的 harness（schema、账本数据、locale、渲染器、测试）；`rstsr-linalg-traits/src/docs/` 下的手写 linalg Markdown 及带标记的生成区域；`rstsr/src/docs/device_support.md` 的 facade 设备支持文档；`book/docs/reference/device-support/` 下的 book 页面及映射的 zh-hans 页面；`book/static/data/capabilities.json` 的机器 JSON。schema 字段名属于实现细节；单一来源、证据真实性、生成与评审不变量则不是。
+- 在账本覆盖全部 API 族之前，生成页面声明其范围与完整性；记录范围之外的 API 不意味着不支持。扩展覆盖只需添加记录并运行同一套生成，无需第二套机制。
+- 允许 AI 辅助文档，但不允许自证：页面携带真实来源标注，在独立评审与维护者验收之前保持 `reviewed: partial`；能力声明的强度绝不超过记录证据所支持的范围。

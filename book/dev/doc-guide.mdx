@@ -2,10 +2,10 @@
 sidebar_label: Documentation Guide
 sidebar_position: 3
 rstsr_meta:
-  date: 2026-08-04
-  rstsr_version: "0.7.9"
-  ai_generated: translated
-  translated: zh-hans
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -13,6 +13,10 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 # Documentation Guide
 
 Here we discuss the conventions and guidelines for the RSTSR documentation project.
+The operational policy for editing book pages, capability tables, translations
+and the docs harness is skill `book-doc-conventions`
+(`rstsr-agents/skills/book-doc-conventions/SKILL.md`); this guide explains the
+mechanics and page conventions.
 
 ## Building the Documentation
 
@@ -30,11 +34,44 @@ npm run clear                    # clear the .docusaurus cache (fixes stale buil
 npm run write-translations -- --locale zh-hans   # regenerate i18n JSON files
 ```
 
+The docs harness adds the following commands, also run in the `book/` directory:
+
+```bash
+npm run docs:generate            # regenerate checked-in API device blocks, book device pages and capability JSON from the ledger
+npm run docs:check               # validate the ledger and fail if generated output is stale
+npm run docs:test                # run the docs-harness tests
+npm run docs:translations -- --base <git-base>   # require a mapped zh-hans counterpart for each changed English docs/dev page
+npm run docs:release             # post-publication gate: exact version, docs.rs targets and targeted API content
+```
+
+`docs:generate`, `docs:check`, `docs:test`, `docs:translations` and the book
+build stay offline and are pre-merge checks. `docs:release` is a separate
+post-publication release gate: it checks the exact workspace version, docs.rs
+targets and targeted API content, and is the only docs command that may use
+the network.
+
 ## Documentation Translation and Paths
 
-The default language of the documentation is English (en). We also provide a Simplified Chinese (zh-hans) version.
+The default language of the documentation is English (en); English is the
+canonical source. We also provide a Simplified Chinese (zh-hans) version.
 - The source files for the English documentation are located in the `docs` and `dev` directories.
 - The Chinese documentation uses Docusaurus i18n, and its source files are nested deeper in the directory hierarchy, specifically under `i18n/zh-hans/docusaurus-plugin-content-docs/current` and `i18n/zh-hans/docusaurus-plugin-content-docs-dev/current`.
+- Developer ADR pages under `dev/adr/` are symlinks to `rstsr-agents/adr/`; their translations live under `i18n/zh-hans/docusaurus-plugin-content-docs-dev/current/adr/`.
+
+English is authored first. Every new or changed English page in the published
+book (`docs/` or `dev/`, including developer pages when touched) must have its
+mapped zh-hans counterpart added or updated in the same change. Untouched pages
+that never had a translation are not retroactively required. Translation
+content must be in parity and must not lag the English source; Chinese may keep
+English for technical terms or add English annotations in parentheses.
+Generated capability pages and tables are emitted in both locales from the same
+ledger: labels, captions, column headers and legends are localized, while
+facts, status and verification tokens, versions, links, row keys and explicit
+anchors stay identical. A translation never becomes an independent source of
+facts.
+
+Use `npm run docs:translations -- --base <git-base>` to check the same-change
+requirement; semantic translation review remains a review responsibility.
 
 ## mdx Metadata
 
@@ -46,20 +83,93 @@ sidebar_label: # string, title of the page
 sidebar_position: # numeric, index of the page in the sidebar
 description: # string, short SEO description
 rstsr_meta:
-  date: # YYYY-MM-DD, the date when the page was last updated
-  rstsr_version: # major.minor.patch, Version of rstsr when the page was last updated
+  date: # YYYY-MM-DD, when the page content was last changed or reviewed
+  rstsr_version: # string, the documented source baseline, e.g. "0.11.0-alpha.1"; from root Cargo.toml
   ai_generated: # true/false/partial/translated
-  translated: # en/zh-hans
+  translated: # en/zh-hans; source language, on translated pages only
   reviewed: # true/false/partial
 ---
 ```
 
 Although all the metadata fields above are optional, we recommend including at least the following fields:
 - `sidebar_label` and `sidebar_position` must be included.
-- `date` and `rstsr_version` are recommended.
-- Currently, except for the case of translation, it is not recommended to use AI to directly generate documentation.
-  - For `ai_generated: translated`, this means the document was translated from a human-written or partially human-written source, and the source language of the translation must be indicated in the `translated` field (en/zh-hans).
+- `rstsr_meta` should be included; `date`, `rstsr_version`, `ai_generated` and `reviewed` are recommended or required wherever the page makes factual claims.
+- `date`, `rstsr_version` and `reviewed` are separate facts. `rstsr_version` accepts prerelease versions and identifies the documented source baseline; read it from the workspace version in root `Cargo.toml` and do not hand-maintain a stale value. `date` records when the page content changed or was reviewed, and `reviewed` records the review state separately. Historical ADR metadata is not rewritten.
+- AI drafting and editing of book prose are allowed. The condition is truthful provenance (`ai_generated`, `translated`, `reviewed`), independent semantic review of factual claims, and final acceptance by the maintainer. Do not label an AI-drafted or AI-edited page as human-written, and do not mark `reviewed: true` before review.
+  - `ai_generated`: `true` (AI-drafted), `false` (human-written), `partial` (mixed human/AI or AI-edited), `translated` (translated from the source named in `translated`).
+  - `translated`: on translated pages, the source language (`en` for zh-hans pages); omit it on canonical English pages.
+  - `reviewed`: `true` after review is complete, `false` when not reviewed, `partial` while independent review or final maintainer acceptance is pending. New AI-authored or AI-edited pages normally use `reviewed: partial` until review and acceptance finish.
+- Mapped zh-hans pages mirror `date`, `rstsr_version` and `reviewed`, and set `ai_generated: translated` with `translated: en`.
 - Other fields may be included selectively depending on the actual situation.
+
+## Capability Ledger and Generated Pages
+
+Device support is not hand-written per page: a checked-in capability ledger
+under `book/docs-harness/data/` is the source of truth, and the docs harness
+under `book/docs-harness/` validates it and generates every derived view.
+Schema, vocabulary and renderer details are in `book/docs-harness/README.md`
+and `book/docs-harness/schema.json`; the architecture is recorded in ADR-0019.
+The operational rules for editing and reviewing these views are skill
+`book-doc-conventions`.
+
+Current generated outputs are:
+
+- the `# Device support` blocks in API Markdown, checked in before publication and freshness-checked;
+- the feature-independent facade page `rstsr/src/docs/device_support.md`;
+- the bilingual device-first pages under `book/docs/reference/device-support/` (index, per-device pages, CPU BLAS detail) and their mapped zh-hans pages;
+- the machine record `book/static/data/capabilities.json`.
+
+Do not hand-edit generated pages, generated regions, or the JSON. Edit the
+ledger data or the generator/locale source, run `npm run docs:generate`, review
+the generated diff, and verify with `npm run docs:check`. Generation is
+deterministic and offline; the snapshot version, commit and date are curated
+inputs, not wall-clock time or ambient `HEAD`.
+
+Device facts use five public classes - Serial, Faer, CPU BLAS, CUDA, HIP - with
+the concrete backend as the factual unit; CPU BLAS grouping is presentation
+only. Implementation status (`implemented`, `conditional`, `not implemented`,
+`not applicable`), route, verification (`runtime-CI`, `runtime-manual`,
+`host-CI-only`, `compile-only`, `not verified`), conditions, lifecycle and
+evidence are separate facts. Do not infer absence from docs.rs features, and do
+not present the device list of a particular docs.rs build as the full list. API
+links point to the exact workspace version on docs.rs, never `/latest`; an
+unpublished version is labelled unavailable/unreleased instead of linking
+another version.
+
+## Self-Describing Tables and Stable Anchors
+
+Capability and support tables must carry their own context: a caption and
+lead-in naming subject, scope, version/snapshot and assumptions; an explicit
+row key; a local legend defining every status/verification token or
+abbreviation; no blank cells, merged cells, or colour-/glyph-only meaning; one
+fact per cell with status, route, verification and conditions kept separate; a
+declared completeness state; stable row IDs; and provenance linking the machine
+record and snapshot. Keep tables narrow: per-device pages are primary, the
+function × device index is secondary, and CPU BLAS details expose per-backend
+differences (for example KML's 2-D-only `eigvalsh` and Faer's missing
+generalized `eigvalsh`).
+
+Stable anchors are explicit anchors. Heading numbers are injected at build time
+by `book/src/remark-heading-numbering.js`, and anchor IDs derive from the
+numbered heading text, so inserting a section renumbers later anchors and
+breaks deep links. Do not cite section numbers as identity. Give linked
+headings and tables an explicit MDX anchor (`## Title {#stable-id}`), keep the
+same anchor in both locales, and preserve page URLs with redirects when moving
+pages. The API `# Device support` heading is a documented anchor.
+
+## Review and Acceptance
+
+Generation proves consistency with the ledger, not that the ledger is true.
+Every capability claim - implementation status, route, verification, conditions,
+failure modes, numerical caveats, version labels, captions, legends and
+completeness - needs independent semantic review against the ledger, source and
+tests. Translations need independent semantic parity review; the translation
+command only detects presence/change. AI drafting and editing are allowed under
+truthful provenance, independent semantic review, and final maintainer
+acceptance. Record `reviewed: partial` until independent review and final
+acceptance are complete; authors do not mark their own unreviewed page
+`reviewed: true`. Post-publication version/docs.rs/API-content checks belong to
+the separate `npm run docs:release` gate, not to pre-merge checks.
 
 ## Embedding Source Code
 
@@ -163,9 +273,15 @@ The Ferris icons we support are:
 
 For the documentation content, please try to perform the following checks. This may also help better regulate AI-generated documentation.
 
-- [ ] Include an appropriate yaml header in the mdx document; `sidebar_label` and `sidebar_position` must be included, and some options of `rstsr_meta` are recommended.
-- [ ] If you generate the documentation in one language (native en or i18n zh-hans), please generate the corresponding translation file in the appropriate location. The content of the translation file needs to correspond one-to-one with the source document (it is allowed to use English in the Chinese version for terms that are difficult to translate or are customary, or to add English annotations in parentheses).
+- [ ] Include an appropriate yaml header in the mdx document; `sidebar_label` and `sidebar_position` must be included, and the `rstsr_meta` fields (`date`, `rstsr_version`, `ai_generated`, `reviewed`; `translated` on translations) are truthful and current. `rstsr_version` matches the workspace version in root `Cargo.toml`; prerelease versions are accepted.
+- [ ] If you generate or edit the documentation in one language (native en or i18n zh-hans), generate or update the corresponding translation file in the appropriate location in the same change. The content of the translation file needs to correspond one-to-one with the source document (it is allowed to use English in the Chinese version for terms that are difficult to translate or are customary, or to add English annotations in parentheses), and generated tables localize labels over shared facts.
+- [ ] If a generated capability page, API block or table changed, edit the ledger or generator and regenerate; do not hand-edit generated files. Run `npm run docs:generate`, `npm run docs:check`, `npm run docs:test`, and `npm run docs:translations -- --base <git-base>`.
+- [ ] Check tables and anchors: caption, scope/version, row keys, local legend, no blank or visual-only cells, declared completeness, provenance, and explicit stable anchors (`{#...}`) for linked headings.
+- [ ] Complete independent semantic review and translation review; leave `reviewed: partial` until final maintainer acceptance. Do not claim "tested", "verified" or "supported" beyond the recorded evidence.
 - [ ] Run `npm run build` to confirm whether the compiled documentation has any warnings. We require the documentation build to have no warnings. If resolving a warning requires editing non-documentation configuration files such as json, js, or css, please be extra careful.
+
+The post-publication release gate is `npm run docs:release`; it is not part of
+the pre-merge checklist.
 
 For cases where new code examples need to be introduced, you can refer to the following workflow.
 - [ ] Create a new Rust test file in the crates under the `listings` directory (the default feature is under `listings/features-default/tests`). Considering the file indexing rule, please ensure that the file name you create is unique under the `listings` directory.

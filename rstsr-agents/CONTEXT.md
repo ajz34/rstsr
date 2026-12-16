@@ -97,6 +97,60 @@ The planned retrofit of rstsr-core docstrings to this policy, in batches
 (`plans/2026-09-api-doc-campaign.md`). Policy is binding-on-touch outside the
 campaign; the campaign is the only vehicle for wholesale rewrite.
 
+### Device capability documentation
+
+Vocabulary for the capability ledger and the generated device-support views
+(ADR-0019); the Full tier includes the generated device-support block below.
+
+**Capability ledger**:
+The checked-in structured source of truth for device support: one record per
+semantic API form × concrete device type, carrying implementation status,
+route, verification, conditions, lifecycle, evidence and snapshot metadata.
+Trait impls and tests seed it; it is curated and validated, and it generates
+the rustdoc blocks, book views and capability JSON. *Avoid:* "support table",
+"device matrix" (those are views of the ledger); "capability database".
+
+**Device class**:
+One of the five public presentation labels: Serial, Faer, CPU BLAS, CUDA, HIP.
+A class is a view grouping, not the factual unit; CPU BLAS is one class and one
+normal table row, with its concrete backends underneath. *Avoid:* "device
+family", "backend class".
+
+**Concrete device type**:
+A concrete public Rust device type implementing the device traits (for example
+`DeviceCpuSerial`, `DeviceFaer`, `DeviceOpenBLAS`, `DeviceKML`, `DeviceCuda`,
+`DeviceHip`), and the factual unit of a capability record. Feature-dependent
+aliases such as `DeviceCpu` and `DeviceBLAS` resolve to concrete types and are
+never ledger rows. *Avoid:* "backend" (ambiguous with the vendor library), "device" alone.
+
+**Transfer endpoint**:
+A concrete device type that owns or moves memory but implements no compute
+operation traits (for example pinned host memory such as `DeviceCudaPinned`).
+For compute operations its status is `not applicable`, not `not implemented`;
+its transfer role is recorded separately in the ledger. *Avoid:* treating it
+as a compute device.
+
+**Verification level**:
+The evidence tier recorded for a capability, separate from implementation
+status. Closed set: `runtime-CI` (ran on matching hardware in CI),
+`runtime-manual` (recorded hardware run with environment, date, commit and
+command), `host-CI-only` (host-side logic only), `compile-only` (compiled, not
+executed), `not verified` (no recorded evidence at a stated level).
+`runtime-CI` and `runtime-manual` are runtime evidence; the other three are
+not. *Avoid:* "tested", "not tested", "supported".
+
+**Generated device-support block**:
+The checked-in `# Device support` rustdoc section generated from the capability
+ledger, placed after the row/column-major notice and before
+overloads/parameters. It accounts for all five public device classes with one
+short availability line, a compact five-row
+`Device | Available forms | Status | Verification` table, and at most four short
+notes for caller-facing omissions and exceptions; it links the book detail page
+and machine JSON, does not repeat snapshot/date/commit, completeness, reviewed
+state, ledger counts, or evidence IDs, and is freshness-checked.
+*Avoid:* "device list" (a block is a contract, not a build report), "support
+matrix".
+
 ## Testing
 
 The authoritative policy is `rules/testing.md`; the mechanics of authoring a

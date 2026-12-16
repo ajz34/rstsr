@@ -16,7 +16,7 @@ ADR-0001 in `adr/`.
 rstsr-agents/
 ├── AGENTS.md                  # shared instruction entry (read first by agents)
 ├── README.md                  # this file (human-facing setup; also the skills index)
-├── CONTEXT.md                 # testing terminology
+├── CONTEXT.md                 # documentation & testing terminology
 ├── settings.json              # committed Claude Code baseline (permissions)
 ├── rules/                     # reference material agents read on demand
 │   └── code-concepts.md       #   rstsr-core types & naming conventions
@@ -27,7 +27,8 @@ rstsr-agents/
     ├── agent-setup/           #   bootstrap the symlinks (scripts/link.sh) - see "Setup"
     ├── cargo-inst/            #   build / test / doc / fmt / clippy commands
     ├── prelude-conventions/   #   how items reach the prelude / rt:: (member-crate wiring, deviations)
-    ├── api-doc-conventions/   #   rstsr-core API docstring policy (rustdoc, doctests, overload tables)
+    ├── api-doc-conventions/   #   API docstring policy (rustdoc, doctests, device support, overload tables)
+    ├── book-doc-conventions/  #   book editing/generation policy (capability tables, metadata, translation, docs harness)
     ├── test-core/             #   author parity test + doc test + docstring (+ conventions.md mechanics)
     ├── test-core-issues/      #   regression test for a reported issue (test_issues/)
     ├── test-core-numpy-sync/  #   NumPy test-surface drift detection

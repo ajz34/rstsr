@@ -2,17 +2,18 @@
 sidebar_label: 文档指南
 sidebar_position: 3
 rstsr_meta:
-  date: 2026-08-04
-  rstsr_version: 0.7.9
-  ai_generated: partial
-  reviewed: true
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # 文档指南
 
-这里我们将讨论 RSTSR 文档项目的一些规范与约定。
+这里我们将讨论 RSTSR 文档项目的一些规范与约定。编辑 book 页面、能力表格、翻译与 docs harness 的操作性策略见 skill `book-doc-conventions`（`rstsr-agents/skills/book-doc-conventions/SKILL.md`）；本指南说明机制与页面约定。
 
 ## 文档编译
 
@@ -30,11 +31,28 @@ npm run clear                    # clear the .docusaurus cache (fixes stale buil
 npm run write-translations -- --locale zh-hans   # regenerate i18n JSON files
 ```
 
+docs harness 还提供以下命令，同样在 `book/` 目录下运行：
+
+```bash
+npm run docs:generate            # regenerate checked-in API device blocks, book device pages and capability JSON from the ledger
+npm run docs:check               # validate the ledger and fail if generated output is stale
+npm run docs:test                # run the docs-harness tests
+npm run docs:translations -- --base <git-base>   # require a mapped zh-hans counterpart for each changed English docs/dev page
+npm run docs:release             # post-publication gate: exact version, docs.rs targets and targeted API content
+```
+
+`docs:generate`、`docs:check`、`docs:test`、`docs:translations` 与 book 构建均离线执行，属于合并前检查。`docs:release` 是独立的发布后门禁：它检查精确的工作区版本、docs.rs 目标以及目标 API 内容，并且是唯一允许联网的文档命令。
+
 ## 文档翻译与路径
 
-当前文档的默认语言是英文 (en)。我们也提供了简体中文 (zh-hans) 版本。
+当前文档的默认语言是英文 (en)，英文为规范源。我们也提供了简体中文 (zh-hans) 版本。
 - 英文文档的源文件位于 `docs`, `dev` 目录下；
-- 中文文档是 docusaurus i18n，源文件路径层级较多，具体在 `i18n/zh-hans/docusaurus-plugin-content-docs/current` 与 `i18n/zh-hans/docusaurus-plugin-content-docs-dev/current` 目录下。
+- 中文文档是 docusaurus i18n，源文件路径层级较多，具体在 `i18n/zh-hans/docusaurus-plugin-content-docs/current` 与 `i18n/zh-hans/docusaurus-plugin-content-docs-dev/current` 目录下；
+- `dev/adr/` 下的开发者 ADR 页面是指向 `rstsr-agents/adr/` 的符号链接；其译文位于 `i18n/zh-hans/docusaurus-plugin-content-docs-dev/current/adr/` 下。
+
+英文先写。已发布 book（`docs/` 或 `dev/`，被改动时也包括开发者页面）中每个新增或改动的英文页面，必须在同一变更中新增或更新其映射的 zh-hans 对应页。从未有过翻译的未触碰页面不追溯要求。译文内容须保持同步，不得滞后于英文源；中文里对不易翻译或约定俗成的技术术语可保留英文，或以括号加英文注释。生成的能力页面与表格由同一账本同时输出到两种语言：标签、标题、列名与图例本地化，而事实、状态与验证 token、版本、链接、行键与显式锚点在两种语言间保持一致。译文永不成为独立的事实来源。
+
+使用 `npm run docs:translations -- --base <git-base>` 检查同变更要求；语义翻译评审仍是评审责任。
 
 ## mdx 元数据
 
@@ -46,20 +64,49 @@ sidebar_label: # string, title of the page
 sidebar_position: # numeric, index of the page in the sidebar
 description: # string, short SEO description
 rstsr_meta:
-  date: # YYYY-MM-DD, the date when the page was last updated
-  rstsr_version: # major.minor.patch, Version of rstsr when the page was last updated
+  date: # YYYY-MM-DD, when the page content was last changed or reviewed
+  rstsr_version: # string, the documented source baseline, e.g. "0.11.0-alpha.1"; from root Cargo.toml
   ai_generated: # true/false/partial/translated
-  translated: # en/zh-hans
+  translated: # en/zh-hans; source language, on translated pages only
   reviewed: # true/false/partial
 ---
 ```
 
 尽管上面的元数据字段都是可选的，但我们建议至少包含以下几个字段：
 - `sidebar_label` 与 `sidebar_position` 必须包含；
-- `date` 与 `rstsr_version` 建议包含；
-- 目前除了翻译的情形，不建议使用 AI 直接生成文档。
-  - 对于 `ai_generated: translated`，这是指该文档是从人工编写或部分编写翻译过来的，需要在 `translated` 字段中标明翻译的源语言 (en/zh-hans)。
+- 应当包含 `rstsr_meta`；凡是页面作出事实性声明的，`date`、`rstsr_version`、`ai_generated` 与 `reviewed` 为建议或必需字段；
+- `date`、`rstsr_version` 与 `reviewed` 是相互独立的事实。`rstsr_version` 接受预发布版本，标识文档化的源码基线；应从根 `Cargo.toml` 的工作区版本读取，不要手工维护过时值。`date` 记录页面内容变更或评审的日期，`reviewed` 单独记录评审状态。历史 ADR 的元数据不被改写；
+- 允许使用 AI 起草与编辑 book 散文。条件是真实的来源标注（`ai_generated`、`translated`、`reviewed`）、对事实性声明的独立语义评审，以及维护者的最终验收。不要把 AI 起草或 AI 编辑过的页面标为人工撰写，也不要在评审完成前标记 `reviewed: true`。
+  - `ai_generated`：`true`（AI 起草）、`false`（人工撰写）、`partial`（人工/AI 混合或经 AI 编辑）、`translated`（译自 `translated` 所标明的源语言）。
+  - `translated`：在译文页面上标明源语言（zh-hans 页面为 `en`）；规范英文页面省略该字段。
+  - `reviewed`：评审完成后为 `true`，未评审为 `false`，独立评审或最终维护者验收尚待完成时为 `partial`。新的 AI 撰写或 AI 编辑页面在评审与验收完成前通常使用 `reviewed: partial`。
+- 映射的 zh-hans 页面与英文页保持一致（mirror）：`date`、`rstsr_version` 与 `reviewed` 相同，并设置 `ai_generated: translated` 与 `translated: en`。
 - 其他字段根据实际情况选择性包含。
+
+## 能力账本与生成页面
+
+设备支持并非逐页手写：`book/docs-harness/data/` 下随仓库签入的能力账本是事实来源，`book/docs-harness/` 下的 docs harness 校验账本并生成所有派生视图。schema、词表与渲染器细节见 `book/docs-harness/README.md` 与 `book/docs-harness/schema.json`；架构记录于 ADR-0019；编辑与评审这些视图的操作性规则见 skill `book-doc-conventions`。
+
+当前的生成产物有：
+
+- API Markdown 中的 `# Device support` 块，在发布前随仓库签入并接受新鲜度检查；
+- 不依赖 feature 的 facade 页面 `rstsr/src/docs/device_support.md`；
+- `book/docs/reference/device-support/` 下的双语、设备优先页面（索引、设备页面、CPU BLAS 详情）及其映射的 zh-hans 页面；
+- 机器记录 `book/static/data/capabilities.json`。
+
+不要手改生成页面、生成区域或 JSON。请修改账本数据或生成器/locale 源，运行 `npm run docs:generate`，审阅生成的 diff，并用 `npm run docs:check` 验证。生成是确定性的、离线的；快照版本、commit 与日期是审校输入，而非墙钟时间或环境 `HEAD`。
+
+设备事实使用五个公开类别——Serial、Faer、CPU BLAS、CUDA、HIP——并以具体后端作为事实单元；CPU BLAS 分组仅是呈现方式。实现状态（`implemented`、`conditional`、`not implemented`、`not applicable`）、路由、验证（`runtime-CI`、`runtime-manual`、`host-CI-only`、`compile-only`、`not verified`）、条件、生命周期与证据都是独立的事实。不要从 docs.rs feature 推断缺失，也不要把某次 docs.rs 构建的设备列表当作完整列表。API 链接指向 docs.rs 上确切的工作区版本，绝不使用 `/latest`；未发布版本标记为不可用/未发布，而不是链接到另一版本。
+
+## 自描述表格与稳定锚点
+
+能力与支持表格必须自带上下文：标题与引导句说明主题、范围、版本/快照与假设；显式行键；本地图例定义所有状态/验证 token 或缩写；不使用空白单元格、合并单元格或仅靠颜色/符号的表达；每格一个事实，状态、路由、验证与条件分开；声明完整性状态；稳定的行 ID；以及链接机器记录与快照的来源信息。表格应保持窄小：设备页面为主，函数 × 设备索引为辅，CPU BLAS 详情暴露逐后端差异（例如 KML 仅 2-D 的 `eigvalsh`，以及 Faer 缺失的广义 `eigvalsh`）。
+
+稳定锚点是显式锚点。`book/src/remark-heading-numbering.js` 在构建时向标题注入编号，锚点 ID 由带编号的标题文本派生，因此插入一节会使后续锚点重编号并破坏深链接。不要把章节编号当作身份。为被链接的标题与表格提供显式 MDX 锚点（`## Title {#stable-id}`），在两种语言中使用同一锚点，并在移动页面时以重定向保留页面 URL。API 的 `# Device support` 标题是文档化锚点。
+
+## 评审与验收
+
+生成只证明与账本一致，并不证明账本为真。每项能力声明——实现状态、路由、验证、条件、失败模式、数值注意事项、版本标签、标题、图例与完整性——都需要针对账本、源码与测试的独立语义评审。译文需要独立的语义一致性评审；翻译命令只检测对应页是否存在/发生变动。在来源标注真实、独立语义评审完成并获得维护者最终验收的前提下，允许 AI 起草与编辑。在独立评审与最终验收完成前记录 `reviewed: partial`；作者不得把自己尚未评审的页面标为 `reviewed: true`。发布后的版本/docs.rs/API 内容检查属于独立的 `npm run docs:release` 门禁，而不属于合并前检查。
 
 ## 嵌入源码
 
@@ -163,9 +210,14 @@ println!("{:6.3}", d);
 
 对于文档内容，请尝试作以下检查。这也或许可以更好地规范 AI 生成的文档。
 
-- [ ] 在 mdx 文档中引入合适的 yaml 头；必须引入 `sidebar_label`, `sidebar_position`，建议加入 `rstsr_meta` 的部分选项。
-- [ ] 如果您用其中一种语言生成文档 (native en 或 i18n zh-hans)，请在合适的位置生成对应的翻译文件。翻译文件的内容需要与源文档一一对应 (允许在中文对不容易翻译、或惯用的情景使用英文，或括号内作英文注释)。
+- [ ] 在 mdx 文档中引入合适的 yaml 头；必须引入 `sidebar_label`, `sidebar_position`，且 `rstsr_meta` 字段（`date`、`rstsr_version`、`ai_generated`、`reviewed`；译文另加 `translated`）必须真实、及时。`rstsr_version` 与根 `Cargo.toml` 中的工作区版本一致；接受预发布版本。
+- [ ] 如果您生成或编辑其中一种语言的文档 (native en 或 i18n zh-hans)，请在同一变更中于合适的位置生成或更新对应的翻译文件。翻译文件的内容需要与源文档一一对应 (允许在中文对不容易翻译、或惯用的情景使用英文，或括号内作英文注释)，生成的表格在共享事实上本地化标签。
+- [ ] 如果改动了生成的能力页面、API 块或表格，请编辑账本或生成器并重新生成；不要手改生成文件。运行 `npm run docs:generate`、`npm run docs:check`、`npm run docs:test` 与 `npm run docs:translations -- --base <git-base>`。
+- [ ] 检查表格与锚点：标题、范围/版本、行键、本地图例、无空白或仅视觉语义单元格、声明完整性、来源信息，以及被链接标题的显式稳定锚点（`{#...}`）。
+- [ ] 完成独立语义评审与翻译评审；在最终维护者验收前保持 `reviewed: partial`。不要在记录证据之外声称 "tested"、"verified" 或 "supported"。
 - [ ] 运行 `npm run build` 确认编译后的文档是否有警告。我们要求文档的编译没有警告内容。如果解决警告需要通过编辑 json, js 或 css 等非文档配置文件，请格外小心。
+
+发布后的门禁是 `npm run docs:release`；它不属于合并前检查清单。
 
 对于需要引入新的代码例子的情况，可以参考下述流程。
 - [ ] 在 `listings` 目录下的 crates 中创建新的 rust 测试文件 (默认的 feature 在 `listings/features-default/tests` 下)。考虑到文件索引规则，请保证当前创建的文件名在 listings 目录下是唯一的。
