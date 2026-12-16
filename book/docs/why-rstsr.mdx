@@ -2,8 +2,10 @@
 sidebar_label: Why RSTSR
 sidebar_position: 1
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 # Why RSTSR
@@ -61,11 +63,11 @@ The double parentheses notation might confuse both Rust users and those coming f
 
 ### Multi-Backend Device Support
 
-We currently support a single-threaded CPU backend (`DeviceCpuSerial`, basic operations and matrix multiplication), a Faer CPU backend (`DeviceFaer`, basic operations, matrix multiplication, and linear algebra), and an OpenBLAS CPU backend (`DeviceOpenBLAS`, basic operations, matrix multiplication, and linear algebra). Design-wise, we have left interfaces for other backends, hoping to implement GPU backends, disk read/write backends, etc., under a unified framework in the future.
+RSTSR currently provides five device classes: Serial (`DeviceCpuSerial`, the reference device), Faer (`DeviceFaer`, parallel CPU with pure-Rust linear algebra), CPU BLAS (OpenBLAS, MKL, BLIS, AOCL, KML and Accelerate backends), CUDA (`DeviceCuda`) and HIP (`DeviceHip`) GPU backends. Device coverage differs by operation; the [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support) covers the current device classes and the generated capability views (currently `eigh` and `eigvalsh` only). The device interfaces are extensible, so additional backends and operation families can be added in external crates.
 
 ### Parallel Invocation of Matrix Multiplication or BLAS
 
-In our supported CPU backends (Faer, OpenBLAS), operations recognize whether they are within a Rayon thread pool and appropriately allocate the number of cores BLAS needs to call. This means that invoking matrix multiplication inside or outside parallel regions can efficiently parallelize operations on the specified number of CPU cores:
+In our supported CPU backends (Faer and the CPU BLAS libraries), operations recognize whether they are within a Rayon thread pool and appropriately allocate the number of cores BLAS needs to call. This means that invoking matrix multiplication inside or outside parallel regions can efficiently parallelize operations on the specified number of CPU cores:
 ```rust
 // parallel matmul or BLAS outside rayon
 let c = &a % &b;

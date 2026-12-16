@@ -2,9 +2,9 @@
 
 This is the user document for [RSTSR](https://github.com/RESTGroup/rstsr) project, a rust tensor toolkit.
 
-The book lives in the `book/` directory of the `rstsr` repository and is published at <https://restgroup.github.io/rstsr/>. It is a separate Cargo workspace from the root `rstsr` workspace: the listings compile against released `rstsr` crates.
+The book lives in the `book/` directory of the `rstsr` repository; GitHub Pages (<https://restgroup.github.io/rstsr/>) is its canonical publication. The book tracks the current `main` branch: the exact documented source version is the workspace version in the root `Cargo.toml`, propagated through the docs harness (`rstsr_meta.rstsr_version`).
 
-The current user document corresponds to RSTSR v0.3.5.
+The book is a separate Cargo workspace from the root `rstsr` workspace: the existing listings still compile against released `rstsr` crates.
 
 This book is also in early development. Frequent changes will occur.
 

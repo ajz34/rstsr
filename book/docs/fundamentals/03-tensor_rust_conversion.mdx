@@ -1,21 +1,23 @@
 ---
+sidebar_label: Tensor and Rust Type Conversions
+sidebar_position: 4
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
-
-# Type Conversion between Tensor and Other Rust Types
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-# Tensor and Rust Type Conversions
+# Type Conversion between Tensor and Other Rust Types
 
 Part of this documentation has been covered in the previous two sections ([Tensor Creation](01-tensor_creation.mdx) and [Tensor Deconstruction and Ownership](02-structure_and_ownership.mdx)). In particular, [Tensor Structure and Ownership](02-structure_and_ownership.mdx) focuses on explaining RSTSR's features through code examples.
 
 When using tensor libraries, users often need to interact with other Rust types (including `Vec<T>`, `&[T]`, or other linear algebra libraries like Faer). This section systematically explains how to implement conversions between RSTSR tensors and other Rust types from a practical usage perspective.
 
-This documentation only applies to CPU backends. Currently, other backend types have not been implemented. For future versions of RSTSR, this documentation may not apply to other backend types.
+The conversions in this section operate on CPU/host storage (`Vec<T>`, host slices and pointers). CUDA and HIP tensors live in device memory and are not directly accessible through these host-side conversions; transfer them to a CPU/host device explicitly (for example with `to_device` or `into_device`) first. See the [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support) for the current device classes.
 
 ## Conversions with `Vec<T>`
 

@@ -1,8 +1,13 @@
 ---
+sidebar_label: 张量结构与所有权
+sidebar_position: 3
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 # 张量结构与所有权
@@ -40,7 +45,7 @@ let a: Tensor<f64> = rt::zeros([3, 4]);
 
 [^1]: RSTSR 在结构构造上与 ndarray 不同。虽然 ndarray 直接在 `ArrayBase` 中存储 shape 和 stride，但在 RSTSR 中，shape、stride 和 offset 存储在 `Layout<D>` 中。张量的 layout 是张量的元数据，它可以与张量的数据分离。
 
-[^2]: 这是 RSTSR 与 ndarray 的区别之一。我们希望 RSTSR 在未来成为一个多后端的框架。目前，我们已经实现了串行 CPU 设备 (`DeviceCpuSerial`) 和带有 Faer 矩阵乘法的并行 CPU 设备 (`DeviceFaer`)，展示了在 RSTSR 框架内进行更复杂的异构编程的可能性。
+[^2]: 这是 RSTSR 与 ndarray 的区别之一。RSTSR 是一个多后端框架，包含五类设备：Serial (`DeviceCpuSerial`)、Faer (`DeviceFaer`)、CPU BLAS (`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML`、`DeviceAccelerate`)、CUDA (`DeviceCuda`) 与 HIP (`DeviceHip`)。当前设备类别与生成的能力视图（目前仅覆盖 `eigh` 与 `eigvalsh`）见[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)。
 
 [^3]: 在 RSTSR 中，数据以变量或其引用的形式存储，符合 Rust 的安全规则。这与 ndarray 不同，后者存储指针 (带有 offset) 和内存数据 (如果拥有) 或虚拟生命周期注解 (如果引用) 。
 
@@ -92,7 +97,7 @@ let a: Tensor<f64> = rt::zeros([3, 4]);
 
 :::info 
 
-请注意，上述提到的实用程序仅在 CPU 上有效。对于其他设备 (将在未来实现)，您可能希望首先将张量转换为 CPU，然后执行张量到 `Vec<T>` 的转换。
+通过 `to_vec`/`into_vec` 将张量转换为 `Vec<T>` 需要 CPU/主机存储。对于位于 GPU 设备 (CUDA 或 HIP) 上的张量，请先将其显式传输到 CPU/主机设备 (例如使用 `to_device` 或 `into_device`)。`as_ptr()` 与 `as_mut_ptr()` 在 GPU 张量上也可用，但此时返回的是设备地址，不可在主机侧解引用。
 
 :::
 

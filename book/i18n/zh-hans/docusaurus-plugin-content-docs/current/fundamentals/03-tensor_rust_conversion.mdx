@@ -1,19 +1,24 @@
 ---
+sidebar_label: 张量与 Rust 类型相互转换
+sidebar_position: 4
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-# 张量与 Rust 类型相互转换
+# 张量与其他 Rust 类型之间的类型转换
 
 该文档的一部分内容已经在前面两节 ([张量创建](01-tensor_creation.mdx) 与 [张量解构与所有权](02-structure_and_ownership.mdx)) 中有所说明。特别是 [张量结构与所有权](02-structure_and_ownership.mdx)，其内容倾向于通过一些代码，解释 RSTSR 的特性。
 
 用户在使用张量库时，很多时候需要与其他类型 (包括 `Vec<T>`, `&[T]` 或 Faer 等其他线性代数库) 作交互。这一节从程序使用的角度，尽可能系统阐述 RSTSR 张量与其他 Rust 类型的相互转换可以怎样实现。
 
-该文档仅针对 CPU 后端成立。目前尚未实现其他类型后端；对于未来的 RSTSR，下述文档不一定适用于其他类型后端。
+本节的转换操作作用于 CPU/主机存储 (`Vec<T>`、主机切片与指针)。CUDA 与 HIP 张量位于设备内存中，不能通过这些主机侧转换直接访问；请先将其显式传输到 CPU/主机设备 (例如使用 `to_device` 或 `into_device`)，然后再进行转换。当前设备类别见[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)。
 
 ## 与 `Vec<T>` 的相互转换
 

@@ -1,8 +1,13 @@
 ---
+sidebar_label: 安装与库导入
+sidebar_position: 1
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 # 安装与库导入
@@ -12,7 +17,7 @@ rstsr_meta:
 如果您仅仅是想尝试 RSTSR 库，并实现一些简单的运算，那么在您的项目中，向 `Cargo.toml` 文件加一行：
 
 ```toml
-rstsr = { version = "0.3" }  # RSTSR 版本号更新会更新，该数值未必是最新版本
+rstsr = { version = "0.11.0-alpha.1" }  # RSTSR 版本号更新会更新，该数值未必是最新版本
 ```
 
 随后在程序中，引入一行库导入：
@@ -95,13 +100,21 @@ rstsr-core 从设计上，预期需要实现 Python array API standard 中大部
 
 ### 后端库
 
-后端库具体实现了核心库 rstsr-core 与拓展库接口。目前的后端库包括
-- rstsr-openblas：实现 OpenBLAS 后端，该后端将是 RSTSR 现在主要发展的后端；
-- rstsr-hdf5：目前尚未完成实现；该后端将仅支持读写功能，不支持运算。
+后端库具体实现了核心库 rstsr-core 与拓展库接口。RSTSR 将后端划分为五类设备：Serial、Faer、CPU BLAS、CUDA 与 HIP。目前的后端库包括
+- rstsr-openblas：OpenBLAS 后端；
+- rstsr-mkl：oneAPI MKL 后端；
+- rstsr-blis：BLIS/FLAME 后端；
+- rstsr-aocl：AMD AOCL 后端；
+- rstsr-kml：KML 后端；
+- rstsr-accelerate：Apple Accelerate 后端；
+- rstsr-cuda：CUDA GPU 后端；
+- rstsr-hip：HIP/ROCm GPU 后端。
+
+Serial (`DeviceCpuSerial`) 与 Faer (`DeviceFaer`) 设备由 `rstsr-core` 实现。当前设备类别与生成的能力视图（目前仅覆盖 `eigh` 与 `eigvalsh`）见[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)。
 
 ### 其他支持库
 
-上述四类是 RSTSR 主要的分类。其余在 RSTSR 框架下的库包括
+前面各节介绍了 RSTSR 的主要库分类。RSTSR 框架下的其他支持库包括
 - rstsr-dtype-traits：用于 [num](https://docs.rs/num/latest/num/) crate 无法或难以处理的数据类型接口。
 - rstsr-openblas-ffi：OpenBLAS 后端所需要的 FFI。
 
@@ -111,7 +124,6 @@ rstsr-core 从设计上，预期需要实现 Python array API standard 中大部
 
 目前 RSTSR 的 Cargo.toml 设置还有待完善。这包括
 - 目前没有将所有子库的 feature 完全整合到 rstsr 库的 feature；
-- OpenBLAS 后端目前没有整合到 rstsr 库的 prelude。
 
 随着 RSTSR 版本迭代，我们会更深入地对 RSTSR 的 feature 作改进。这也可能会影响用户如何编写 Cargo.toml 和 build.rs 文件。
 
@@ -157,7 +169,7 @@ println!("cargo:rustc-link-lib=gomp");
 如果用户链接的 OpenBLAS 以 pthread 编译、且不希望链接任何 OpenMP 运行时，可以关闭默认 feature：
 
 ```toml
-rstsr-openblas = { version = "0.8", default-features = false, features = ["linalg"] }
+rstsr-openblas = { version = "0.11.0-alpha.1", default-features = false, features = ["linalg"] }
 ```
 
-需要注意，cargo 的 feature 统一是全局性的：只要构建图中任一 crate 开启了 `rstsr-openblas` 的默认 feature，整个构建就会启用 `openmp`。完整的兼容性矩阵（OpenBLAS 编译方式 × feature × 链接配置，已针对两种方式编译的 OpenBLAS 0.3.34 验证）见 [`rstsr-openblas` 的文档](https://docs.rs/rstsr-openblas)。
+需要注意，cargo 的 feature 统一是全局性的：只要构建图中任一 crate 开启了 `rstsr-openblas` 的默认 feature，整个构建就会启用 `openmp`。完整的兼容性矩阵（OpenBLAS 编译方式 × feature × 链接配置，已针对两种方式编译的 OpenBLAS 0.3.34 验证）见 [`rstsr-openblas` 的文档](https://docs.rs/rstsr-openblas/0.11.0-alpha.1/rstsr_openblas/)。

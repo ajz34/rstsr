@@ -1,8 +1,12 @@
----  
+---
+sidebar_label: Common Functions
+sidebar_position: 7
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -144,11 +148,11 @@ Currently, RSTSR supports some linear algebra functionality from NumPy and SciPy
 
 :::info Slight differences in linear algebra capabilities across backends
 
-Currently, RSTSR primarily develops for the `DeviceOpenBLAS` and `DeviceFaer` backends, with focus on the former. `DeviceOpenBLAS` typically implements more functionality, including but not limited to:
-- Generalized eigenvalue problems `rt::linalg::eigh(&a, &b)`;
-- Triangular matrix solving `rt::linalg::solve_triangular(&a, &b)`;
-- Solving eigenvalue problems by reusing memory through mutable references `rt::linalg::eigh(a.view_mut())` (similar to SciPy's `overwrite_a` option).
+RSTSR's five device classes - Serial, Faer, CPU BLAS, CUDA and HIP - do not implement the same linear algebra forms:
+- Generalized Hermitian eigensolving `rt::linalg::eigh((&a, &b))` is available on CPU BLAS, CUDA, HIP and Faer; generalized `eigvalsh` is available on CPU BLAS, CUDA and HIP, but not on Faer (Faer's `eigvalsh` handles the standard problem only);
+- Triangular matrix solving `rt::linalg::solve_triangular((&a, &b))` (or with an explicit upper/lower triangle) is available on CPU BLAS, CUDA, HIP and Faer;
+- Solving eigenvalue problems by reusing memory through mutable references `rt::linalg::eigh(a.view_mut())` (similar to SciPy's `overwrite_a` option) is available on CPU BLAS, CUDA and HIP, but not on Faer.
 
-Although `DeviceFaer` currently lacks some features, as a pure Rust backend, it offers greater portability compared to `DeviceOpenBLAS`.
+For per-form `eigh`/`eigvalsh` facts and evidence, see the [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support); `solve_triangular` and other functions are not yet covered by the capability ledger.
 
 :::

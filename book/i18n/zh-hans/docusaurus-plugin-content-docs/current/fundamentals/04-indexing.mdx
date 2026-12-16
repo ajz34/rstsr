@@ -1,8 +1,13 @@
 ---
+sidebar_label: 基础索引与元素索引
+sidebar_position: 5
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -31,7 +36,8 @@ RSTSR 提供了 NumPy 中称为“基础索引”(basic indexing) 的大部分�
 
 :::
 
-请注意，我们尚未实现高级索引。高级索引主要是通过整数张量、布尔张量或索引列表进行索引。这些功能在 NumPy 中得到了很好的支持，但在 RSTSR 中实现起来较为困难。在大多数情况下，高级索引需要 (或更高效时) 显式的内存拷贝。我们将在未来努力实现一些高级索引功能。
+高级索引目前已经部分实现。RSTSR 提供了若干用于整数列表索引与布尔掩码选择的专用操作：`index_select` 沿一个维度按整数列表选取元素（`take` 是同一操作，但参数顺序与 NumPy 相同），`bool_select` 沿一个维度按布尔掩码选取位置，`mask_select` 按布尔掩码选取元素，`index_put` 沿一个维度在整数列表指定的位置写入可广播的值。NumPy 风格的整数数组/布尔掩码高级索引（可与基础索引混用）可通过 `array_index` 使用，其原地写入版本为 `array_index_assign`。
+与基础索引不同，这些操作会复制数据：`index_select`、`bool_select`、`mask_select` 与 `array_index`（当涉及索引数组时）会分配新张量，而 `index_put` 与 `array_index_assign` 则原地写入。它们并未覆盖 NumPy 的所有高级索引形式：例如，`array_index` 不支持组合式高级索引 tuple 或零维布尔掩码。完整 API 见 [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) 页面。
 
 :::warning RSTSR 中的 slice 总是生成动态维度
 

@@ -2,8 +2,10 @@
 sidebar_label: NumPy-RSTSR Cheatsheet
 sidebar_position: 7
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 import CodeBlock from '@theme/CodeBlock';
@@ -22,7 +24,7 @@ The `rt` module contains most structs and functions of RSTSR. The above statemen
 We also assume users have enabled necessary cargo features in their Cargo.toml file:
 
 ```toml
-rstsr = { version = "0.3", features = ["linalg", "faer", "openblas"] }
+rstsr = { version = "0.11.0-alpha.1", features = ["linalg", "faer", "openblas"] }
 ```
 
 :::info Trait-based Rust Overloading Differs from Other Languages
@@ -249,7 +251,7 @@ Advanced indexing differs from basic indexing by typically returning owned tenso
 
 :::
 
-RSTSR currently lacks full advanced indexing support but provides `index_select` for list-based indexing along one dimension.
+RSTSR implements advanced indexing in part rather than every NumPy form: `index_select` (and its `take` alias) gathers along one axis by an integer list, `bool_select` selects along one axis by a boolean mask, `mask_select` selects by a boolean mask over the leading axes, `index_put` writes along one axis at an integer list, and `array_index` covers NumPy-style integer-array/boolean-mask indexing, optionally mixed with basic indexers. The table below is a small excerpt; see the [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) page for the current API surface.
 
 | NumPy | RSTSR | Description |
 |--|--|--|
@@ -335,9 +337,7 @@ This prefix behavior differs from reshaping. Here `into_` is more similar to res
 
 :::info
 
-Data-creating manipulations include `stack`, `concate`, `repeat`, `roll` etc.
-
-These aren't yet implemented in RSTSR but planned for future.
+Data-creating manipulations such as `concat` / `concatenate`, `stack`, `hstack`, `vstack`, `unstack`, `repeat`, `roll` and `tile` are available in the current API; see the [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) page for their current surface.
 
 :::
 
@@ -450,7 +450,7 @@ The `rstsr-blas-traits` crate provides BLAS function interfaces for RSTSR tensor
 
 Not all backends implement linear algebra functionality, and implementations may vary between backends.
 
-Currently, the BLAS backend implements more linalg features with more parameter overloading. The Faer backend implements some key linalg features but cannot yet handle generalized eigenvalue problems like $\mathbf{A} \bm{x} = \lambda \mathbf{B} \bm{x}$ and has fewer parameter overloads.
+The CPU BLAS devices implement the broadest linalg surface; CUDA and HIP implement a substantial subset, and Faer implements key forms with fewer parameter overloads. Faer does implement generalized Hermitian eigensolving through `eigh((&a, &b))`, but not generalized `eigvalsh` (its `eigvalsh` handles the standard problem only). Mutable write-back such as `eigh(a.view_mut())` is available on CPU BLAS, CUDA and HIP, not on Faer. For per-form `eigh`/`eigvalsh` facts and evidence, see the [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support); other linalg APIs are not yet recorded by the capability ledger.
 
 :::
 
@@ -507,12 +507,8 @@ Currently RSTSR hasn't unified different matrix solving methods under one functi
 | `np.linalg.det(a)`<br/>`scipy.linalg.det(a)` | `rt::linalg::det(&a)` | Determinant calculation |
 | `np.linalg.slogdet(a)` | `rt::linalg::slogdet(&a)` | Determinant calculation<br/>Returns $(s, x)$ where $\mathrm{det} = s \mathrm{e}^x$ |
 
-## Unimplemented Important Operations in RSTSR
+## Scope, Coverage, and Known Gaps
 
-As RSTSR is in early development, some important operations are not yet implemented, including:
-- Einstein summation and `tensordot`
-- Advanced indexing
-- Sorting operations
-- Tensor concatenation (`concate`, `stack`, etc.)
+This page is a curated comparison of common operations, not an exhaustive list: an operation absent from this page is not necessarily unimplemented. Operations previously listed as unimplemented now exist in the current API, including `rt::tensordot` and the optional `rstsr-tblis` plugin's `rt::tblis::einsum` (feature `tblis`), sorting (`sort`, `argsort`), concatenation and stacking (`concat`/`concatenate`, `stack`, `hstack`, `vstack`), partially implemented array/fancy indexing (`array_index`, `index_select`, `bool_select`, `mask_select`, `index_put`), and matrix functions such as `expm` and `logm` on CPU BLAS devices.
 
-Additionally, while RSTSR has implemented key linear algebra (linalg) functionality like eigenvalue decomposition and SVD, operations like matrix functions (`expm`, `logm`) remain unimplemented.
+Coverage still varies by operation and device. For the current core API and Array API coverage, see the [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) and [`array_api_standard`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/array_api_standard/index.html) pages. The generated [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support) currently covers only `eigh` and `eigvalsh`; it does not record other API families (such as indexing, tensor manipulation, einsum, SVD, `solve_triangular`, or transfer operations) as supported or unsupported. Coverage of those families is future scope.

@@ -1,8 +1,12 @@
 ---
+sidebar_label: Basic Indexing and Elementwise Indexing
+sidebar_position: 5
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -35,11 +39,8 @@ Clashed naming of these functions may be terrible, but it actually binds to some
 
 :::
 
-Note that we have not implemented advanced indexing.
-Advanced indexing is mainly about indexing by integer tensor, by boolean tensor, or by index list.
-These are well covered in numpy, but will be difficult for RSTSR.
-In most cases, advanced indexing requires (or more efficient when there is) explicitly memory copy.
-We will persuit to realize some of advanced indexing features in future.
+Advanced indexing is implemented in part. RSTSR provides dedicated operations for integer-list and boolean-mask selection: `index_select` gathers along one axis by an integer list (`take` is the same operation with NumPy's argument order), `bool_select` selects positions along one axis by a boolean mask, `mask_select` selects elements by a boolean mask, and `index_put` writes a broadcastable value along one axis at an integer list. NumPy-style fancy indexing with integer arrays and boolean masks, optionally mixed with basic indexers, is available through `array_index`; its in-place counterpart is `array_index_assign`.
+Unlike basic indexing, these operations copy data: `index_select`, `bool_select`, `mask_select` and `array_index` (when index arrays are involved) allocate a new tensor, while `index_put` and `array_index_assign` write in place. They do not cover every NumPy indexing form: for example, `array_index` does not support grouped advanced-index tuples or zero-dimensional boolean masks. See the [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) page for the complete current surface.
 
 :::warning Slicing in RSTSR always generate dynamic dimension
 

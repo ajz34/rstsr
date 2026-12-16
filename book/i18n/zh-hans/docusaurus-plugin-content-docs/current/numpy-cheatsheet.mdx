@@ -2,8 +2,11 @@
 sidebar_label: NumPy-RSTSR 对照表
 sidebar_position: 7
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 import CodeBlock from '@theme/CodeBlock';
@@ -22,7 +25,7 @@ use rstsr::prelude::*;
 同时，我们假设用户在 Cargo.toml 文件中，开启了一些必要的 cargo features。
 
 ```toml
-rstsr = { version = "0.3", features = ["linalg", "faer", "openblas"] }
+rstsr = { version = "0.11.0-alpha.1", features = ["linalg", "faer", "openblas"] }
 ```
 
 :::info 基于 Trait 的 Rust 重载与其他语言有编写风格差异
@@ -252,7 +255,7 @@ let a: Tensor<f64, _> = rt::zeros(([2, 3], &device))
 
 :::
 
-目前 RSTSR 没有实现对高级索引的完整支持；但我们支持 `index_select` 函数，即在其中一个维度上对列表作索引。
+RSTSR 对高级索引作了部分实现，但并未覆盖 NumPy 的所有形式：`index_select`（及其别名 `take`）沿一个维度按整数列表选取元素，`bool_select` 沿一个维度按布尔掩码选取位置，`mask_select` 按布尔掩码在开头若干轴上选取元素，`index_put` 沿一个维度在整数列表指定的位置写入可广播的值，`array_index` 覆盖 NumPy 风格的整数数组/布尔掩码索引（可与基础索引混用）。下表仅为一个很小的摘录；当前 API 支持范围见 [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) 页面。
 
 | NumPy | RSTSR | 说明 |
 |--|--|--|
@@ -338,9 +341,7 @@ RSTSR 在处理张量形状调整时，`reshape` 函数、`to_` 与 `change_` �
 
 :::info
 
-产生新张量的张量操纵，包括 `stack`, `concate`, `repeat`, `roll` 等函数。
-
-目前这些函数尚未在 RSTSR 中实现，但有计划在未来实现。
+产生新张量的张量操纵，例如 `concat` / `concatenate`、`stack`、`hstack`、`vstack`、`unstack`、`repeat`、`roll` 与 `tile`，在当前 API 中均已提供；其当前支持范围见 [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) 页面。
 
 :::
 
@@ -453,7 +454,7 @@ RSTSR 对部分常用函数，包括 `sin`, `exp`, `abs`, `floor`, `sign` 等函
 
 并非所有后端实现了线性代数功能；每个后端所实现的线性代数功能也未必相同。
 
-目前，BLAS 后端实现了更多的 linalg 功能、以及更多的参数重载。Faer 后端也有实现一些重要的 linalg 功能，但目前尚不能处理 $\mathbf{A} \bm{x} = \lambda \mathbf{B} \bm{x}$ 等广义对角化问题，可重载的参数较少。
+CPU BLAS 设备实现的 linalg 范围最广；CUDA 与 HIP 实现了其中相当一部分，而 Faer 实现了关键形式，但参数重载较少。Faer 通过 `eigh((&a, &b))` 实现了广义厄米本征值求解，但不支持广义 `eigvalsh`（其 `eigvalsh` 仅处理普通问题）。`eigh(a.view_mut())` 这类可变写回在 CPU BLAS、CUDA 与 HIP 上可用，但在 Faer 上不可用。`eigh`/`eigvalsh` 的逐形式支持信息与证据见[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)；其他 linalg API 尚未纳入能力账本。
 
 :::
 
@@ -510,12 +511,8 @@ RSTSR 对部分常用函数，包括 `sin`, `exp`, `abs`, `floor`, `sign` 等函
 | `np.linalg.det(a)`<br/>`scipy.linalg.det(a)` | `rt::linalg::det(&a)` | 行列式计算 |
 | `np.linalg.slogdet(a)` | `rt::linalg::slogdet(&a)` | 行列式计算<br/>返回 $\mathrm{det} = s \mathrm{e}^x$ 的 $(s, x)$ |
 
-## RSTSR 尚未实现的重要操作
+## 页面范围、覆盖情况与已知缺口
 
-由于 RSTSR 程序刚刚起步，目前还有一些重要的操作尚未实现。这包括
-- Einstein summation 与 `tensordot`；
-- 高级索引 (advanced indexing)；
-- 排序操作；
-- 张量拼接 (`concate`, `stack` 等)；
+本页是对常见操作的精选对照，并非穷尽列表：本页未列出的操作不一定尚未实现。此前列为未实现的操作现已存在于当前 API 中，包括 `rt::tensordot` 与可选 `rstsr-tblis` 插件提供的 `rt::tblis::einsum`（feature `tblis`）、排序 (`sort`、`argsort`)、拼接与堆叠 (`concat`/`concatenate`、`stack`、`hstack`、`vstack`)、部分实现的数组/高级索引 (`array_index`、`index_select`、`bool_select`、`mask_select`、`index_put`)，以及 CPU BLAS 设备上的矩阵函数（如 `expm`、`logm`）。
 
-等等。除此之外，RSTSR 确实实现了诸如本征分解、SVD 等重要的线性代数 (linalg) 功能，但还有包括矩阵函数 (如 `expm`, `logm`) 在内的运算尚未实现。
+覆盖情况仍因操作与设备而异。当前核心 API 与 Array API 覆盖范围见 [`api_specification`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/api_specification/index.html) 与 [`array_api_standard`](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/array_api_standard/index.html) 页面。生成的[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)目前仅覆盖 `eigh` 与 `eigvalsh`；它并未将其他 API 族（如索引、张量操纵、einsum、SVD、`solve_triangular` 或传输操作）记录为支持或不支持。这些 API 族的覆盖属于后续工作。

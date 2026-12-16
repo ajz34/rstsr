@@ -1,8 +1,13 @@
 ---
+sidebar_label: 常用函数
+sidebar_position: 7
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -144,11 +149,11 @@ RSTSR 目前支持一部分归约运算。这包括求和、最大值、标准�
 
 :::info 不同后端的线性代数功能有少许差异
 
-目前 RSTSR 着力开发的后端是 `DeviceOpenBLAS` 与 `DeviceFaer`，且以前者为主。`DeviceOpenBLAS` 通常所实现的功能更多，这包括但不限于
-- 广义本征值问题 `rt::linalg::eigh(&a, &b)`；
-- 三角矩阵求解 `rt::linalg::solve_triangular(&a, &b)`；
-- 通过可变引用复用内存空间，求解本征值问题 `rt::linalg::eigh(a.view_mut())` (类似于 SciPy 对应函数的 `overwrite_a` 选项)。
+RSTSR 的五类设备——Serial、Faer、CPU BLAS、CUDA 与 HIP——实现的线性代数形式并不完全相同：
+- 广义厄米本征值求解 `rt::linalg::eigh((&a, &b))` 在 CPU BLAS、CUDA、HIP 与 Faer 上均可用；广义 `eigvalsh` 在 CPU BLAS、CUDA 与 HIP 上可用，但在 Faer 上不可用（Faer 的 `eigvalsh` 仅处理普通问题）；
+- 三角矩阵求解 `rt::linalg::solve_triangular((&a, &b))`（或显式指定上/下三角）在 CPU BLAS、CUDA、HIP 与 Faer 上可用；
+- 通过可变引用复用内存空间求解本征值问题 `rt::linalg::eigh(a.view_mut())`（类似于 SciPy 的 `overwrite_a` 选项）在 CPU BLAS、CUDA 与 HIP 上可用，但在 Faer 上不可用。
 
-尽管 `DeviceFaer` 目前还有一些功能没有实现，但它作为纯 Rust 后端，相对于 `DeviceOpenBLAS` 具有更大的可迁移性。
+`eigh`/`eigvalsh` 的逐形式支持信息与证据见[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)；`solve_triangular` 与其他函数尚未纳入能力账本。
 
 :::

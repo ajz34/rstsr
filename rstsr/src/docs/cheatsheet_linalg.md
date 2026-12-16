@@ -214,5 +214,9 @@ Note `A` is the **first** argument (RSTSR solves `A x = B`), matching SciPy.
   singular cosine raises (`InvalidValue`) where SciPy's `solve` raises. An
   in-order owned or mutable input may be consumed as the stack-conversion
   scratch.
-- The builder structs (`EighArgs`, `SVDArgs`) are BLAS-only. On faer, use the
-  tuple overloads shown above.
+- The builder structs (`EighArgs`, `SVDArgs`) are available on CPU BLAS devices,
+  CUDA and HIP, but not on Faer; on Faer, use the tuple overloads shown above.
+  The generated capability ledger currently covers only `eigh` and `eigvalsh`;
+  for those forms, see the
+  [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support).
+  `SVDArgs` and other linalg APIs are not yet recorded by the ledger.

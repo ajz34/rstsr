@@ -2,8 +2,11 @@
 sidebar_label: 为何选择 RSTSR
 sidebar_position: 1
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: translated
+  translated: en
+  reviewed: partial
 ---
 
 # 为何选择 RSTSR
@@ -62,11 +65,11 @@ let d = &b * &a; // elementwise multiplication (依元素数乘)
 
 ### 多后端设备支持
 
-我们目前支持单线程 CPU 后端 (`DeviceCpuSerial`，基本运算与矩阵乘法)，Faer CPU 后端 (`DeviceFaer`，基本运算、矩阵乘法与线性代数)、OpenBLAS CPU 后端 (`DeviceOpenBLAS`，基本运算、矩阵乘法与线性代数)。从设计上，我们尽量留出了给其他后端的接口，从而在未来我们有希望在统一的框架下，实现 GPU 后端、硬盘存读后端等。
+RSTSR 目前提供五类设备：Serial (`DeviceCpuSerial`，参考实现)、Faer (`DeviceFaer`，使用纯 Rust 线性代数的并行 CPU 后端)、CPU BLAS (OpenBLAS、MKL、BLIS、AOCL、KML 与 Accelerate 后端)、CUDA (`DeviceCuda`) 与 HIP (`DeviceHip`) GPU 后端。各操作在不同设备上的覆盖情况不同；当前设备类别与生成的能力视图（目前仅覆盖 `eigh` 与 `eigvalsh`）见[设备支持索引](https://restgroup.github.io/rstsr/docs/reference/device-support)。设备接口是可扩展的，因此可以在外部 crate 中添加更多后端与操作族。
 
 ### 并行调用矩阵乘法或 BLAS
 
-在我们支持的 CPU 后端中 (Faer, OpenBLAS)，运算时会识别其所在环境是否在 Rayon 线程池内，并对 BLAS 需要调用的核数作合适的分配。这意味着，像下述方式调用并行区域内或区域外的矩阵乘法，都可以在指定的 CPU 核数下高效率并行运算：
+在我们支持的 CPU 后端中 (Faer 与各 CPU BLAS 库)，运算时会识别其所在环境是否在 Rayon 线程池内，并对 BLAS 需要调用的核数作合适的分配。这意味着，像下述方式调用并行区域内或区域外的矩阵乘法，都可以在指定的 CPU 核数下高效率并行运算：
 ```rust
 // parallel matmul or BLAS outside rayon
 let c = &a % &b;

@@ -2,8 +2,10 @@
 sidebar_label: Think Before Using RSTSR
 sidebar_position: 2
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 # Think Before Using RSTSR
@@ -15,7 +17,7 @@ We developed RSTSR with the aim of
 
 It allows for the extension of tensor computation functionalities or backends in independent external crates.
 
-We are still in the early stages of development but are confident that within about six months to a year (before 2026), we will achieve functionality that can cover [ndarray](https://github.com/rust-ndarray/ndarray/) (we have already implemented most of ndarray's features and have gone beyond in some areas). In the future, we plan to support multiple backends (GPU, disk interaction, etc.) to prepare for contemporary and next-generation high-performance computing.
+RSTSR is still under active development; we aim to cover the functionality of [ndarray](https://github.com/rust-ndarray/ndarray/) (we have already implemented most of ndarray's features and have gone beyond in some areas) and to keep extending device support. Current device classes are Serial, Faer, CPU BLAS, CUDA and HIP; the [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support) covers these device classes and the generated capability views (currently `eigh` and `eigvalsh` only).
 
 However, we also believe there are many reasons not to use RSTSR. If you are fortunate enough to discover the RSTSR library and find its functionalities satisfactory, it would be a great encouragement to us. But before you start using it, we suggest you ask yourself whether RSTSR truly meets your needs and whether there are no other libraries that could serve as alternatives.
 
@@ -26,7 +28,7 @@ Many features of the RSTSR library have not stabilized. This includes:
 - High-level APIs that may change (affecting user experience);
 - Low-level APIs that may be refactored (affecting developer experience);
 - Significant changes in installation methods and Rust features;
-- The BLAS backend, represented by OpenBLAS, is currently under active development, with other backends having lower priority.
+- The CPU BLAS backends and the CUDA/HIP GPU backends are under active development, so coverage and behavior can change between releases.
 
 Also, RSTSR has only implemented some important tensor operations, but not very abundant. By its design, framework of RSTSR should be able to implement machine learning operators; however, **machine learning operators are currently not the priority**. RSTSR's focus will lean more towards linear algebra and numerical algebra.
 

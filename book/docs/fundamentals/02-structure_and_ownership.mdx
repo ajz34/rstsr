@@ -1,8 +1,12 @@
 ---
+sidebar_label: Tensor Structure and Ownership
+sidebar_position: 3
 description: ""
 rstsr_meta:
-  rstsr_version: "0.3.5"
-  ai_generated: false
+  date: 2026-12-16
+  rstsr_version: "0.11.0-alpha.1"
+  ai_generated: partial
+  reviewed: partial
 ---
 
 # Tensor Structure and Ownership
@@ -47,9 +51,10 @@ let a: Tensor<f64> = rt::zeros([3, 4]);
       Layout of tensor is meta data of tensor, and it can be detached from data of tensor.
 
 [^2]: This distinguishes RSTSR and ndarray.
-      We hope that RSTSR will become multi-backend framework in future.
-      Currently, we have implemented serial CPU device (`DeviceCpuSerial`) and parallel CPU device with Faer matmul (`DeviceFaer`),
-      showing the possiblity of more demanding heterogeneous programming within framework of RSTSR.
+      RSTSR is a multi-backend framework with five device classes: Serial (`DeviceCpuSerial`), Faer (`DeviceFaer`),
+      CPU BLAS (`DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, `DeviceAccelerate`),
+      CUDA (`DeviceCuda`) and HIP (`DeviceHip`).
+      See the [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support) for the current device classes and the generated capability views (currently `eigh` and `eigvalsh` only).
 
 [^3]: In RSTSR, data is stored as variable or its reference, in safe rust.
       This is different to ndarray, which stores pointer (with offset) and memory data (if owned) or phantom lifetime annotation (if referenced).
@@ -109,8 +114,9 @@ However, we provide function `as_ptr()` and `as_mut_ptr()`, giving the pointer o
 
 :::info
 
-Please note the above mentioned utilities only works in CPU.
-For other devices (will implemented in future), you may wish to first convert tensor into CPU, then perform Tensor to `Vec<T>` conversion.
+Converting a tensor to `Vec<T>` with `to_vec`/`into_vec` requires CPU/host storage.
+For a tensor on a GPU device (CUDA or HIP), transfer it explicitly to a CPU/host device (for example with `to_device` or `into_device`) first.
+`as_ptr()` and `as_mut_ptr()` also exist for GPU tensors, but there they return a device address, which must not be dereferenced on the host.
 
 :::
 

@@ -11,7 +11,7 @@
 | Resources | Badges |
 |--|--|
 | User Document | [![User Documentation](https://img.shields.io/badge/docs-github_pages-blue)](https://restgroup.github.io/rstsr/) |
-| API Document | [![API Documentation](https://docs.rs/rstsr/badge.svg)](https://docs.rs/rstsr) |
+| API Document | [![API Documentation](https://docs.rs/rstsr/badge.svg)](https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/) |
 | Crate | [![Crate](https://img.shields.io/crates/v/rstsr.svg)](https://crates.io/crates/rstsr) |
 
 </div>
@@ -20,7 +20,7 @@ Welcome to RSTSR, an n-dimensional tensor toolkit library, in native rust.
 
 This crate will be a building block for scientific computation in native Rust, similar to NumPy of Python.
 
-For users coming from NumPy, the [NumPy-RSTSR Cheatsheet](https://docs.rs/rstsr/latest/rstsr/cheatsheet/index.html) will let you quickly be familiar with RSTSR.
+For users coming from NumPy, the [NumPy-RSTSR Cheatsheet](https://restgroup.github.io/rstsr/docs/numpy-cheatsheet) will let you quickly be familiar with RSTSR.
 
 **This project is still in early stage, and radical code factorization could occur; dev-documentation can still be greatly improved.**
 
@@ -34,9 +34,11 @@ For users coming from NumPy, the [NumPy-RSTSR Cheatsheet](https://docs.rs/rstsr/
 - Fast on multi-threading CPU.
     - Matmul and linalg operations are provided by backends (such as [faer](https://github.com/sarah-quinones/faer-rs/) or [OpenBLAS](https://github.com/OpenMathLib/OpenBLAS/)).
     - Other cases (summation, element-wise operations) are on-par or even much faster than NumPy (by fast layout iterators and [rayon](https://github.com/rayon-rs/rayon/) threading).
-    - Einsum is supported by tblis plugin ([rt::tblis::einsum](https://docs.rs/rstsr/latest/rstsr/prelude/rstsr_funcs/tblis/fn.einsum.html)).
+    - Einsum is supported by the tblis plugin (`rt::tblis::einsum`); see the [NumPy-RSTSR Cheatsheet](https://restgroup.github.io/rstsr/docs/numpy-cheatsheet) for current coverage.
 - Either row-major or column-major is supported (controled by cargo feature). Dynamic row/col-major control can also be performed by device setting.
 - Full support of [Python array API standard](https://data-apis.org/array-api/latest/) (in native rust, and python binding with thin wrapper [rstsr-faer-py](https://pypi.org/project/rstsr-faer-py/)).
+
+The table below lists the device types and the crates/features that provide them; it is not the capability ledger. The generated [device support index](https://restgroup.github.io/rstsr/docs/reference/device-support) currently covers the five device classes and capability facts for `eigh` and `eigvalsh` only; other API families are future scope.
 
 | Supported devices (backends) | Device type name | Crate | Cargo feature |
 |--|--|--|--|
@@ -47,6 +49,7 @@ For users coming from NumPy, the [NumPy-RSTSR Cheatsheet](https://docs.rs/rstsr/
 | BLIS/FLAME | `DeviceBLIS` | rstsr-blis | `rstsr/blis` |
 | AOCL | `DeviceAOCL` | rstsr-aocl | `rstsr/aocl` |
 | KML | `DeviceKML` | rstsr-kml | `rstsr/kml` |
+| Apple Accelerate | `DeviceAccelerate` | rstsr-accelerate | `rstsr/accelerate` |
 | CUDA GPU | `DeviceCuda` | rstsr-cuda | `rstsr/cuda` |
 | HIP/ROCm GPU | `DeviceHip` | rstsr-hip | `rstsr/hip` |
 
