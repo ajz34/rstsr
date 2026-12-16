@@ -64,3 +64,29 @@ the doc_draft run again. Policy details: skill `api-doc-conventions`
 - Future maintainers reading `doc_draft` should not "simplify away" the
   string assertions as redundant with the value asserts - they are the only
   guard on the *displayed text*, which is what users read.
+
+## Amendment 2026-12-16: doc_draft-first verification for `rstsr-linalg-traits`
+
+The same two-check example rule now governs the API documentation of
+`rstsr-linalg-traits`: the authored Markdown included by the macro-generated
+`rt::linalg` docs, including the documents that carry the generated
+`# Device support` blocks. The rest of this record is unchanged.
+
+- **Doc_draft first remains the direction of truth.** Examples in the linalg API
+  Markdown originate from integration tests under
+  `rstsr-linalg-traits/tests/doc_draft/`, which assert both values and, for any
+  displayed output, the exact output string. Displayed output is copied from a
+  real `--nocapture` run. Examples display deterministic quantities (typically
+  eigenvalues); eigenvector claims are verified by shape, residual and
+  orthogonality rather than sign-dependent printed values.
+- **Doctests still run.** Examples in the included Markdown are real rustdoc
+  doctests executed under the crate's linalg test configuration.
+- **Run configuration.** Linalg `doc_draft` and doctest runs enable OpenBLAS and
+  `faer`, set `RSTSR_DEV=1`, and pass `--test-threads=1` on every host:
+  `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test doc_draft --release --features faer -- --test-threads=1 --nocapture`
+  and
+  `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1`.
+- **Binding on touch.** Existing untouched linalg functions are not required to
+  have `doc_draft` tests until a documentation campaign or another change
+  touches them; the rule applies to new and changed linalg API docs. Policy
+  details remain in skill `api-doc-conventions` §5.

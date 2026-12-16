@@ -18,7 +18,7 @@ and ask the human** — do not improvise a placement.
 |---|---|---|---|
 | NumPy parity test (`numpy_<func>`) | rstsr-core `tests/core_func/` | function | skill `test-core` |
 | Custom correctness test (`custom_<func>`) | rstsr-core `tests/core_func/` | function | skill `test-core` |
-| Docstring twin (`doc_<func>`) | rstsr-core `tests/doc_draft/` | function | skill `test-core` + `api-doc-conventions` |
+| Docstring twin (`doc_<func>`) | rstsr-core or rstsr-linalg-traits `tests/doc_draft/` | function | skill `test-core` (core) / `api-doc-conventions` §5.2 (linalg) |
 | Regression test, core issue (`issue_<n>`) | rstsr-core `tests/test_issues/` | issue | skill `test-core-issues` |
 | Regression test, backend issue | device crate's own `tests/issues/` | issue | skill `test-device` |
 | Device conformance (BLAS/LAPACK drivers) | `rstsr-blas-traits/src/blas_tests_impl/` | driver/function | skill `test-device` |
@@ -51,6 +51,10 @@ own (skill `api-cheatsheet-conventions`, tier 1).
    `doc_draft/` twin asserting the printed output. Verified once, under
    default features — an example whose displayed output would differ by
    device or order is a docstring bug to fix, not something to multi-run.
+   Exception: the `rstsr-linalg-traits` `doc_draft` twins and doctests run
+   with the `faer` feature plus OpenBLAS dev-dependencies, `RSTSR_DEV=1`, and
+   `--test-threads=1` in `tier1-linalg-traits`; they are still verified once
+   per example, not re-run per device or order.
 4. **Sharing is by symlink** (ADR-0012): shared bodies are symlinked, never
    `include!`-d or copied. A device crate may replace one shared file with a
    real file only when semantics genuinely differ (dedicated-file exception),
@@ -148,6 +152,11 @@ Every testing surface, with its routing line:
   `tests/README.md`; ADR-0012.
 - `blas_tests_impl` bodies + SciPy/NumPy validator scripts: skill
   `test-device`.
+- `rstsr-linalg-traits` docstring twins and doctests:
+  `rstsr-linalg-traits/tests/doc_draft/` plus Markdown examples under
+  `rstsr-linalg-traits/src/docs/`; skill `api-doc-conventions` §5.2;
+  `tier1-linalg-traits` (`faer` + OpenBLAS, `RSTSR_DEV=1`,
+  `--test-threads=1`).
 - Allocatable soundness: `rstsr-core/tests/allocatable/` (ADR-0008).
 - Facade cheat sheet: skill `api-cheatsheet-conventions` (`tier1-facade`).
 - `rstsr-cpu-dlpack`: crate-level tests (`tier2-cpu-dlpack`); col variant

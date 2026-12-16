@@ -17,9 +17,13 @@ env:
 
 jobs:
   unittests-faer-lianlg:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v4
+    - name: install OpenBLAS (OpenMP) development libraries
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libopenblas-openmp-dev
     - uses: Swatinem/rust-cache@v2
       with:
         prefix-key: linalg-traits
@@ -40,4 +44,6 @@ jobs:
         conda init; source $HOME/.bashrc; conda activate
         python rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_validation_f64.py
     - name: test faer implementation
-      run: cargo test -p rstsr-linalg-traits --test "*" --release --features="faer"
+      run: RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1
+    - name: test linalg doctests
+      run: RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1

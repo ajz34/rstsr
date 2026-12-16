@@ -15,9 +15,7 @@ use rstsr_core::prelude_dev::*;
    [CoshmAPI          ] [coshm           ] [coshm_f           ];
    [DetAPI            ] [det             ] [det_f             ];
    [EigAPI            ] [eig             ] [eig_f             ];
-   [EighAPI           ] [eigh            ] [eigh_f            ];
    [EigvalsAPI        ] [eigvals         ] [eigvals_f         ];
-   [EigvalshAPI       ] [eigvalsh        ] [eigvalsh_f        ];
    [ExpmAPI           ] [expm            ] [expm_f            ];
    [FractionalMatrixPowerAPI] [fractional_matrix_power] [fractional_matrix_power_f];
    [FunmAPI           ] [funm            ] [funm_f            ];
@@ -67,9 +65,7 @@ pub trait LinalgAPI<Inp> {
    [CoshmAPI          ] [coshm           ] [coshm_f           ];
    [DetAPI            ] [det             ] [det_f             ];
    [EigAPI            ] [eig             ] [eig_f             ];
-   [EighAPI           ] [eigh            ] [eigh_f            ];
    [EigvalsAPI        ] [eigvals         ] [eigvals_f         ];
-   [EigvalshAPI       ] [eigvalsh        ] [eigvalsh_f        ];
    [ExpmAPI           ] [expm            ] [expm_f            ];
    [FractionalMatrixPowerAPI] [fractional_matrix_power] [fractional_matrix_power_f];
    [FunmAPI           ] [funm            ] [funm_f            ];
@@ -115,9 +111,7 @@ where
    [CoshmAPI          ] [coshm           ] [coshm_f           ];
    [DetAPI            ] [det             ] [det_f             ];
    [EigAPI            ] [eig             ] [eig_f             ];
-   [EighAPI           ] [eigh            ] [eigh_f            ];
    [EigvalsAPI        ] [eigvals         ] [eigvals_f         ];
-   [EigvalshAPI       ] [eigvalsh        ] [eigvalsh_f        ];
    [ExpmAPI           ] [expm            ] [expm_f            ];
    [FractionalMatrixPowerAPI] [fractional_matrix_power] [fractional_matrix_power_f];
    [FunmAPI           ] [funm            ] [funm_f            ];
@@ -147,6 +141,62 @@ where
    [TanmAPI           ] [tanm            ] [tanm_f            ];
    [VectorNormAPI     ] [vector_norm     ] [vector_norm_f     ];
 )]
+pub fn func<Args, Inp>(args: Args) -> <Args as LinalgAPI<Inp>>::Out
+where
+    Args: LinalgAPI<Inp>,
+{
+    Args::func(args)
+}
+
+// `eigh` and `eigvalsh` are documented; they are emitted from their own tables so
+// the remaining linalg items stay undocumented.
+
+#[duplicate_item(
+    LinalgAPI      func        func_f       func_title;
+   [EighAPI      ] [eigh      ] [eigh_f     ] ["Eigenvalues and eigenvectors of every symmetric or Hermitian matrix slice of a stack."];
+   [EigvalshAPI  ] [eigvalsh  ] [eigvalsh_f ] ["Eigenvalues of every symmetric or Hermitian matrix slice of a stack."];
+)]
+#[doc = concat!(
+    "Dispatch trait for [`",
+    stringify!(func),
+    "`] and [`",
+    stringify!(func_f),
+    "`].\n\nSee also [`",
+    stringify!(func),
+    "`]."
+)]
+pub trait LinalgAPI<Inp> {
+    type Out;
+    #[doc = concat!(func_title, "\n\nSee also [`", stringify!(func), "`].")]
+    fn func_f(self) -> Result<Self::Out>;
+    #[doc = concat!(func_title, "\n\nSee also [`", stringify!(func), "`].")]
+    fn func(self) -> Self::Out
+    where
+        Self: Sized,
+    {
+        Self::func_f(self).rstsr_unwrap()
+    }
+}
+
+#[duplicate_item(
+    LinalgAPI      func        func_f       func_title;
+   [EighAPI      ] [eigh      ] [eigh_f     ] ["Eigenvalues and eigenvectors of every symmetric or Hermitian matrix slice of a stack."];
+   [EigvalshAPI  ] [eigvalsh  ] [eigvalsh_f ] ["Eigenvalues of every symmetric or Hermitian matrix slice of a stack."];
+)]
+#[doc = concat!(func_title, "\n\nSee also [`", stringify!(func), "`].")]
+pub fn func_f<Args, Inp>(args: Args) -> Result<<Args as LinalgAPI<Inp>>::Out>
+where
+    Args: LinalgAPI<Inp>,
+{
+    Args::func_f(args)
+}
+
+#[duplicate_item(
+    LinalgAPI      func        func_f       func_docs;
+   [EighAPI      ] [eigh      ] [eigh_f     ] [include_str!("docs/eigh.md")];
+   [EigvalshAPI  ] [eigvalsh  ] [eigvalsh_f ] [include_str!("docs/eigvalsh.md")];
+)]
+#[doc = func_docs]
 pub fn func<Args, Inp>(args: Args) -> <Args as LinalgAPI<Inp>>::Out
 where
     Args: LinalgAPI<Inp>,
@@ -315,8 +365,24 @@ pub struct Homogeneous;
 
 /* #region eigh */
 
+/// Result of a symmetric/Hermitian eigenproblem: the real eigenvalues `W` and the
+/// eigenvectors `V`.
+///
+/// Returned by [`eigh`]; it converts from and to the plain pair
+/// `(eigenvalues, eigenvectors)` with `From`. `eigenvalues` holds the real
+/// spectrum in ascending order and `eigenvectors` holds the matching eigenvectors
+/// as columns. Which tensor each field is depends on the call form: read-only
+/// inputs, the Faer device, and the generalized forms return freshly allocated
+/// tensors; a mutable or owned standard input on the CPU BLAS, CUDA and HIP devices
+/// returns the input storage written back with the eigenvectors; the [`EighArgs_`]
+/// builder returns `TensorMutable`.
+///
+/// See also [`eigh`], [`eigvalsh`], [`EighArgs_`].
 pub struct EighResult<W, V> {
+    /// Real eigenvalues in ascending order, each repeated according to its
+    /// multiplicity.
     pub eigenvalues: W,
+    /// Eigenvectors in columns: column `j` corresponds to eigenvalue `j`.
     pub eigenvectors: V,
 }
 
@@ -332,6 +398,19 @@ impl<W, V> From<EighResult<W, V>> for (W, V) {
     }
 }
 
+/// Validated arguments of the 2-D [`eigh`] / [`eigvalsh`] builder.
+///
+/// Produced by [`EighArgs`]'s `build()` (or from the public fields directly) and
+/// accepted by [`eigh`] / [`eigvalsh`] on the CPU BLAS, CUDA and HIP devices, but
+/// not on the Faer device. Unlike the stack-capable tuple overloads, the builder
+/// is strictly 2-D: `a` and `b` are borrowed 2-D matrix views (`TensorReference`).
+/// [`eigh`] requires `eigvals_only = false` and returns the eigenvectors (written
+/// back into a mutable `a`, or freshly allocated for an immutable `a`); [`eigvalsh`]
+/// requires `eigvals_only = true` and returns only the eigenvalues. The builder has
+/// owned (by-value, chainable) setters, so each setter consumes and returns the
+/// builder.
+///
+/// See also [`eigh`], [`eigvalsh`], [`EighArgs`].
 #[derive(Builder)]
 #[builder(pattern = "owned", no_std, build_fn(error = "Error"))]
 pub struct EighArgs_<'a, 'b, B, T>
@@ -339,27 +418,63 @@ where
     T: BlasFloat,
     B: DeviceAPI<T>,
 {
+    /// The required symmetric/Hermitian matrix `a`, borrowed as a 2-D view or
+    /// mutable view (`a.view()` or `a.view_mut()`; an owned tensor is not accepted
+    /// directly). It must be square; only the `uplo` triangle is read. On the
+    /// builder's devices, a mutable `a` passed to [`eigh`] is overwritten with the
+    /// eigenvectors (in both the standard and generalized builder forms), and a
+    /// mutable `a` passed to [`eigvalsh`] is used as scratch and may be overwritten.
+    /// An immutable `a` is not modified.
     #[builder(setter(into))]
     pub a: TensorReference<'a, T, B, Ix2>,
+    /// Optional symmetric/Hermitian positive-definite generalized matrix `b`,
+    /// borrowed as a 2-D view or mutable view with the same matrix shape and device
+    /// as `a`. Setting `b` selects the generalized pencil; only the `uplo` triangle
+    /// is read, and a mutable `b` may be overwritten with its Cholesky factor.
+    /// Defaults to `None` (standard problem).
     #[builder(setter(into, strip_option), default = "None")]
     pub b: Option<TensorReference<'b, T, B, Ix2>>,
 
+    /// The triangle to read from `a` and `b`. `None` (the default) follows the
+    /// device order: [`Lower`] under [`RowMajor`], [`Upper`] under [`ColMajor`].
     #[builder(setter(into), default = "None")]
     pub uplo: Option<FlagUpLo>,
+    /// Whether to compute eigenvalues only. [`eigh`] requires `false` and
+    /// [`eigvalsh`] requires `true`; the wrong value is refused with `InvalidValue`
+    /// before any solver call. Defaults to `false`.
     #[builder(setter(into), default = false)]
     pub eigvals_only: bool,
+    /// The generalized pencil type, `1`, `2` or `3`; ignored when `b` is `None`
+    /// and refused for any other value. Defaults to `1`.
     #[builder(setter(into), default = 1)]
     pub eig_type: i32,
+    /// Reserved for an inclusive eigenvalue-index range `(start, end)`, as in
+    /// SciPy's `subset_by_index`. Not implemented: the builder accepts a value, but
+    /// every current driver refuses it with `UnImplemented` at execution.
     #[builder(setter(into, strip_option), default = "None")]
-    /// Not implemented: a set value is refused with `UnImplemented` (no driver computes a subset).
     pub subset_by_index: Option<(usize, usize)>,
+    /// Reserved for a half-open eigenvalue-value interval `(low, high]`, as in
+    /// SciPy's `subset_by_value`. Not implemented: refused like
+    /// `subset_by_index` with `UnImplemented` at execution.
     #[builder(setter(into, strip_option), default = "None")]
-    /// Not implemented: refused like `subset_by_index`.
     pub subset_by_value: Option<(T::Real, T::Real)>,
+    /// The solver driver. `None` (the default) selects `evd` for the standard
+    /// problem and `gvd` for the generalized problem. The CPU BLAS devices also
+    /// accept `ev` (standard) and `gv` (generalized); CUDA and HIP accept only
+    /// `evd` and `gvd`. Any other name is refused with `InvalidValue`.
     #[builder(setter(into, strip_option), default = "None")]
     pub driver: Option<&'static str>,
 }
 
+/// Builder for [`EighArgs_`], the 2-D argument form of [`eigh`] and [`eigvalsh`].
+///
+/// This is the generated builder with owned (by-value, chainable) setters; call
+/// `.build()` to obtain an [`EighArgs_`], or pass the builder directly to [`eigh`]
+/// / [`eigvalsh`], which build it for you. A missing required field (notably `a`)
+/// is reported as an `Error` by `build()` (or by the direct call). Available on the
+/// CPU BLAS, CUDA and HIP devices; not on the Faer device.
+///
+/// See also [`EighArgs_`], [`eigh`], [`eigvalsh`].
 pub type EighArgs<'a, 'b, B, T> = EighArgs_Builder<'a, 'b, B, T>;
 
 /* #endregion */
@@ -383,7 +498,7 @@ impl<T> From<PinvResult<T>> for (T, usize) {
     }
 }
 
-/// Relative tolerance for [`pinv`](crate::traits_def::pinv): singular values at
+/// Relative tolerance for [`pinv`]: singular values at
 /// or below `atol + rtol * s_max` are set to zero.
 ///
 /// A scalar carries no device; an array does — so the two cannot share one

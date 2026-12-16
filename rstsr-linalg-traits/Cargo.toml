@@ -21,7 +21,12 @@ faer = { workspace = true, optional = true }
 faer-ext = { workspace = true, optional = true }
 
 [dev-dependencies]
-rstsr = { path = "../rstsr", default-features = false, features = ["linalg"] }
+# `doc_draft` exercises the facade `rt::linalg` path with `faer` and OpenBLAS
+# (non-default facade features; run this target single-threaded, as every
+# device-crate test). The direct `rstsr-openblas` dependency supplies
+# OpenMP-threaded OpenBLAS builds and is not imported by the tests.
+rstsr = { path = "../rstsr", default-features = false, features = ["linalg", "faer", "openblas"] }
+rstsr-openblas = { workspace = true, features = ["openmp"] }
 rstsr-test-manifest = { workspace = true }
 
 [features]
