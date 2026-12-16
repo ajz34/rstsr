@@ -1,0 +1,199 @@
+---
+slug: "/reference/device-support/cuda"
+sidebar_label: "CUDA"
+sidebar_position: 5
+rstsr_meta:
+  ai_generated: translated
+  translated: en
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+生成的文档文件 — 请勿手工编辑。请编辑 `book/docs-harness/data/` 的台账或 `book/docs-harness/locales/` 的本地化文件，然后在 `book/` 运行 `npm run docs:generate`。若本文件过期，`npm run docs:check` 会失败。
+:::
+
+# CUDA
+
+CUDA 类包含一个计算设备 `DeviceCuda`，由 `cuda` 特性启用。全部九种形式以 CUDA 运行时与 cuSOLVER 为条件，并记录计算策略、驱动与失败策略条件；运行时验证是单一主机上的带日期手动运行，而非 CI。
+
+## 设备注册表 {#device-register}
+
+本设备的正式注册表条目：crate、特性要求、运行时与精确版本文档链接。特性说明、别名与源码引用列在表后。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — CUDA 设备注册表（crate、特性、运行时、文档）。**
+
+| 具体设备 | crate | 特性 | 运行时 | 文档 |
+| --- | --- | --- | --- | --- |
+| `DeviceCuda` | `rstsr-cuda` | `rstsr`: `cuda` | CUDA 驱动/运行时与 cuSOLVER | [docs.rs](https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/device/struct.DeviceCuda.html) |
+
+**设备说明与源码引用**
+
+- `DeviceCuda` — conditional；cuSOLVER；runtime-manual（2026-12-16）；不是 runtime-CI。源码：`crates-device/rstsr-cuda/src/lib.rs`、`crates-device/rstsr-cuda/src/device.rs`、`crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs`、`crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs`、`crates-device/rstsr-cuda/src/linalg/doc.md`。
+
+**特性说明**
+
+- `DeviceCuda`：`cuda` 启用该 crate；其 linalg 模块没有额外特性门。cudarc ABI 由 `cuda-*` 特性、`CUDARC_CUDA_VERSION` 或构建系统固定；docs.rs 使用 `docs` 与 `cutensor`（CUDA 12.6 ABI）构建。
+
+## 形式覆盖 {#form-coverage}
+
+本设备或设备类记录的每种形式、调用形式与验证。状态、路由与验证值均为纯文本；条件与行为在下文各节展开。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — CUDA DeviceCuda 形式覆盖。**
+
+| 形式键 | 调用形式 | 状态 | 路由 | 验证 |
+| --- | --- | --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | conditional | specialized | runtime-manual |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | conditional | fallback chain | runtime-manual |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | conditional | fallback chain | runtime-manual |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | conditional | fallback chain | runtime-manual |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | conditional | fallback chain | runtime-manual |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | conditional | fallback chain | runtime-manual |
+
+**状态图例**
+
+- conditional: 存在路由，但在记录的运行时、策略、库或闸门条件下，调用可能在运行时被拒绝。
+
+**路由图例**
+
+- specialized: 由专用的特征求解例程或构建器路径处理该形式。
+- fallback chain: 运行时按记录的顺序依次尝试多个求解器入口。
+
+**验证图例**
+
+- runtime-manual: 运行时执行仅记录在指定主机与配置上的带日期手动运行中，而非 CI。
+
+## 条件与说明 {#conditions}
+
+这些说明将紧凑表格展开为表格单元格未承载的条件、路由与已知缺口。机器可读 JSON 保留每一条结构化条件。
+
+**设备条件**
+
+- 特性（`rstsr`）：`cuda`
+- 运行时：CUDA 驱动/运行时与 cuSOLVER
+- 数据类型：`f32`, `f64`, `c32`, `c64`
+- 布局：矩阵轴与默认三角遵循设备默认顺序（`RowMajor`：尾随轴与 `Lower`；`ColMajor`：前导轴与 `Upper`）
+- 计算策略：默认 `Effective`；非默认规则遵循 `compute_fallback`，不符合 cuSOLVER 闸门的规则会以 `UnImplemented` 拒绝
+- 失败策略：失败的切片以 NaN 填充并记录到流毒化槽；启用 `linalg_check_info` 时改为抛出求解器错误
+- 手动证据：2026-12-16，提交 `78c4c311`；验证级别为 runtime-manual，不是 runtime-CI。
+
+**形式条件与行为**
+
+- `eigh.standard` — 标准问题
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - specialized：cuSOLVER 通用 `cusolverDnXsyevd`。
+  - 所有权：可变或 owned 的标准问题输入会被特征向量覆写；只读输入返回全新张量。
+- `eigh.standard.mutable` — 标准问题，可变/owned 写回
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - specialized：cuSOLVER 通用 `cusolverDnXsyevd`。
+  - 所有权：可变或 owned 的标准问题输入会被特征向量覆写；只读输入返回全新张量。
+- `eigh.generalized` — 广义问题
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - fallback chain：若已加载的 cuSOLVER 导出通用 `cusolverDnXsygvd` 则使用之，否则使用类型化 `?sygvd` 路径。
+  - 所有权：广义问题元组输入只读，输出全新分配。
+- `eigh.builder` — 二维构建器
+  - 形状：严格二维操作数（`EighArgs`/`EighArgs_` 构建器）
+  - 构建器标准问题驱动：`evd`
+  - 构建器广义问题驱动：`gvd`
+  - 标准问题使用 `cusolverDnXsyevd` 路由；广义问题使用 `cusolverDnXsygvd` 回退链（通用入口缺失时使用类型化 `?sygvd`）。
+  - 构建器契约：`EighArgs`/`EighArgs_` 接受借用的二维 `TensorReference` 操作数；`eigh` 要求 `eigvals_only = false` 并将特征向量写回可变 `a`，`eigvalsh` 要求 `eigvals_only = true`，错误设置以 `InvalidValue` 拒绝，subset 选项以 `UnImplemented` 拒绝。
+  - 构建器暂存：传给 `eigvalsh` 的可变 `a` 可能被覆写为暂存区；可变 `b` 可能被其 Cholesky 因子覆写；不可变操作数保持不变。
+- `eigvalsh.standard.2d` — 标准问题，二维
+  - 形状：二维操作数
+  - specialized：cuSOLVER 通用 `cusolverDnXsyevd`。
+  - 所有权：可变或 owned 输入可能被覆写为暂存区，必须视为已销毁；只读输入保持不变。
+- `eigvalsh.standard.stacked` — 标准问题，堆叠
+  - 形状：堆叠操作数（至少三维；批轴遵循设备顺序）
+  - specialized：cuSOLVER 通用 `cusolverDnXsyevd`。
+  - 所有权：可变或 owned 输入可能被覆写为暂存区，必须视为已销毁；只读输入保持不变。
+- `eigvalsh.generalized.2d` — 广义问题，二维
+  - 形状：二维操作数
+  - fallback chain：若已加载的 cuSOLVER 导出通用 `cusolverDnXsygvd` 则使用之，否则使用类型化 `?sygvd` 路径。
+  - 所有权：广义问题元组输入只读，输出全新分配。
+- `eigvalsh.generalized.stacked` — 广义问题，堆叠
+  - 形状：堆叠操作数（至少三维；批轴遵循设备顺序）
+  - fallback chain：若已加载的 cuSOLVER 导出通用 `cusolverDnXsygvd` 则使用之，否则使用类型化 `?sygvd` 路径。
+  - 所有权：广义问题元组输入只读，输出全新分配。
+- `eigvalsh.builder` — 二维构建器
+  - 形状：严格二维操作数（`EighArgs`/`EighArgs_` 构建器）
+  - 构建器标准问题驱动：`evd`
+  - 构建器广义问题驱动：`gvd`
+  - 标准问题使用 `cusolverDnXsyevd` 路由；广义问题使用 `cusolverDnXsygvd` 回退链（通用入口缺失时使用类型化 `?sygvd`）。
+  - 构建器契约：`EighArgs`/`EighArgs_` 接受借用的二维 `TensorReference` 操作数；`eigh` 要求 `eigvals_only = false` 并将特征向量写回可变 `a`，`eigvalsh` 要求 `eigvals_only = true`，错误设置以 `InvalidValue` 拒绝，subset 选项以 `UnImplemented` 拒绝。
+  - 构建器暂存：传给 `eigvalsh` 的可变 `a` 可能被覆写为暂存区；可变 `b` 可能被其 Cholesky 因子覆写；不可变操作数保持不变。
+
+## 按形式列出的证据覆盖 {#evidence-coverage}
+
+每条列出本页该形式的记录所引用的证据标识符；证据一节定义了每个标识符。
+
+- `eigh.standard` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigh.standard.mutable` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigh.generalized` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigh.builder` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigvalsh.standard.2d` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigvalsh.standard.stacked` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigvalsh.generalized.2d` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigvalsh.generalized.stacked` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+- `eigvalsh.builder` — `source.cuda`、`test.cuda-entry`、`test.cuda-develop`、`ci.tier3-cuda-host`、`ci.tier3-cuda-linalg`、`ci.tier3-cuda-compile`、`manual.cuda`
+
+## 证据 {#evidence}
+
+证据条目按类型分组。runtime-CI 与 compile-only CI 命令摘自工作流；手动运行是命名主机与配置上的带日期快照。命令均在仓库根目录运行。源码与测试路径为工作区相对路径；HIP 手动命令允许加载器路径包含 `/opt/rocm/lib`。
+
+### 源码证据 {#evidence-source}
+
+- `source.cuda` — **CUDA 源码、cuSOLVER 驱动与路由文档**. CUDA 入口孪生实现、参考实现、cuSOLVER `xsyevd`/`sygvd`/`xsygvd` 驱动层、构建脚本与 CUDA linalg 路由/策略文档。
+  - 源码路径: `crates-device/rstsr-cuda/src/lib.rs`、`crates-device/rstsr-cuda/src/device.rs`、`crates-device/rstsr-cuda/src/linalg/doc.md`、`crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs`、`crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs`、`crates-device/rstsr-cuda/src/linalg/ref_impl_blas.rs`、`crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/xsyevd.rs`、`crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/sygvd.rs`、`crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/xsygvd.rs`、`crates-device/rstsr-cuda/build.rs`
+
+### 测试证据 {#evidence-test}
+
+- `test.cuda-entry` — **CUDA entry_linalg_cuda**. CUDA 共享 linalg 入口；手动运行在 f64/c64 共享测试体上过滤 `eigh`（7 个测试）与 `eigvalsh`（5 个测试）。
+  - 测试路径: `crates-device/rstsr-cuda/tests/entry_linalg_cuda.rs`、`crates-device/rstsr-cuda/tests/README.md`
+- `test.cuda-develop` — **CUDA entry_develop linalg 测试**. CUDA 开发入口：定义 28 个 `test_linalg_entries`，执行 26 个（2 个受 `alloc_trace` 门控），另有构建器与策略测试；手动运行记录 26 个通过。
+  - 测试路径: `crates-device/rstsr-cuda/tests/entry_develop/main.rs`、`crates-device/rstsr-cuda/tests/entry_develop/test_linalg_entries.rs`、`crates-device/rstsr-cuda/tests/entry_develop/test_linalg_builders.rs`、`crates-device/rstsr-cuda/tests/entry_develop/test_linalg_policy.rs`
+
+### CI 证据 {#evidence-ci}
+
+- `ci.tier3-cuda-host` — **CUDA 主机侧单元测试**. 在每个拉取请求与推送到 `main` 时，在无 GPU 环境下运行 CUDA 主机侧 `--lib` 测试。
+  - 工作流: `.github/workflows/tier3-cuda.yml`
+  - 证据级别: host-CI-only
+  - 命令:
+    - `cargo test -p rstsr-cuda --lib --release -- --test-threads=1`
+- `ci.tier3-cuda-linalg` — **CUDA 主机侧 linalg 入口与构建器测试**. 在主机上带 `alloc_trace` 运行 `entry_develop` 的 linalg 构建器/入口测试；无 GPU 时设备用例跳过，因此这是 host-CI-only 证据。
+  - 工作流: `.github/workflows/tier3-cuda.yml`
+  - 证据级别: host-CI-only
+  - 命令:
+    - `cargo test -p rstsr-cuda --test entry_develop test_linalg --release --features alloc_trace -- --test-threads=1`
+- `ci.tier3-cuda-compile` — **CUDA 硬件测试套件编译**. 编译 CUDA 硬件测试套件（`--all-targets --no-run`）但不运行；compile-only 证据。
+  - 工作流: `.github/workflows/tier3-cuda.yml`
+  - 证据级别: compile-only
+  - 命令:
+    - `cargo test -p rstsr-cuda --all-targets --no-run --release`
+
+### 手动证据 {#evidence-manual}
+
+- `manual.cuda` — **手动 CUDA 运行（2026-12-16）**. a-Revomech 上的 NVIDIA GeForce RTX 5070 Laptop GPU，驱动 595.112.07，CUDA 运行时 13010，cuSOLVER 12007，cudarc ABI 固定 13040；命令运行了过滤后的 `eigh`/`eigvalsh` 入口测试与 `test_linalg_entries`。仅覆盖这一主机与配置；不覆盖其他 GPU、驱动、CUDA 版本或运行时 CI。
+  - 验证: runtime-manual
+  - 主机: a-Revomech
+  - 设备: NVIDIA GeForce RTX 5070 Laptop GPU
+  - 驱动: 595.112.07
+  - 日期: 2026-12-16
+  - 提交: `78c4c3115bfd9fa350a9b7b2fc81af32306278b6`
+  - 库:
+    - CUDA 运行时: `13010`
+    - cuSOLVER: `cusolverGetVersion=12007`
+    - cudarc ABI 固定: `13040`
+  - 命令:
+    - `CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_linalg_cuda eigh -- --test-threads=1 --nocapture`
+    - `CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_linalg_cuda eigvalsh -- --test-threads=1 --nocapture`
+    - `CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_develop test_linalg_entries -- --test-threads=1 --nocapture`
+  - 结果:
+    - `eigh` 入口测试：7 个通过
+    - `eigvalsh` 入口测试：5 个通过
+    - `test_linalg_entries`：26 个通过（共定义 28 个，2 个受 `alloc_trace` 门控的测试未编译）
+
+快照 0.11.0-alpha.1（2026-12-16，提交 00977b77）；`reviewed: partial`。来源：[capabilities.json](pathname:///data/capabilities.json) 与[设备支持](../device-support)。

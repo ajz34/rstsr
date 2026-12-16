@@ -1,0 +1,132 @@
+---
+slug: "/reference/device-support"
+sidebar_label: "概览"
+sidebar_position: 1
+rstsr_meta:
+  ai_generated: translated
+  translated: en
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+生成的文档文件 — 请勿手工编辑。请编辑 `book/docs-harness/data/` 的台账或 `book/docs-harness/locales/` 的本地化文件，然后在 `book/` 运行 `npm run docs:generate`。若本文件过期，`npm run docs:check` 会失败。
+:::
+
+# 设备支持
+
+本页是 RSTSR `eigh`/`eigvalsh` 能力台账的读者视图：哪些设备与形式已实现、每种形式如何路由、快照时有哪些验证、缺口在哪里。它与机器可读的 [capabilities.json](pathname:///data/capabilities.json) 以及 API `# Device support` 块由同一份数据生成。
+
+## 快照与范围 {#snapshot-and-scope}
+
+以下所有事实都属于同一个受策展的快照。`reviewed: partial` 表示快照及其证据已记录并通过一致性检查，而独立评审与维护者接受仍待完成。
+
+- RSTSR 版本：`0.11.0-alpha.1`
+- 公开系列：`0.11`
+- 快照日期：2026-12-16
+- 源码提交：`00977b772352b7e84723e7b5bdafba80ab0966c6`
+- 参考版本：NumPy `2.5.2`、Array API `2024.12`
+- 范围：函数 `eigh`、`eigh_f`、`eigvalsh`、`eigvalsh_f`；trait `EighAPI`、`EigvalshAPI`；11 个具体设备上的 9 种形式
+- 完备性：9 种形式 × 11 个具体设备 = 99 条记录（`eigh` + `eigvalsh`），在范围内穷尽；范围之外：`eig` 与 `eigvals`（一般特征值问题）、其他 linalg 函数以及非 linalg 张量 API
+- 评审状态：`reviewed: partial` — 独立语义与翻译评审以及维护者接受仍待完成
+
+## 设备注册表 {#device-register}
+
+正式注册表包含十一个具体设备：五个公开计算类和一个锁页主机内存传输端点。`DeviceCpu` 与 `DeviceBLAS` 是别名，绝不作为行。具体设备链接指向设备类详情页；特性与源码说明列在表后。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — 设备注册表（crate、特性、运行时、文档）。**
+
+| 具体设备 | 设备类 | crate | 特性 | 运行时 | 文档 |
+| --- | --- | --- | --- | --- | --- |
+| [`DeviceCpuSerial`](./device-support/serial#device-register) | [Serial](./device-support/serial) | `rstsr-core` | `rstsr-core`: 无需特性 | CPU 主机，无外部库 | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_cpu_serial/device/struct.DeviceCpuSerial.html) |
+| [`DeviceFaer`](./device-support/faer#device-register) | [Faer](./device-support/faer) | `rstsr-core` | `rstsr`: `faer`; `rstsr-core`: `faer` | 进程内 Rust（faer） | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_faer/device/struct.DeviceFaer.html) |
+| [`DeviceOpenBLAS`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-openblas` | `rstsr`: `openblas`; `rstsr-openblas`: `linalg` | OpenBLAS 运行时库 | [docs.rs](https://docs.rs/rstsr-openblas/0.11.0-alpha.1/rstsr_openblas/struct.DeviceOpenBLAS.html) |
+| [`DeviceMKL`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-mkl` | `rstsr`: `mkl`; `rstsr-mkl`: `linalg` | Intel MKL 运行时库 | [docs.rs](https://docs.rs/rstsr-mkl/0.11.0-alpha.1/rstsr_mkl/struct.DeviceMKL.html) |
+| [`DeviceBLIS`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-blis` | `rstsr`: `blis`; `rstsr-blis`: `linalg` | BLIS 运行时库 | [docs.rs](https://docs.rs/rstsr-blis/0.11.0-alpha.1/rstsr_blis/struct.DeviceBLIS.html) |
+| [`DeviceAOCL`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-aocl` | `rstsr`: `aocl`; `rstsr-aocl`: `linalg` | AMD AOCL 运行时库 | [docs.rs](https://docs.rs/rstsr-aocl/0.11.0-alpha.1/rstsr_aocl/struct.DeviceAOCL.html) |
+| [`DeviceKML`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-kml` | `rstsr`: `kml`; `rstsr-kml`: `linalg` | KML 运行时库 | [docs.rs](https://docs.rs/rstsr-kml/0.11.0-alpha.1/rstsr_kml/struct.DeviceKML.html) |
+| [`DeviceAccelerate`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-accelerate` | `rstsr`: `accelerate`; `rstsr-accelerate`: `linalg` | Apple Accelerate 框架 | [docs.rs](https://docs.rs/rstsr-accelerate/0.11.0-alpha.1/rstsr_accelerate/struct.DeviceAccelerate.html) |
+| [`DeviceCuda`](./device-support/cuda#device-register) | [CUDA](./device-support/cuda) | `rstsr-cuda` | `rstsr`: `cuda` | CUDA 驱动/运行时与 cuSOLVER | [docs.rs](https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/device/struct.DeviceCuda.html) |
+| [`DeviceHip`](./device-support/hip#device-register) | [HIP](./device-support/hip) | `rstsr-hip` | `rstsr`: `hip` | ROCm/HIP 运行时与 hipSOLVER | [docs.rs](https://docs.rs/rstsr-hip/0.11.0-alpha.1/rstsr_hip/) |
+| [`DeviceCudaPinned`](#transfer-endpoint) | [传输端点](#transfer-endpoint) | `rstsr-cuda` | `rstsr`: `cuda` | 锁页主机内存（CUDA）；仅用于传输 | [docs.rs](https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/pinned/device/struct.DeviceCudaPinned.html) |
+
+### 特性说明、别名与源码引用 {#register-notes}
+
+注册表条目的特性、别名与源码引用说明。机器可读 JSON 以结构化形式保存相同字段。
+
+**设备说明与源码引用**
+
+- `DeviceCpuSerial` — 始终可用；没有特征求解器实现。源码：`rstsr-core/src/device_cpu_serial/device.rs`、`rstsr-core/src/device_cpu_serial/mod.rs`。
+- `DeviceFaer` — 默认 CPU 设备家族；`faer` 特性。源码：`rstsr-core/src/device_faer/device.rs`、`rstsr-linalg-traits/src/faer_impl/eigh.rs`、`rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`。
+- `DeviceOpenBLAS` — 记录形式具有 tier 1 运行时 CI；构建器形式在 `tier1-linalg-traits` 中运行。源码：`crates-device/rstsr-openblas/src/lib.rs`、`crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`。
+- `DeviceMKL` — 本快照为 compile-only；无运行时 CI。源码：`crates-device/rstsr-mkl/src/lib.rs`、`crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceBLIS` — 本快照为 compile-only；无运行时 CI。源码：`crates-device/rstsr-blis/src/lib.rs`、`crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceAOCL` — 本快照为 compile-only；无运行时 CI。源码：`crates-device/rstsr-aocl/src/lib.rs`、`crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceKML` — compile-only；仅二维 `eigvalsh`，堆叠形式被拒绝。源码：`crates-device/rstsr-kml/src/lib.rs`、`crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`、`crates-device/rstsr-kml/tests/tests_linalg_func.rs`、`crates-device/rstsr-kml/tests/README.md`。
+- `DeviceAccelerate` — `DeviceAccelerate` 专用：非构建器形式在推送到 `main` 或 PR 带 `ci:full` 标签时于 tier 2 运行；构建器形式对成功求解为 compile-only（tier 2 可能运行构建器 subset 拒绝测试；不记录成功的构建器求解）。源码：`crates-device/rstsr-accelerate/src/lib.rs`、`crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceCuda` — conditional；cuSOLVER；runtime-manual（2026-12-16）；不是 runtime-CI。源码：`crates-device/rstsr-cuda/src/lib.rs`、`crates-device/rstsr-cuda/src/device.rs`、`crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs`、`crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs`、`crates-device/rstsr-cuda/src/linalg/doc.md`。
+- `DeviceHip` — conditional；hipSOLVER；runtime-manual（2026-12-16）；不是 runtime-CI。源码：`crates-device/rstsr-hip/src/lib.rs`、`crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs`、`crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs`、`crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs`、`crates-device/rstsr-hip/support.md`。
+- `DeviceCudaPinned` — 锁页主机内存传输端点；不是计算设备。源码：`crates-device/rstsr-cuda/src/pinned/device.rs`、`crates-device/rstsr-cuda/src/pinned/mod.rs`、`crates-device/rstsr-cuda/src/lib.rs`、`crates-device/rstsr-hip/src/prelude.rs`。
+
+**特性说明**
+
+- `DeviceFaer`：`faer` 是默认 facade 特性；`faer_as_default` 使 `DeviceFaer` 成为 `DeviceCpu` 别名。
+- `DeviceOpenBLAS`：一个后端特性；facade 默认启用 `rstsr-openblas/openmp`。
+- `DeviceMKL`：一个后端特性；运行时必须可用 MKL 库。
+- `DeviceBLIS`：一个后端特性；运行时必须可用 BLIS 库。
+- `DeviceAOCL`：一个后端特性；运行时必须可用 AOCL 库。
+- `DeviceKML`：一个后端特性；运行时必须可用 KML 库。
+- `DeviceAccelerate`：一个后端特性；仅限 arm64 上的 macOS 15 或更高版本。
+- `DeviceCuda`、`DeviceCudaPinned`：`cuda` 启用该 crate；其 linalg 模块没有额外特性门。cudarc ABI 由 `cuda-*` 特性、`CUDARC_CUDA_VERSION` 或构建系统固定；docs.rs 使用 `docs` 与 `cutensor`（CUDA 12.6 ABI）构建。
+- `DeviceHip`：`hip` 启用该 crate；其 linalg 模块没有额外特性门。docs.rs 使用 `docs` 与 `hiptensor`（无工具链的 `hiprc` ABI 固定）构建；运行时需要 ROCm/HIP。
+
+**别名**
+
+- `DeviceCpu` → `DeviceCpuSerial`、`DeviceFaer`。启用 `faer_as_default` 时 `DeviceCpu` 解析为 `DeviceFaer`，否则解析为 `DeviceCpuSerial`。
+- `DeviceBLAS` → `DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML`、`DeviceAccelerate`。`DeviceBLAS` 在 `rstsr::prelude` 中解析为唯一启用的 CPU BLAS 后端；它是别名，不是独立设备或表格行。
+- `DeviceHipPinned` → `DeviceCudaPinned`。`DeviceHipPinned` 是 HIP prelude 中 `DeviceCudaPinned` 的别名。
+
+## 传输端点 {#transfer-endpoint}
+
+`DeviceCudaPinned` 是 CUDA crate 中的锁页主机内存传输端点；HIP prelude 将其暴露为 `DeviceHipPinned` 别名。它不具备计算运算 trait，因此 `eigh` 与 `eigvalsh` 对其不适用：全部九种形式记录为 not applicable，路由 none，验证 not verified，绝不记录为 not implemented。它不属于五个公开计算类，也没有分组行。
+
+## 函数与设备索引 {#function-device-index}
+
+两个自由函数与五个计算类的紧凑仅状态对照；`eigh_f` 与 `eigvalsh_f` 与其不可失败孪生函数共享形式和状态。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — 按函数与设备类列出的记录形式状态。**
+
+| 函数 | [Serial](./device-support/serial) | [Faer](./device-support/faer) | [CPU BLAS](./device-support/cpu-blas) | [CUDA](./device-support/cuda) | [HIP](./device-support/hip) |
+| --- | --- | --- | --- | --- | --- |
+| `eigh` / `eigh_f` | not implemented | implemented; not implemented | implemented | conditional | conditional |
+| `eigvalsh` / `eigvalsh_f` | not implemented | implemented; not implemented | implemented; not implemented | conditional | conditional |
+
+单元格列出该函数与该类在所有记录形式上出现的状态值；包含两个状态的单元格表示部分形式已实现、部分未实现。传输端点不是计算类，故不列入。逐形式的事实见“已知缺口”和各设备类详情页。
+
+**状态图例**
+
+- implemented: 该形式在该设备或该类上具有路由，并预期可在记录的条件内调用。
+- conditional: 存在路由，但在记录的运行时、策略、库或闸门条件下，调用可能在运行时被拒绝。
+- not implemented: 该形式在该设备或该类上没有路由；缺失的路由记录在下文说明中。
+
+## 已知缺口 {#known-gaps}
+
+本快照的已知缺口与验证限制。逐形式事实见各设备类详情页；机器可读 JSON 记录每个单独状态与证据链接。
+
+- `DeviceCpuSerial` 没有 `EighAPI` 或 `EigvalshAPI` 实现：全部九种形式为 not implemented（路由 none，验证 not verified）。
+- Faer 缺口：`eigh.standard.mutable` 与 `eigh.builder`，以及 `eigvalsh.generalized.2d`、`eigvalsh.generalized.stacked` 与 `eigvalsh.builder` 均未实现（路由 none，验证 not verified）。已实现的 Faer 形式在 tier 1 运行。
+- CPU BLAS 的验证按后端区分，可能因后端而异：runtime-CI 为 `DeviceOpenBLAS` (全部形式)、`DeviceAccelerate` (非构建器形式)；compile-only 为 `DeviceMKL` (全部形式)、`DeviceBLIS` (全部形式)、`DeviceAOCL` (全部形式)、`DeviceKML` (其已实现的形式；两个堆叠 `eigvalsh` 形式未实现)、`DeviceAccelerate` (构建器形式)。Tier 2 运行时 CI 仅针对 `DeviceAccelerate`，且仅在推送到 `main` 或拉取请求带 `ci:full` 标签时运行。见 [CPU BLAS 详情页](./device-support/cpu-blas)。
+- KML 例外：`eigvalsh.standard.stacked` 与 `eigvalsh.generalized.stacked` 未实现（路由 none，验证 not verified；运行时 `InvalidLayout`）；KML 二维元组 `eigvalsh` 形式（`eigvalsh.standard.2d`, `eigvalsh.generalized.2d`）运行 `eigh` 路径并计算/丢弃特征向量；全部四种 `eigh` 形式已实现，且 KML 构建器要求调用方提供 `eigvals_only = true`，省略或 false 值以 `InvalidValue` 拒绝（接受调用时求解器只计算特征值）。KML 在 CI 中为 compile-only。见 [CPU BLAS 详情页](./device-support/cpu-blas#kml-exception)。
+- CUDA：全部九种形式为 conditional 且 runtime-manual，从不是 runtime-CI。标准形式使用专用 `cusolverDnXsyevd`；广义形式与广义构建器分支使用 `cusolverDnXsygvd` 再到类型化 `?sygvd` 的回退链；构建器仅接受驱动 `evd`/`gvd`；计算策略与失败策略条件适用。手动证据：2026-12-16，主机 a-Revomech（NVIDIA GeForce RTX 5070 Laptop GPU），提交 `78c4c311`；通过 7 个过滤后的 `eigh` 入口测试、5 个过滤后的 `eigvalsh` 入口测试，以及 26/28 个 `test_linalg_entries`（2 个受 `alloc_trace` 门控的测试未编译）。仅为 runtime-manual，不是 runtime-CI。
+- HIP：全部九种形式为 conditional 且 runtime-manual，从不是 runtime-CI。标准形式使用专用 `hipsolverDnXsyevd`；广义形式与广义构建器分支使用类型化 `?sygvd`；构建器仅接受驱动 `evd`/`gvd`；hipSOLVER 仅接受 `Effective`，存在 HIP 专用复数对角规范化，并适用共享失败策略。手动证据：2026-12-16，主机 MSI（AMD Radeon RX 9070 (gfx1201)），提交 `78c4c311`；通过 7 个过滤后的 `eigh` 入口测试、5 个过滤后的 `eigvalsh` 入口测试、26/28 个 `test_linalg_entries`（2 个受 `alloc_trace` 门控的测试未编译），以及 2 个 `test_eigh_manifest` 测试。仅为 runtime-manual，不是 runtime-CI。
+- `DeviceCudaPinned`（`DeviceHipPinned` 别名）是传输端点：全部九种形式为 not applicable（路由 none，验证 not verified）。
+- 没有运行时 CI 覆盖 MKL、BLIS、AOCL、KML、CUDA 或 HIP；CUDA/HIP 的 host-CI-only 与 compile-only CI 证据不是运行时证据。没有针对 MKL、BLIS、AOCL、KML、Accelerate 或 `DeviceCpuSerial` 的手动运行记录。
+
+## 完备性与评审 {#completeness}
+
+完备性仅针对记录范围声明：九种形式与十一个具体设备的每种组合在台账中恰好出现一次（99 条记录），且源码扫描会拒绝未注册的 `EighAPI` 或 `EigvalshAPI` 实现者。`eigh`/`eigvalsh` 之外的 API 不在覆盖范围内，也不暗示其不受支持。手动证据仅覆盖所命名的主机与配置。在独立评审与维护者接受之前，`reviewed: partial` 保持不变。
+
+在记录范围内穷尽：9 种形式 × 11 个具体设备 = 99 条记录（`eigh` + `eigvalsh`）。范围之外：`eig` 与 `eigvals`（一般特征值问题）、其他 linalg 函数以及非 linalg 张量 API。
+
+快照 0.11.0-alpha.1（2026-12-16，提交 00977b77）；`reviewed: partial`。来源：[capabilities.json](pathname:///data/capabilities.json) 与[设备支持](./device-support)。

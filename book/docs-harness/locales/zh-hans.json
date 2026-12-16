@@ -1,0 +1,651 @@
+{
+  "locale": "zh-hans",
+  "labels": {
+    "device_class": "设备类",
+    "concrete_device": "具体设备",
+    "form_key": "形式键",
+    "call_forms": "调用形式",
+    "status": "状态",
+    "route": "路由",
+    "verification": "验证",
+    "crate": "crate",
+    "features": "特性",
+    "runtime": "运行时",
+    "docs": "文档",
+    "function": "函数",
+    "host": "主机",
+    "device": "设备",
+    "driver": "驱动",
+    "libraries": "库",
+    "date": "日期",
+    "commit": "提交",
+    "commands": "命令",
+    "outcome": "结果",
+    "scope": "范围",
+    "source_paths": "源码路径",
+    "test_paths": "测试路径",
+    "workflow": "工作流",
+    "evidence_level": "证据级别",
+    "version": "RSTSR 版本",
+    "series": "公开系列",
+    "snapshot_date": "快照日期",
+    "source_commit": "源码提交",
+    "reference_pins": "参考版本",
+    "completeness": "完备性",
+    "outside_scope": "范围之外",
+    "default_driver": "（默认）",
+    "list_separator": "、",
+    "clause_separator": "；",
+    "aliases": "别名",
+    "feature_notes": "特性说明",
+    "device_notes": "设备说明与源码引用",
+    "evidence": "证据"
+  },
+  "facts": {
+    "all_forms": "全部形式",
+    "non_builder_forms": "非构建器形式",
+    "builder_forms": "构建器形式",
+    "kml_compile_only": "其已实现的形式；两个堆叠 `eigvalsh` 形式未实现",
+    "accelerate_trigger": "Tier 2 运行时 CI 仅针对 `DeviceAccelerate`，且仅在推送到 `main` 或拉取请求带 `ci:full` 标签时运行"
+  },
+  "register": {
+    "device_bullet": "{device} — {note}源码：{source_refs}。",
+    "feature_bullet": "{devices}：{note}",
+    "alias_bullet": "{name} → {targets}。{note}"
+  },
+  "snapshot": {
+    "version": "RSTSR 版本：{version}",
+    "series": "公开系列：{series}",
+    "date": "快照日期：{date}",
+    "commit": "源码提交：{commit}",
+    "pins": "参考版本：NumPy {numpy}、Array API {array_api}",
+    "scope": "范围：函数 {functions}；trait {traits}；{devices} 个具体设备上的 {forms} 种形式",
+    "completeness": "完备性：{forms} 种形式 × {devices} 个具体设备 = {records} 条记录（`eigh` + `eigvalsh`），在范围内穷尽；范围之外：{outside}",
+    "review": "评审状态：`reviewed: partial` — 独立语义与翻译评审以及维护者接受仍待完成"
+  },
+  "legends": {
+    "headings": {
+      "status": "状态图例",
+      "route": "路由图例",
+      "verification": "验证图例",
+      "evidence_levels": "CI 证据级别图例",
+      "evidence_types": "证据类型图例"
+    },
+    "status": {
+      "implemented": "该形式在该设备或该类上具有路由，并预期可在记录的条件内调用。",
+      "conditional": "存在路由，但在记录的运行时、策略、库或闸门条件下，调用可能在运行时被拒绝。",
+      "not implemented": "该形式在该设备或该类上没有路由；缺失的路由记录在下文说明中。",
+      "not applicable": "该设备不是此运算的计算设备；该形式在其上没有意义。"
+    },
+    "route": {
+      "specialized": "由专用的特征求解例程或构建器路径处理该形式。",
+      "composed": "该形式由其他运算组合而成，而非单次特征求解器调用。",
+      "generic": "由并非专用于该形式的通用实现处理。",
+      "fallback chain": "运行时按记录的顺序依次尝试多个求解器入口。",
+      "emulated": "结果由仿真而非原生算术路径产生。",
+      "none": "该形式没有路由。"
+    },
+    "verification": {
+      "runtime-CI": "至少有一个具体记录在 CI 中执行；分组类证据可能因后端而异。",
+      "runtime-manual": "运行时执行仅记录在指定主机与配置上的带日期手动运行中，而非 CI。",
+      "host-CI-only": "CI 仅执行主机端测试；匹配的设备端执行未经验证，因此这不构成该设备形式的运行时证据。",
+      "compile-only": "实现及其测试目标在 CI 中编译，但未在运行时执行。",
+      "not verified": "该记录不声称任何运行时或编译验证。"
+    },
+    "evidence_levels": {
+      "runtime-CI": "该命令在 CI 中运行测试并在运行时执行所记录的实现。",
+      "host-CI-only": "该命令在 CI 中运行主机侧测试；设备用例在无硬件时可能跳过，因此这不是设备形式的运行时证据。",
+      "compile-only": "该命令编译源码和/或测试目标，但不执行硬件测试套件。"
+    },
+    "evidence_types": {
+      "source": "源码引用。",
+      "test": "测试源码或测试文档。",
+      "ci": "CI 工作流命令。",
+      "manual": "在指定主机与配置上的带日期手动运行。"
+    }
+  },
+  "summary_note": "分组类行只是摘要。对于 CPU BLAS，类状态、路由与验证在六个具体后端之间可能因后端而异：混合路由（例如 `specialized; none`）表示至少有一个后端（如 KML）没有路由；验证为 runtime-CI 表示至少有一个后端在 CI 中运行该形式，而非每个后端都运行；CPU BLAS 说明与链接页面中记录的 KML 例外仍然适用。每个后端的精确状态、路由、验证、条件与证据见 CPU BLAS 详情页和机器可读 JSON。",
+  "function_index_note": "单元格列出该函数与该类在所有记录形式上出现的状态值；包含两个状态的单元格表示部分形式已实现、部分未实现。传输端点不是计算类，故不列入。逐形式的事实见“已知缺口”和各设备类详情页。",
+  "conditions": {
+    "heading": "条件与说明",
+    "intro": "这些说明将紧凑表格展开为表格单元格未承载的条件、路由与已知缺口。机器可读 JSON 保留每一条结构化条件。",
+    "feature": "特性（{crate}）：{values}",
+    "runtime": "运行时：{runtime}",
+    "dtype": "数据类型：{values}",
+    "shape": "形状：{shape}",
+    "layout": "布局：{layout}",
+    "platform": "平台：{platform}",
+    "runtime-trigger": "CI 触发条件：{trigger}",
+    "evidence-context": "证据背景：{context}",
+    "compute-policy": "计算策略：{policy}",
+    "failure-policy": "失败策略：{policy}",
+    "driver-standard": "构建器标准问题驱动：{drivers}",
+    "driver-generalized": "构建器广义问题驱动：{drivers}",
+    "manual-evidence": "手动证据：{date}，提交 {commit}；验证级别为 runtime-manual，不是 runtime-CI。",
+    "device_conditions_heading": "设备条件",
+    "form_conditions_heading": "形式条件与行为",
+    "no_device_conditions": "未记录设备级条件；所有已记录事实见下文的形式级说明与证据。",
+    "evidence_coverage_heading": "按形式列出的证据覆盖",
+    "evidence_coverage_intro": "每条列出本页该形式的记录所引用的证据标识符；证据一节定义了每个标识符。",
+    "evidence_coverage_item": "{form_key} — {evidence_ids}",
+    "applies_to": "适用于：{devices}",
+    "scoped": "{text}（{scope}）"
+  },
+  "backend_evidence": {
+    "entry": "{verification}：{forms}",
+    "bullet": "{device} — {breakdown}。{evidence_label}：{evidence_ids}。"
+  },
+  "condition_values": {
+    "shape": {
+      "2d": "二维操作数",
+      "2d-stacked": "二维与堆叠操作数（批轴遵循设备顺序）",
+      "stacked": "堆叠操作数（至少三维；批轴遵循设备顺序）",
+      "2d-builder": "严格二维操作数（`EighArgs`/`EighArgs_` 构建器）"
+    },
+    "layout": {
+      "device-order": "矩阵轴与默认三角遵循设备默认顺序（`RowMajor`：尾随轴与 `Lower`；`ColMajor`：前导轴与 `Upper`）"
+    },
+    "platform": {
+      "macos-15-arm64": "`DeviceAccelerate` 专用：arm64 上的 macOS 15 或更高版本（Apple Accelerate）"
+    },
+    "runtime-trigger": {
+      "accelerate": "`DeviceAccelerate` 专用：tier 2 任务仅在推送到 `main` 或带 `ci:full` 标签的拉取请求上运行"
+    },
+    "evidence-context": {
+      "accelerate-builder": "`DeviceAccelerate` 构建器形式对成功求解只有 compile-only 证据；tier 2 运行时任务可能执行构建器 subset 拒绝测试，因此没有成功的构建器求解（no successful builder solve）"
+    },
+    "compute-policy": {
+      "cuda": "默认 `Effective`；非默认规则遵循 `compute_fallback`，不符合 cuSOLVER 闸门的规则会以 `UnImplemented` 拒绝",
+      "hip": "默认 `Effective`；`Emulated` 与 `Reduced` 被拒绝，hipSOLVER 仅接受 `Effective`（`Pedantic` 与 `Performant` 被拒绝）"
+    },
+    "failure-policy": {
+      "cuda-hip": "失败的切片以 NaN 填充并记录到流毒化槽；启用 `linalg_check_info` 时改为抛出求解器错误"
+    }
+  },
+  "route_details": {
+    "cpu.standard": "specialized：标准问题使用 LAPACK `?SYEVD`（驱动 `evd`，默认）或 `?SYEV`（驱动 `ev`）；仅特征值路径向同一求解器请求仅特征值。",
+    "cpu.generalized": "specialized：广义问题使用 LAPACK `?SYGVD`（驱动 `gvd`，默认）或 `?SYGV`（驱动 `gv`）；仅特征值路径向同一求解器请求仅特征值。",
+    "cpu.builder": "specialized：二维 LAPACK 构建器 `?SYEVD`/`?SYGVD`（驱动 `evd`/`gvd`，默认）或 `?SYEV`/`?SYGV`（驱动 `ev`/`gv`）。",
+    "faer.standard": "specialized：Faer 自伴特征求解器；接受 owned 输入且不修改它，输出全新分配。",
+    "faer.generalized": "composed：对广义矩阵做 Cholesky 分解、三角求解，然后调用自伴特征求解器。",
+    "faer.eigvalsh": "specialized：Faer 自伴特征值；接受 owned 输入且不修改它，输出全新分配。",
+    "cuda.standard": "specialized：cuSOLVER 通用 `cusolverDnXsyevd`。",
+    "cuda.generalized": "fallback chain：若已加载的 cuSOLVER 导出通用 `cusolverDnXsygvd` 则使用之，否则使用类型化 `?sygvd` 路径。",
+    "cuda.builder": "标准问题使用 `cusolverDnXsyevd` 路由；广义问题使用 `cusolverDnXsygvd` 回退链（通用入口缺失时使用类型化 `?sygvd`）。",
+    "hip.standard": "specialized：经共享的 `cusolverDnXsyevd` 翻译调用 `hipsolverDnXsyevd`。",
+    "hip.generalized": "specialized：类型化 hipSOLVER `?sygvd`；hipSOLVER 不编译通用 Xsygvd 路由。",
+    "hip.builder": "标准问题使用 `hipsolverDnXsyevd`；广义问题使用类型化 `?sygvd`。",
+    "cpu.kml-eigvalsh-standard": "KML 二维路径上的 specialized：元组形式构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行标准问题 `eigh` 路径（LAPACK `?SYEVD`）并丢弃特征向量。",
+    "cpu.kml-eigvalsh-generalized": "KML 二维路径上的 specialized：元组形式构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行广义问题 `eigh` 路径（LAPACK `?SYGVD`）并丢弃特征向量。"
+  },
+  "behaviors": {
+    "write_back_standard": "所有权：可变或 owned 的标准问题输入会被特征向量覆写；只读输入返回全新张量。",
+    "scratch_standard": "所有权：可变或 owned 输入可能被覆写为暂存区，必须视为已销毁；只读输入保持不变。",
+    "generalized_readonly": "所有权：广义问题元组输入只读，输出全新分配。",
+    "fresh_faer_standard": "所有权：接受 owned 标准问题输入且不修改它，输出全新分配；不接受可变视图。",
+    "fresh_faer_eigvalsh": "所有权：接受 owned 输入且不修改它；不接受可变视图。",
+    "builder_contract": "构建器契约：`EighArgs`/`EighArgs_` 接受借用的二维 `TensorReference` 操作数；`eigh` 要求 `eigvals_only = false` 并将特征向量写回可变 `a`，`eigvalsh` 要求 `eigvals_only = true`，错误设置以 `InvalidValue` 拒绝，subset 选项以 `UnImplemented` 拒绝。",
+    "builder_scratch": "构建器暂存：传给 `eigvalsh` 的可变 `a` 可能被覆写为暂存区；可变 `b` 可能被其 Cholesky 因子覆写；不可变操作数保持不变。",
+    "kml_discard_eigenvectors": "KML 二维元组形式：`DeviceKML` 构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行 `eigh` 路径并丢弃特征向量；尽管调用的是 `eigvalsh`，求解器仍计算了它们。",
+    "kml_builder_no_eigenvectors": "KML 构建器 `eigvalsh`：调用方必须设置 `eigvals_only = true`；构建器本身不设置它，省略或设为 false 会以 `InvalidValue` 拒绝。接受调用时求解器只计算特征值。",
+    "cuda_compute_policy": "CUDA 计算策略：默认 `Effective`；非默认规则遵循 `compute_fallback`，不符合 cuSOLVER 闸门的调用以 `UnImplemented` 拒绝。",
+    "hip_compute_policy": "HIP 计算策略：默认 `Effective`；`Emulated` 与 `Reduced` 被拒绝，hipSOLVER 仅接受 `Effective`（`Pedantic` 与 `Performant` 被拒绝）。",
+    "shared_failure_policy": "失败策略（CUDA/HIP）：失败的切片以 NaN 填充并记录到流毒化槽；启用 `linalg_check_info` 时改为抛出求解器错误。",
+    "hip_canonicalization": "HIP 复数规范化：在标准与类型化广义特征求解器调用之前，于设备上把打包复数 A 对角线的虚部置零；对广义问题只处理 A，绝不处理 B。CUDA 行为不变。",
+    "faer_standard_overloads": "Faer 标准形式还接受可选三角重载 `(a, None)` 与 `(a, Some(uplo))`；`None` 按设备顺序解析，`Some(uplo)` 显式选择三角。"
+  },
+  "reasons": {
+    "serial_eigh": "`DeviceCpuSerial` 没有 `EighAPI` 实现；该形式未实现。",
+    "serial_eigvalsh": "`DeviceCpuSerial` 没有 `EigvalshAPI` 实现；该形式未实现。",
+    "faer_no_mutable": "`DeviceFaer` 没有 `eigh` 的可变视图重载：接受 owned 标准问题输入但返回全新特征向量，因此不存在写回形式。",
+    "faer_no_builder": "`DeviceFaer` 不实现 `EighArgs`/`EighArgs_` 构建器；该构建器仅在 CPU BLAS、CUDA 与 HIP 设备上提供。",
+    "faer_no_generalized_eigvalsh": "`DeviceFaer` 没有广义 `eigvalsh` 实现；请用 `eigh` 计算广义特征值并读取 eigenvalues 字段。",
+    "kml_stacked_refused": "`DeviceKML` 在其专用 `eigvalsh` 路径中要求二维操作数，并在运行时以 `InvalidLayout` 拒绝该堆叠形式；该形式未实现。",
+    "transfer_endpoint": "`DeviceCudaPinned` 是锁页主机内存传输端点，不是计算设备：{api} 不适用（不具备计算运算 trait）。"
+  },
+  "runtimes": {
+    "cpu-serial": "CPU 主机，无外部库",
+    "faer": "进程内 Rust（faer）",
+    "openblas": "OpenBLAS 运行时库",
+    "mkl": "Intel MKL 运行时库",
+    "blis": "BLIS 运行时库",
+    "aocl": "AMD AOCL 运行时库",
+    "kml": "KML 运行时库",
+    "accelerate": "Apple Accelerate 框架",
+    "cuda": "CUDA 驱动/运行时与 cuSOLVER",
+    "hip": "ROCm/HIP 运行时与 hipSOLVER",
+    "cuda-pinned": "锁页主机内存（CUDA）；仅用于传输"
+  },
+  "features": {
+    "none": "无需特性",
+    "faer": "`faer` 是默认 facade 特性；`faer_as_default` 使 `DeviceFaer` 成为 `DeviceCpu` 别名。",
+    "openblas": "一个后端特性；facade 默认启用 `rstsr-openblas/openmp`。",
+    "mkl": "一个后端特性；运行时必须可用 MKL 库。",
+    "blis": "一个后端特性；运行时必须可用 BLIS 库。",
+    "aocl": "一个后端特性；运行时必须可用 AOCL 库。",
+    "kml": "一个后端特性；运行时必须可用 KML 库。",
+    "accelerate": "一个后端特性；仅限 arm64 上的 macOS 15 或更高版本。",
+    "cuda": "`cuda` 启用该 crate；其 linalg 模块没有额外特性门。cudarc ABI 由 `cuda-*` 特性、`CUDARC_CUDA_VERSION` 或构建系统固定；docs.rs 使用 `docs` 与 `cutensor`（CUDA 12.6 ABI）构建。",
+    "hip": "`hip` 启用该 crate；其 linalg 模块没有额外特性门。docs.rs 使用 `docs` 与 `hiptensor`（无工具链的 `hiprc` ABI 固定）构建；运行时需要 ROCm/HIP。"
+  },
+  "aliases": {
+    "DeviceCpu": "启用 `faer_as_default` 时 `DeviceCpu` 解析为 `DeviceFaer`，否则解析为 `DeviceCpuSerial`。",
+    "DeviceBLAS": "`DeviceBLAS` 在 `rstsr::prelude` 中解析为唯一启用的 CPU BLAS 后端；它是别名，不是独立设备或表格行。",
+    "DeviceHipPinned": "`DeviceHipPinned` 是 HIP prelude 中 `DeviceCudaPinned` 的别名。"
+  },
+  "classes": {
+    "Serial": {
+      "label": "Serial",
+      "summary": "`DeviceCpuSerial` 是始终可用的 CPU 主机设备；它没有特征求解器实现。",
+      "intro": "Serial 类包含一个计算设备 `DeviceCpuSerial`，无需可选特性或外部库即可使用。它没有 `EighAPI` 或 `EigvalshAPI` 实现，因此记录的全部九种形式均为 not implemented 且 not verified。"
+    },
+    "Faer": {
+      "label": "Faer",
+      "summary": "`DeviceFaer` 是进程内 faer CPU 设备；实现标准/广义 `eigh` 与标准 `eigvalsh`，不含可变写回、构建器或广义 `eigvalsh`。",
+      "intro": "Faer 类包含一个计算设备 `DeviceFaer`，由 `faer` 特性启用。标准与广义 `eigh` 以及标准 `eigvalsh` 已实现并在 tier 1 运行；不存在可变视图写回形式、`EighArgs` 构建器和广义 `eigvalsh`。"
+    },
+    "CPU BLAS": {
+      "label": "CPU BLAS",
+      "summary": "六个具体 BLAS/LAPACK 后端；除 `DeviceKML` 的两个堆叠 `eigvalsh` 形式外均实现所记录形式。OpenBLAS 在 tier 1 运行；`DeviceAccelerate` 非构建器形式在推送/`ci:full` 时于 tier 2 运行；其余对成功求解为 compile-only（tier 2 可能执行 `DeviceAccelerate` 构建器 subset 拒绝测试；不记录成功的构建器求解）。",
+      "intro": "CPU BLAS 是一个公开类，包含六个具体后端：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML` 和 `DeviceAccelerate`。摘要页上的分组行是类摘要；本页给出权威的逐后端状态、验证、路由与证据。"
+    },
+    "CUDA": {
+      "label": "CUDA",
+      "summary": "`DeviceCuda` 以 CUDA 运行时与 cuSOLVER 为条件；全部九种形式均为 runtime-manual，而非 runtime-CI。",
+      "intro": "CUDA 类包含一个计算设备 `DeviceCuda`，由 `cuda` 特性启用。全部九种形式以 CUDA 运行时与 cuSOLVER 为条件，并记录计算策略、驱动与失败策略条件；运行时验证是单一主机上的带日期手动运行，而非 CI。"
+    },
+    "HIP": {
+      "label": "HIP",
+      "summary": "`DeviceHip` 以 ROCm/HIP 运行时与 hipSOLVER 为条件；全部九种形式均为 runtime-manual，而非 runtime-CI，并具有 HIP 专用复数规范化与仅接受 Effective 的 hipSOLVER 策略。",
+      "intro": "HIP 类包含一个计算设备 `DeviceHip`，由 `hip` 特性启用。全部九种形式以 ROCm/HIP 运行时与 hipSOLVER 为条件，并记录计算策略、驱动、失败策略与 HIP 专用复数规范化条件；运行时验证是单一主机上的带日期手动运行，而非 CI。"
+    },
+    "transfer": {
+      "label": "传输端点",
+      "summary": "`DeviceCudaPinned`（`DeviceHipPinned` 别名）提供用于传输的锁页主机内存，不具备计算运算 trait。"
+    }
+  },
+  "devices": {
+    "DeviceCpuSerial": {
+      "note": "始终可用；没有特征求解器实现。"
+    },
+    "DeviceFaer": {
+      "note": "默认 CPU 设备家族；`faer` 特性。"
+    },
+    "DeviceOpenBLAS": {
+      "note": "记录形式具有 tier 1 运行时 CI；构建器形式在 `tier1-linalg-traits` 中运行。"
+    },
+    "DeviceMKL": {
+      "note": "本快照为 compile-only；无运行时 CI。"
+    },
+    "DeviceBLIS": {
+      "note": "本快照为 compile-only；无运行时 CI。"
+    },
+    "DeviceAOCL": {
+      "note": "本快照为 compile-only；无运行时 CI。"
+    },
+    "DeviceKML": {
+      "note": "compile-only；仅二维 `eigvalsh`，堆叠形式被拒绝。"
+    },
+    "DeviceAccelerate": {
+      "note": "`DeviceAccelerate` 专用：非构建器形式在推送到 `main` 或 PR 带 `ci:full` 标签时于 tier 2 运行；构建器形式对成功求解为 compile-only（tier 2 可能运行构建器 subset 拒绝测试；不记录成功的构建器求解）。"
+    },
+    "DeviceCuda": {
+      "note": "conditional；cuSOLVER；runtime-manual（2026-12-16）；不是 runtime-CI。"
+    },
+    "DeviceHip": {
+      "note": "conditional；hipSOLVER；runtime-manual（2026-12-16）；不是 runtime-CI。"
+    },
+    "DeviceCudaPinned": {
+      "note": "锁页主机内存传输端点；不是计算设备。"
+    }
+  },
+  "forms": {
+    "eigh.standard": {
+      "label": "标准问题"
+    },
+    "eigh.standard.mutable": {
+      "label": "标准问题，可变/owned 写回"
+    },
+    "eigh.generalized": {
+      "label": "广义问题"
+    },
+    "eigh.builder": {
+      "label": "二维构建器"
+    },
+    "eigvalsh.standard.2d": {
+      "label": "标准问题，二维"
+    },
+    "eigvalsh.standard.stacked": {
+      "label": "标准问题，堆叠"
+    },
+    "eigvalsh.generalized.2d": {
+      "label": "广义问题，二维"
+    },
+    "eigvalsh.generalized.stacked": {
+      "label": "广义问题，堆叠"
+    },
+    "eigvalsh.builder": {
+      "label": "二维构建器"
+    }
+  },
+  "manual": {
+    "library_labels": {
+      "cuda_runtime": "CUDA 运行时",
+      "cusolver": "cuSOLVER",
+      "abi_pin": "cudarc ABI 固定",
+      "hipsolver": "hipSOLVER",
+      "rocsolver": "rocSOLVER"
+    },
+    "outcome": {
+      "entry_eigh": "`eigh` 入口测试：{passed} 个通过",
+      "entry_eigvalsh": "`eigvalsh` 入口测试：{passed} 个通过",
+      "linalg_entries": "`test_linalg_entries`：{passed} 个通过（共定义 {defined} 个，{gated_out} 个受 `alloc_trace` 门控的测试未编译）",
+      "eigh_manifest": "`test_eigh_manifest`：{passed} 个通过"
+    },
+    "summary": {
+      "cuda": "手动证据：{date}，主机 {host}（{device}），提交 {commit}；通过 {entry_eigh} 个过滤后的 `eigh` 入口测试、{entry_eigvalsh} 个过滤后的 `eigvalsh` 入口测试，以及 {entries_passed}/{entries_defined} 个 `test_linalg_entries`（{gated_out} 个受 `alloc_trace` 门控的测试未编译）。仅为 runtime-manual，不是 runtime-CI。",
+      "hip": "手动证据：{date}，主机 {host}（{device}），提交 {commit}；通过 {entry_eigh} 个过滤后的 `eigh` 入口测试、{entry_eigvalsh} 个过滤后的 `eigvalsh` 入口测试、{entries_passed}/{entries_defined} 个 `test_linalg_entries`（{gated_out} 个受 `alloc_trace` 门控的测试未编译），以及 {manifest} 个 `test_eigh_manifest` 测试。仅为 runtime-manual，不是 runtime-CI。"
+    },
+    "manual_run_heading": "手动运行"
+  },
+  "evidence": {
+    "source.api-traits": {
+      "title": "trait 表面与参考实现",
+      "scope": "`EighAPI`、`EigvalshAPI`、`EighArgs`、`EighArgs_` 定义、分发/参考实现与共享 CPU BLAS 入口模板；已扫描具体实现者。"
+    },
+    "source.serial": {
+      "title": "Serial 设备没有特征求解器实现",
+      "scope": "设备与注册定义表明 `DeviceCpuSerial` 没有 `EighAPI` 或 `EigvalshAPI` 实现；源码扫描覆盖 `rstsr-linalg-traits`、`crates-device` 与 `rstsr-core`。"
+    },
+    "source.faer": {
+      "title": "Faer eigh/eigvalsh 实现",
+      "scope": "`DeviceFaer` 实现仅覆盖标准与广义 `eigh` 以及标准 `eigvalsh`；不存在可变视图、构建器或广义 `eigvalsh` 实现。"
+    },
+    "source.openblas": {
+      "title": "OpenBLAS 源码与 LAPACK 驱动",
+      "scope": "OpenBLAS crate 接线、共享 CPU BLAS 入口模板与 LAPACK `syevd`/`sygvd` 驱动。"
+    },
+    "source.mkl": {
+      "title": "MKL 源码",
+      "scope": "MKL crate 接线与共享 CPU BLAS 入口模板（经 MKL 调用 LAPACK 驱动）。"
+    },
+    "source.blis": {
+      "title": "BLIS 源码",
+      "scope": "BLIS crate 接线与共享 CPU BLAS 入口模板（经 BLIS 调用 LAPACK 驱动）。"
+    },
+    "source.aocl": {
+      "title": "AOCL 源码",
+      "scope": "AOCL crate 接线与共享 CPU BLAS 入口模板（经 AOCL 调用 LAPACK 驱动）。"
+    },
+    "source.accelerate": {
+      "title": "Accelerate 源码",
+      "scope": "Accelerate crate 接线与共享 CPU BLAS 入口模板（经 Apple Accelerate 调用 LAPACK 驱动）。"
+    },
+    "source.kml": {
+      "title": "KML 源码",
+      "scope": "KML 使用共享 CPU BLAS `eigh` 路径和专用的仅二维 `eigvalsh` 实现。"
+    },
+    "source.kml-eigvalsh-2d-only": {
+      "title": "KML 仅二维 eigvalsh 与堆叠拒绝",
+      "scope": "专用仅二维 `eigvalsh` 实现对标准与广义形式断言二维操作数；其元组路径构建 `EighArgs` 时未设置 `eigvals_only = true` 并丢弃特征向量，而其构建器路径要求调用方设置 `eigvals_only = true`，省略或 false 值以 `InvalidValue` 拒绝。共享一致性入口设置 `GENERALIZED_ND_EIGVALSH = false`，测试 README 记录了二维限制。"
+    },
+    "source.cuda": {
+      "title": "CUDA 源码、cuSOLVER 驱动与路由文档",
+      "scope": "CUDA 入口孪生实现、参考实现、cuSOLVER `xsyevd`/`sygvd`/`xsygvd` 驱动层、构建脚本与 CUDA linalg 路由/策略文档。"
+    },
+    "source.hip": {
+      "title": "HIP 源码、驱动与支持声明",
+      "scope": "HIP crate 表面、共享源码、带 HIP 专用复数对角规范化的类型化 `sygvd` 驱动、构建配置与 `support.md` 策略声明。"
+    },
+    "source.pinned": {
+      "title": "锁页主机内存传输端点",
+      "scope": "`DeviceCudaPinned` 与 `DeviceHipPinned` 别名仅提供锁页主机存储与传输操作；不实现任何计算运算 trait。"
+    },
+    "test.shared-linalg": {
+      "title": "共享 linalg 一致性测试体",
+      "scope": "共享 f64/c64 `eigh`/`eigvalsh` 一致性测试体，链接进每个 CPU BLAS 测试入口以及 CUDA/HIP 的 `entry_linalg_cuda`/`entry_linalg_hip` 目标；仅当记录的验证与证据如此声明时才记录运行时执行。"
+    },
+    "test.doc-draft": {
+      "title": "doc-draft eigh/eigvalsh 示例",
+      "scope": "OpenBLAS 与 Faer 文档示例，覆盖标准、广义、堆叠、可变/owned、构建器、subset 拒绝与参数错误；在 `tier1-linalg-traits` 中运行。"
+    },
+    "test.faer": {
+      "title": "Faer 功能测试",
+      "scope": "Faer `eigh`/`eigvalsh` 功能测试（f64 与 c64），包括广义与广义 ND 用例；不声称 Faer 的广义 `eigvalsh`。"
+    },
+    "test.kml": {
+      "title": "KML linalg 测试与记录的跳过项",
+      "scope": "KML linalg 测试入口与 README 记录了仅二维广义 `eigvalsh` 的跳过；本快照中 KML 在 CI 中为 compile-only，因此这些测试不记录为运行时证据。"
+    },
+    "test.cuda-entry": {
+      "title": "CUDA entry_linalg_cuda",
+      "scope": "CUDA 共享 linalg 入口；手动运行在 f64/c64 共享测试体上过滤 `eigh`（7 个测试）与 `eigvalsh`（5 个测试）。"
+    },
+    "test.cuda-develop": {
+      "title": "CUDA entry_develop linalg 测试",
+      "scope": "CUDA 开发入口：定义 28 个 `test_linalg_entries`，执行 26 个（2 个受 `alloc_trace` 门控），另有构建器与策略测试；手动运行记录 26 个通过。"
+    },
+    "test.hip-entry": {
+      "title": "HIP entry_linalg_hip",
+      "scope": "HIP 共享 linalg 入口；手动运行在 f64/c64 共享测试体上过滤 `eigh`（7 个测试）与 `eigvalsh`（5 个测试）。"
+    },
+    "test.hip-develop": {
+      "title": "HIP entry_develop linalg 与 manifest 测试",
+      "scope": "HIP 开发入口：26 个 `test_linalg_entries` 通过（共定义 28 个，2 个受 `alloc_trace` 门控），且两个 `test_eigh_manifest` c32 测试均通过。"
+    },
+    "test.pinned": {
+      "title": "锁页内存测试",
+      "scope": "锁页主机内存传输端点测试；不覆盖 `eigh`/`eigvalsh`。"
+    },
+    "ci.openblas": {
+      "title": "OpenBLAS tier 1 运行时",
+      "scope": "在每个拉取请求与推送到 `main` 时，以 OpenBLAS 开发链接和 `--test-threads=1` 运行 OpenBLAS release 测试套件。"
+    },
+    "ci.linalg-traits": {
+      "title": "linalg-traits tier 1 运行时",
+      "scope": "在每个拉取请求与推送到 `main` 时运行 doc-draft 与 Faer 集成测试，包括 OpenBLAS 构建器示例。"
+    },
+    "ci.linalg-traits-doc": {
+      "title": "linalg-traits tier 1 doctest",
+      "scope": "在每个拉取请求与推送到 `main` 时运行 `rstsr-linalg-traits` doctest（API 文档示例，包括 OpenBLAS 与 Faer 的 `eigh`/`eigvalsh` 示例）。"
+    },
+    "ci.accelerate": {
+      "title": "Accelerate tier 2 运行时",
+      "scope": "在 macOS 15 arm64 上运行 `DeviceAccelerate` LP64 测试套件；该任务仅在推送到 `main` 或带 `ci:full` 标签的拉取请求上触发。tier 2 可能执行构建器 subset 拒绝测试；成功构建器求解仍为 compile-only（不记录成功的构建器求解）。"
+    },
+    "ci.clippy": {
+      "title": "工作区 clippy 编译门",
+      "scope": "为除 facade、CUDA、HIP 外的工作区 crate 编译全部目标（含测试目标）；提供 compile-only 证据，不执行运行时测试。"
+    },
+    "ci.tier3-cuda-host": {
+      "title": "CUDA 主机侧单元测试",
+      "scope": "在每个拉取请求与推送到 `main` 时，在无 GPU 环境下运行 CUDA 主机侧 `--lib` 测试。"
+    },
+    "ci.tier3-cuda-linalg": {
+      "title": "CUDA 主机侧 linalg 入口与构建器测试",
+      "scope": "在主机上带 `alloc_trace` 运行 `entry_develop` 的 linalg 构建器/入口测试；无 GPU 时设备用例跳过，因此这是 host-CI-only 证据。"
+    },
+    "ci.tier3-cuda-compile": {
+      "title": "CUDA 硬件测试套件编译",
+      "scope": "编译 CUDA 硬件测试套件（`--all-targets --no-run`）但不运行；compile-only 证据。"
+    },
+    "ci.tier3-hip-host": {
+      "title": "HIP 主机侧单元测试",
+      "scope": "在每个拉取请求与推送到 `main` 时，在无 GPU/ROCm 环境下运行 HIP 主机侧 `--lib` 测试。"
+    },
+    "ci.tier3-hip-linalg": {
+      "title": "HIP 主机侧 linalg 入口与构建器测试",
+      "scope": "在主机上带 `alloc_trace` 运行 `entry_develop` 的 linalg 构建器/入口测试；无 GPU 时设备用例跳过，因此这是 host-CI-only 证据。"
+    },
+    "ci.tier3-hip-compile": {
+      "title": "HIP 硬件测试套件编译",
+      "scope": "编译 HIP 硬件测试套件（`--all-targets --no-run`）但不运行；compile-only 证据。"
+    },
+    "manual.cuda": {
+      "title": "手动 CUDA 运行（2026-12-16）",
+      "scope": "a-Revomech 上的 NVIDIA GeForce RTX 5070 Laptop GPU，驱动 595.112.07，CUDA 运行时 13010，cuSOLVER 12007，cudarc ABI 固定 13040；命令运行了过滤后的 `eigh`/`eigvalsh` 入口测试与 `test_linalg_entries`。仅覆盖这一主机与配置；不覆盖其他 GPU、驱动、CUDA 版本或运行时 CI。"
+    },
+    "manual.hip": {
+      "title": "手动 HIP 运行（2026-12-16）",
+      "scope": "MSI 上的 AMD Radeon RX 9070（gfx1201），HIP 7.17.26434，hipSOLVER 3.8.0，rocSOLVER 3.38.0；命令运行了过滤后的 `eigh`/`eigvalsh` 入口测试、`test_linalg_entries` 与 `test_eigh_manifest`。仅覆盖这一主机与配置；不覆盖其他 GPU、ROCm 版本或运行时 CI。"
+    }
+  },
+  "api": {
+    "heading": "设备支持"
+  },
+  "index": {
+    "title": "设备支持",
+    "sidebar_label": "概览",
+    "intro": "本页是 RSTSR `eigh`/`eigvalsh` 能力台账的读者视图：哪些设备与形式已实现、每种形式如何路由、快照时有哪些验证、缺口在哪里。它与机器可读的 [capabilities.json]({json_link}) 以及 API `# Device support` 块由同一份数据生成。",
+    "snapshot_intro": "以下所有事实都属于同一个受策展的快照。`reviewed: partial` 表示快照及其证据已记录并通过一致性检查，而独立评审与维护者接受仍待完成。",
+    "register_intro": "正式注册表包含十一个具体设备：五个公开计算类和一个锁页主机内存传输端点。`DeviceCpu` 与 `DeviceBLAS` 是别名，绝不作为行。具体设备链接指向设备类详情页；特性与源码说明列在表后。",
+    "register_caption": "RSTSR {version}，快照 {date} — 设备注册表（crate、特性、运行时、文档）。",
+    "register_notes_intro": "注册表条目的特性、别名与源码引用说明。机器可读 JSON 以结构化形式保存相同字段。",
+    "transfer_body": "`DeviceCudaPinned` 是 CUDA crate 中的锁页主机内存传输端点；HIP prelude 将其暴露为 `DeviceHipPinned` 别名。它不具备计算运算 trait，因此 `eigh` 与 `eigvalsh` 对其不适用：全部九种形式记录为 not applicable，路由 none，验证 not verified，绝不记录为 not implemented。它不属于五个公开计算类，也没有分组行。",
+    "function_index_intro": "两个自由函数与五个计算类的紧凑仅状态对照；`eigh_f` 与 `eigvalsh_f` 与其不可失败孪生函数共享形式和状态。",
+    "function_index_caption": "RSTSR {version}，快照 {date} — 按函数与设备类列出的记录形式状态。",
+    "gaps_intro": "本快照的已知缺口与验证限制。逐形式事实见各设备类详情页；机器可读 JSON 记录每个单独状态与证据链接。",
+    "completeness_intro": "完备性仅针对记录范围声明：九种形式与十一个具体设备的每种组合在台账中恰好出现一次（99 条记录），且源码扫描会拒绝未注册的 `EighAPI` 或 `EigvalshAPI` 实现者。`eigh`/`eigvalsh` 之外的 API 不在覆盖范围内，也不暗示其不受支持。手动证据仅覆盖所命名的主机与配置。在独立评审与维护者接受之前，`reviewed: partial` 保持不变。",
+    "completeness_fact": "在记录范围内穷尽：{forms} 种形式 × {devices} 个具体设备 = {records} 条记录（`eigh` + `eigvalsh`）。范围之外：{outside}。",
+    "outside_scope_text": "`eig` 与 `eigvals`（一般特征值问题）、其他 linalg 函数以及非 linalg 张量 API"
+  },
+  "gaps": {
+    "serial": "`DeviceCpuSerial` 没有 `EighAPI` 或 `EigvalshAPI` 实现：全部九种形式为 not implemented（路由 none，验证 not verified）。",
+    "faer": "Faer 缺口：`eigh.standard.mutable` 与 `eigh.builder`，以及 `eigvalsh.generalized.2d`、`eigvalsh.generalized.stacked` 与 `eigvalsh.builder` 均未实现（路由 none，验证 not verified）。已实现的 Faer 形式在 tier 1 运行。",
+    "cpu_blas": "CPU BLAS 的验证按后端区分，可能因后端而异：runtime-CI 为 {runtime_ci}；compile-only 为 {compile_only}。{accelerate_trigger}。见 [CPU BLAS 详情页]({cpu_blas_link})。",
+    "kml": "KML 例外：`eigvalsh.standard.stacked` 与 `eigvalsh.generalized.stacked` 未实现（路由 none，验证 not verified；运行时 `InvalidLayout`）；KML 二维元组 `eigvalsh` 形式（{kml_2d_forms}）运行 `eigh` 路径并计算/丢弃特征向量；全部四种 `eigh` 形式已实现，且 KML 构建器要求调用方提供 `eigvals_only = true`，省略或 false 值以 `InvalidValue` 拒绝（接受调用时求解器只计算特征值）。KML 在 CI 中为 compile-only。见 [CPU BLAS 详情页]({cpu_blas_link}#kml-exception)。",
+    "cuda": "CUDA：全部九种形式为 conditional 且 runtime-manual，从不是 runtime-CI。标准形式使用专用 `cusolverDnXsyevd`；广义形式与广义构建器分支使用 `cusolverDnXsygvd` 再到类型化 `?sygvd` 的回退链；构建器仅接受驱动 `evd`/`gvd`；计算策略与失败策略条件适用。{manual_cuda_summary}",
+    "hip": "HIP：全部九种形式为 conditional 且 runtime-manual，从不是 runtime-CI。标准形式使用专用 `hipsolverDnXsyevd`；广义形式与广义构建器分支使用类型化 `?sygvd`；构建器仅接受驱动 `evd`/`gvd`；hipSOLVER 仅接受 `Effective`，存在 HIP 专用复数对角规范化，并适用共享失败策略。{manual_hip_summary}",
+    "transfer": "`DeviceCudaPinned`（`DeviceHipPinned` 别名）是传输端点：全部九种形式为 not applicable（路由 none，验证 not verified）。",
+    "evidence": "没有运行时 CI 覆盖 MKL、BLIS、AOCL、KML、CUDA 或 HIP；CUDA/HIP 的 host-CI-only 与 compile-only CI 证据不是运行时证据。没有针对 MKL、BLIS、AOCL、KML、Accelerate 或 `DeviceCpuSerial` 的手动运行记录。"
+  },
+  "pages": {
+    "serial": {
+      "title": "Serial",
+      "sidebar_label": "Serial",
+      "intro": "`DeviceCpuSerial` 是 Serial 类中始终可用的 CPU 主机设备。它没有 `EighAPI` 或 `EigvalshAPI` 实现，因此每种记录形式均为 not implemented 且 not verified。"
+    },
+    "faer": {
+      "title": "Faer",
+      "sidebar_label": "Faer",
+      "intro": "`DeviceFaer` 是 Faer 类中进程内 faer CPU 设备，由 `faer` 特性启用。标准与广义 `eigh` 以及标准 `eigvalsh` 在 tier 1 实现；可变写回、构建器形式与广义 `eigvalsh` 缺失。"
+    },
+    "cpu-blas": {
+      "title": "CPU BLAS",
+      "sidebar_label": "CPU BLAS",
+      "intro": "CPU BLAS 是一个包含六个具体后端的公开类。API 与索引表中的分组行只是摘要；本页的逐后端矩阵与证据才是权威。KML 有已记录的仅二维 `eigvalsh` 例外，概述如下。"
+    },
+    "cuda": {
+      "title": "CUDA",
+      "sidebar_label": "CUDA",
+      "intro": "`DeviceCuda` 是 CUDA 类设备，由 `cuda` 特性启用。全部九种形式以 CUDA 运行时与 cuSOLVER 为条件，并由带日期的手动运行验证，而非运行时 CI。"
+    },
+    "hip": {
+      "title": "HIP",
+      "sidebar_label": "HIP",
+      "intro": "`DeviceHip` 是 HIP 类设备，由 `hip` 特性启用。全部九种形式以 ROCm/HIP 运行时与 hipSOLVER 为条件，并由带日期的手动运行验证，而非运行时 CI；HIP 专用复数对角规范化适用。"
+    }
+  },
+  "sections": {
+    "generated_warning": "生成的文档文件 — 请勿手工编辑。请编辑 `book/docs-harness/data/` 的台账或 `book/docs-harness/locales/` 的本地化文件，然后在 `book/` 运行 `npm run docs:generate`。若本文件过期，`npm run docs:check` 会失败。",
+    "snapshot_heading": "快照与范围",
+    "register_heading": "设备注册表",
+    "register_caption": "RSTSR {version}，快照 {date} — {class} 设备注册表（crate、特性、运行时、文档）。",
+    "register_intro": "本设备的正式注册表条目：crate、特性要求、运行时与精确版本文档链接。特性说明、别名与源码引用列在表后。",
+    "register_notes_heading": "特性说明、别名与源码引用",
+    "transfer_heading": "传输端点",
+    "function_index_heading": "函数与设备索引",
+    "forms_heading": "形式覆盖",
+    "gaps_heading": "已知缺口",
+    "completeness_heading": "完备性与评审",
+    "forms_intro": "本设备或设备类记录的每种形式、调用形式与验证。状态、路由与验证值均为纯文本；条件与行为在下文各节展开。",
+    "forms_caption": "RSTSR {version}，快照 {date} — {class} {device} 形式覆盖。",
+    "cpu_forms_intro": "CPU BLAS 类记录的每种形式、调用形式与分组路由。路由在后端间不同时按后端区分（KML 堆叠 `eigvalsh`）；权威的逐后端状态与验证见下文矩阵。",
+    "cpu_forms_caption": "RSTSR {version}，快照 {date} — CPU BLAS 形式覆盖（调用形式与分组路由；逐后端状态与验证见下）。",
+    "backend_register_heading": "具体后端",
+    "backend_register_intro": "六个具体 CPU BLAS 后端是独立的台账记录。此处列出它们的 crate、特性、运行时、文档与源码引用；下表给出权威的逐后端状态与验证。",
+    "backend_register_caption": "RSTSR {version}，快照 {date} — CPU BLAS 具体后端注册表。",
+    "backend_status_heading": "后端状态矩阵",
+    "backend_status_intro": "每种形式的权威逐后端状态。单元格只包含记录的状态值；条件与例外在下文展开。",
+    "backend_status_caption": "RSTSR {version}，快照 {date} — CPU BLAS 按形式与具体后端列出的状态。",
+    "backend_verification_heading": "后端验证矩阵",
+    "backend_verification_intro": "每种形式的权威逐后端验证。仅当 CI 任务实际执行该后端时才记录 runtime-CI；compile-only 与 not verified 保持区分。",
+    "backend_verification_caption": "RSTSR {version}，快照 {date} — CPU BLAS 按形式与具体后端列出的验证。",
+    "backend_columns": "列为具体后端 {columns}，表中显示为 OpenBLAS、MKL、BLIS、AOCL、KML 与 Accelerate。",
+    "backend_evidence_notes_heading": "按后端列出的验证证据",
+    "backend_evidence_notes_intro": "本快照中每个后端的验证值如何得到支持。host-CI-only 与 compile-only 证据绝不会被提升为 runtime-CI。",
+    "backend_evidence_note": "仅 runtime-CI 条目对应 CI 运行时执行；compile-only 与 not verified 条目不是运行时验证。没有任何 CPU BLAS 后端的手动运行记录。",
+    "kml_exception_heading": "KML 例外",
+    "kml_exception_intro": "`DeviceKML` 在 `eigvalsh` 上不同于其他 CPU BLAS 后端；这些例外已在上文与机器可读 JSON 中记录为独立的状态、路由、验证值与条件。",
+    "kml_exception_verification": "KML 验证：已实现形式为 compile-only，两个堆叠 `eigvalsh` 形式为 not verified；KML 不属于运行时 CI。",
+    "conditions_heading": "条件与行为",
+    "conditions_intro": "特性、运行时、数据类型、形状、布局、策略、驱动与所有权条件在此展开，而非放入表格单元格。机器可读 JSON 以结构化对象保留相同事实。",
+    "evidence_coverage_heading": "按形式列出的证据覆盖",
+    "evidence_coverage_intro": "每条列出本页该形式的记录所引用的证据标识符；证据一节定义了每个标识符。",
+    "evidence_heading": "证据",
+    "evidence_intro": "证据条目按类型分组。runtime-CI 与 compile-only CI 命令摘自工作流；手动运行是命名主机与配置上的带日期快照。命令均在仓库根目录运行。源码与测试路径为工作区相对路径；HIP 手动命令允许加载器路径包含 `/opt/rocm/lib`。",
+    "evidence_source_heading": "源码证据",
+    "evidence_test_heading": "测试证据",
+    "evidence_ci_heading": "CI 证据",
+    "evidence_manual_heading": "手动证据",
+    "evidence_scope": "范围",
+    "footer_note": "快照 {version}（{date}，提交 {commit_short}）；`reviewed: partial`。来源：[capabilities.json]({json_link}) 与[设备支持]({book_link})。"
+  },
+  "facade": {
+    "intro": "RSTSR `eigh`/`eigvalsh` 能力台账的与特性无关的 facade 视图。它与 API `# Device support` 块以及[设备支持]({book_link})书籍页面记录同一快照；绝不从 docs.rs 特性集合推断事实。API 页面：[`eigh`]({eigh_api_link}) 与 [`eigvalsh`]({eigvalsh_api_link})（精确版本 {version}，`# Device support` 锚点）。",
+    "snapshot_heading": "快照与范围",
+    "register_heading": "设备注册表",
+    "register_intro": "记录范围内十一个具体设备的正式注册表。`DeviceCpu` 与 `DeviceBLAS` 是别名，绝不作为行；`DeviceCudaPinned` 是锁页主机内存传输端点，不是计算设备。",
+    "register_caption": "RSTSR {version}，快照 {date} — 设备注册表（类、crate、特性、运行时、文档）。",
+    "register_notes_heading": "注册表说明",
+    "function_index_heading": "函数与设备索引",
+    "function_index_intro": "每个函数与公开计算类在所有记录形式上的状态；传输端点不列入。混合单元格列出所有出现的状态。",
+    "function_index_caption": "RSTSR {version}，快照 {date} — 按函数与设备类列出的记录形式状态。",
+    "gaps_heading": "已知缺口",
+    "manual_heading": "手动证据",
+    "manual_intro": "CUDA 与 HIP 的运行时执行仅记录在指定主机与配置上的带日期手动运行中；这些是 runtime-manual 证据，不是运行时 CI。",
+    "evidence_heading": "证据摘要",
+    "evidence_intro": "harness 会检查证据标识符、路径与工作流命令，但生成并不证明每个断言为真；独立语义评审与维护者接受仍待完成（`reviewed: partial`）。完整证据范围、命令与源码/测试路径见[设备支持]({book_link})页面与 [capabilities.json]({json_link})。",
+    "evidence_counts": "证据登记表：共 {total} 条（{source} 条源码、{test} 条测试、{ci} 条 CI、{manual} 条手动）。runtime-CI 与 runtime-manual 条目是运行时证据；host-CI-only 与 compile-only 条目不是，且任何条目都不会从某一证据级别提升为另一级别。",
+    "review_heading": "评审与数据",
+    "review": "快照：RSTSR {version}（系列 {series}），日期 {date}，源码提交 {commit}，参考版本 NumPy {numpy} 与 Array API {array_api}。`reviewed: partial`。书籍：[设备支持]({book_link})。机器可读 JSON：[capabilities.json]({json_link})。API：[`eigh`]({eigh_api_link})、[`eigvalsh`]({eigvalsh_api_link})。"
+  },
+  "summary": {
+    "table": {
+      "device": "设备",
+      "available_forms": "可用形式",
+      "status": "状态",
+      "verification": "验证"
+    },
+    "forms": {
+      "none": "无",
+      "eigh.faer": "standard 与 generalized",
+      "eigh.cpu": "standard、mutable、generalized 与 builder",
+      "eigh.gpu": "standard、mutable、generalized 与 builder",
+      "eigvalsh.faer": "standard 2-D 与 stacked",
+      "eigvalsh.cpu": "standard 2-D/stacked、generalized 2-D/stacked 与 builder（不含 KML stacked 形式）",
+      "eigvalsh.gpu": "standard 2-D/stacked、generalized 2-D/stacked 与 builder"
+    },
+    "api_intro": "所有公开设备类别上的可用性与验证摘要。详细形式与证据：[Device support]({book_link}) 与 [capabilities.json]({json_link})。",
+    "facade_intro": "RSTSR eigh 与 eigvalsh API 的不依赖 feature 的可用性与验证摘要：无论 docs.rs 的 feature 集如何，均列出全部五个公开设备类别，详细形式与证据见下文链接。",
+    "links": "详情：[Device support]({book_link})；机器可读事实：[capabilities.json]({json_link})。",
+    "notes": {
+      "faer": {
+        "eigh": "Faer 仅实现 eigh 的 standard 与 generalized；mutable standard 形式与 builder 未实现。验证为 runtime-CI。",
+        "eigvalsh": "Faer 仅实现 eigvalsh 的 standard 2-D 与 stacked；这些 standard 形式接受只读/owned 输入，不接受 mutable 视图。generalized 2-D/stacked 与 builder 未实现。验证为 runtime-CI。",
+        "both": "Faer 仅实现 eigh 的 standard 与 generalized，以及 eigvalsh 的 standard 2-D 与 stacked；eigvalsh standard 形式接受只读/owned 输入，不接受 mutable 视图。eigh mutable、eigvalsh generalized 2-D/stacked 以及两个 builder 均未实现。验证为 runtime-CI。"
+      },
+      "cpu": {
+        "eigh": "CPU BLAS：runtime-CI 覆盖 OpenBLAS（全部形式）与 Accelerate（非 builder 形式）；MKL、BLIS、AOCL、KML 与 Accelerate builder 为 compile-only（不记录成功的构建器求解）。详情：[CPU BLAS]({cpu_blas_link})。",
+        "eigvalsh": "CPU BLAS：runtime-CI 覆盖 OpenBLAS（全部形式）与 Accelerate（非 builder 形式）；MKL、BLIS、AOCL、KML 与 Accelerate builder 为 compile-only（不记录成功的构建器求解）。KML 没有 stacked eigvalsh 形式（not implemented、route none、not verified；运行时 InvalidLayout）；KML 2-D 元组形式丢弃特征向量，KML builder 要求调用方设置 eigvals_only = true，错误或省略值为 InvalidValue。详情：[CPU BLAS]({cpu_blas_link})。",
+        "both": "CPU BLAS：runtime-CI 覆盖 OpenBLAS（全部形式）与 Accelerate（非 builder 形式）；MKL、BLIS、AOCL、KML 与 Accelerate builder 为 compile-only（不记录成功的构建器求解）。KML 实现全部四个 eigh 形式（compile-only），但没有 stacked eigvalsh 形式（not implemented、route none、not verified；运行时 InvalidLayout）；KML 2-D 元组形式丢弃特征向量；KML builder 要求调用方设置 eigvals_only = true，错误或省略值为 InvalidValue。详情：[CPU BLAS]({cpu_blas_link})。"
+      },
+      "gpu": "CUDA（cuSOLVER）与 HIP（hipSOLVER）需要对应的运行时；builder 仅支持 2-D 与 evd/gvd 驱动，generalized 形式在通用 Xsygvd 路由不可用时使用类型化 sygvd 路径（HIP 还仅接受 Effective 计算策略）。验证为单一具名主机与配置上的 runtime-manual；host-CI-only 与 compile-only CI 不是运行时证据。",
+      "endpoint": {
+        "eigh": "DeviceCudaPinned（HIP prelude 中别名 DeviceHipPinned）是固定主机传输端点，不是计算设备：eigh 对其为 not applicable（route none、verification not verified），绝不记为 not implemented。",
+        "eigvalsh": "DeviceCudaPinned（HIP prelude 中别名 DeviceHipPinned）是固定主机传输端点，不是计算设备：eigvalsh 对其为 not applicable（route none、verification not verified），绝不记为 not implemented。",
+        "both": "DeviceCudaPinned（HIP prelude 中别名 DeviceHipPinned）是固定主机传输端点，不是计算设备：eigh 与 eigvalsh 对其均为 not applicable（route none、verification not verified），绝不记为 not implemented。"
+      }
+    }
+  }
+}

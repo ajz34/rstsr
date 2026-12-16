@@ -1,0 +1,295 @@
+---
+slug: "/reference/device-support/cpu-blas"
+sidebar_label: "CPU BLAS"
+sidebar_position: 4
+rstsr_meta:
+  ai_generated: translated
+  translated: en
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+生成的文档文件 — 请勿手工编辑。请编辑 `book/docs-harness/data/` 的台账或 `book/docs-harness/locales/` 的本地化文件，然后在 `book/` 运行 `npm run docs:generate`。若本文件过期，`npm run docs:check` 会失败。
+:::
+
+# CPU BLAS
+
+CPU BLAS 是一个公开类，包含六个具体后端：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML` 和 `DeviceAccelerate`。摘要页上的分组行是类摘要；本页给出权威的逐后端状态、验证、路由与证据。
+
+## 具体后端 {#backend-register}
+
+六个具体 CPU BLAS 后端是独立的台账记录。此处列出它们的 crate、特性、运行时、文档与源码引用；下表给出权威的逐后端状态与验证。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — CPU BLAS 具体后端注册表。**
+
+| 具体设备 | crate | 特性 | 运行时 | 文档 |
+| --- | --- | --- | --- | --- |
+| `DeviceOpenBLAS` | `rstsr-openblas` | `rstsr`: `openblas`; `rstsr-openblas`: `linalg` | OpenBLAS 运行时库 | [docs.rs](https://docs.rs/rstsr-openblas/0.11.0-alpha.1/rstsr_openblas/struct.DeviceOpenBLAS.html) |
+| `DeviceMKL` | `rstsr-mkl` | `rstsr`: `mkl`; `rstsr-mkl`: `linalg` | Intel MKL 运行时库 | [docs.rs](https://docs.rs/rstsr-mkl/0.11.0-alpha.1/rstsr_mkl/struct.DeviceMKL.html) |
+| `DeviceBLIS` | `rstsr-blis` | `rstsr`: `blis`; `rstsr-blis`: `linalg` | BLIS 运行时库 | [docs.rs](https://docs.rs/rstsr-blis/0.11.0-alpha.1/rstsr_blis/struct.DeviceBLIS.html) |
+| `DeviceAOCL` | `rstsr-aocl` | `rstsr`: `aocl`; `rstsr-aocl`: `linalg` | AMD AOCL 运行时库 | [docs.rs](https://docs.rs/rstsr-aocl/0.11.0-alpha.1/rstsr_aocl/struct.DeviceAOCL.html) |
+| `DeviceKML` | `rstsr-kml` | `rstsr`: `kml`; `rstsr-kml`: `linalg` | KML 运行时库 | [docs.rs](https://docs.rs/rstsr-kml/0.11.0-alpha.1/rstsr_kml/struct.DeviceKML.html) |
+| `DeviceAccelerate` | `rstsr-accelerate` | `rstsr`: `accelerate`; `rstsr-accelerate`: `linalg` | Apple Accelerate 框架 | [docs.rs](https://docs.rs/rstsr-accelerate/0.11.0-alpha.1/rstsr_accelerate/struct.DeviceAccelerate.html) |
+
+**设备说明与源码引用**
+
+- `DeviceOpenBLAS` — 记录形式具有 tier 1 运行时 CI；构建器形式在 `tier1-linalg-traits` 中运行。源码：`crates-device/rstsr-openblas/src/lib.rs`、`crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`。
+- `DeviceMKL` — 本快照为 compile-only；无运行时 CI。源码：`crates-device/rstsr-mkl/src/lib.rs`、`crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceBLIS` — 本快照为 compile-only；无运行时 CI。源码：`crates-device/rstsr-blis/src/lib.rs`、`crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceAOCL` — 本快照为 compile-only；无运行时 CI。源码：`crates-device/rstsr-aocl/src/lib.rs`、`crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs`。
+- `DeviceKML` — compile-only；仅二维 `eigvalsh`，堆叠形式被拒绝。源码：`crates-device/rstsr-kml/src/lib.rs`、`crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`、`crates-device/rstsr-kml/tests/tests_linalg_func.rs`、`crates-device/rstsr-kml/tests/README.md`。
+- `DeviceAccelerate` — `DeviceAccelerate` 专用：非构建器形式在推送到 `main` 或 PR 带 `ci:full` 标签时于 tier 2 运行；构建器形式对成功求解为 compile-only（tier 2 可能运行构建器 subset 拒绝测试；不记录成功的构建器求解）。源码：`crates-device/rstsr-accelerate/src/lib.rs`、`crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs`。
+
+**特性说明**
+
+- `DeviceOpenBLAS`：一个后端特性；facade 默认启用 `rstsr-openblas/openmp`。
+- `DeviceMKL`：一个后端特性；运行时必须可用 MKL 库。
+- `DeviceBLIS`：一个后端特性；运行时必须可用 BLIS 库。
+- `DeviceAOCL`：一个后端特性；运行时必须可用 AOCL 库。
+- `DeviceKML`：一个后端特性；运行时必须可用 KML 库。
+- `DeviceAccelerate`：一个后端特性；仅限 arm64 上的 macOS 15 或更高版本。
+
+**别名**
+
+- `DeviceBLAS` → `DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML`、`DeviceAccelerate`。`DeviceBLAS` 在 `rstsr::prelude` 中解析为唯一启用的 CPU BLAS 后端；它是别名，不是独立设备或表格行。
+
+## 形式覆盖 {#form-coverage}
+
+CPU BLAS 类记录的每种形式、调用形式与分组路由。路由在后端间不同时按后端区分（KML 堆叠 `eigvalsh`）；权威的逐后端状态与验证见下文矩阵。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — CPU BLAS 形式覆盖（调用形式与分组路由；逐后端状态与验证见下）。**
+
+| 形式键 | 调用形式 | 路由 |
+| --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))` | specialized |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | specialized |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | specialized |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | specialized |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | specialized |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | specialized; none |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | specialized |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | specialized; none |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | specialized |
+
+**路由图例**
+
+- specialized: 由专用的特征求解例程或构建器路径处理该形式。
+- none: 该形式没有路由。
+
+## 后端状态矩阵 {#backend-status}
+
+每种形式的权威逐后端状态。单元格只包含记录的状态值；条件与例外在下文展开。
+
+列为具体后端 `DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML`、`DeviceAccelerate`，表中显示为 OpenBLAS、MKL、BLIS、AOCL、KML 与 Accelerate。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — CPU BLAS 按形式与具体后端列出的状态。**
+
+| 形式键 | OpenBLAS | MKL | BLIS | AOCL | KML | Accelerate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `eigh.standard` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigh.standard.mutable` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigh.generalized` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigh.builder` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigvalsh.standard.2d` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigvalsh.standard.stacked` | implemented | implemented | implemented | implemented | not implemented | implemented |
+| `eigvalsh.generalized.2d` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigvalsh.generalized.stacked` | implemented | implemented | implemented | implemented | not implemented | implemented |
+| `eigvalsh.builder` | implemented | implemented | implemented | implemented | implemented | implemented |
+
+**状态图例**
+
+- implemented: 该形式在该设备或该类上具有路由，并预期可在记录的条件内调用。
+- not implemented: 该形式在该设备或该类上没有路由；缺失的路由记录在下文说明中。
+
+## 后端验证矩阵 {#backend-verification}
+
+每种形式的权威逐后端验证。仅当 CI 任务实际执行该后端时才记录 runtime-CI；compile-only 与 not verified 保持区分。
+
+列为具体后端 `DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceKML`、`DeviceAccelerate`，表中显示为 OpenBLAS、MKL、BLIS、AOCL、KML 与 Accelerate。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — CPU BLAS 按形式与具体后端列出的验证。**
+
+| 形式键 | OpenBLAS | MKL | BLIS | AOCL | KML | Accelerate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `eigh.standard` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigh.standard.mutable` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigh.generalized` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigh.builder` | runtime-CI | compile-only | compile-only | compile-only | compile-only | compile-only |
+| `eigvalsh.standard.2d` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigvalsh.standard.stacked` | runtime-CI | compile-only | compile-only | compile-only | not verified | runtime-CI |
+| `eigvalsh.generalized.2d` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigvalsh.generalized.stacked` | runtime-CI | compile-only | compile-only | compile-only | not verified | runtime-CI |
+| `eigvalsh.builder` | runtime-CI | compile-only | compile-only | compile-only | compile-only | compile-only |
+
+**验证图例**
+
+- runtime-CI: 至少有一个具体记录在 CI 中执行；分组类证据可能因后端而异。
+- compile-only: 实现及其测试目标在 CI 中编译，但未在运行时执行。
+- not verified: 该记录不声称任何运行时或编译验证。
+
+## 按后端列出的验证证据 {#backend-evidence}
+
+本快照中每个后端的验证值如何得到支持。host-CI-only 与 compile-only 证据绝不会被提升为 runtime-CI。
+
+- `DeviceOpenBLAS` — runtime-CI：全部形式。证据：`source.openblas`、`test.shared-linalg`、`test.doc-draft`、`ci.openblas`、`ci.linalg-traits`、`ci.linalg-traits-doc`。
+- `DeviceMKL` — compile-only：全部形式。证据：`source.mkl`、`test.shared-linalg`、`ci.clippy`。
+- `DeviceBLIS` — compile-only：全部形式。证据：`source.blis`、`test.shared-linalg`、`ci.clippy`。
+- `DeviceAOCL` — compile-only：全部形式。证据：`source.aocl`、`test.shared-linalg`、`ci.clippy`。
+- `DeviceKML` — compile-only：其已实现的形式；两个堆叠 `eigvalsh` 形式未实现；not verified：`eigvalsh.standard.stacked`, `eigvalsh.generalized.stacked`。证据：`source.kml`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.kml`、`ci.clippy`。
+- `DeviceAccelerate` — runtime-CI：非构建器形式；compile-only：构建器形式。证据：`source.accelerate`、`test.shared-linalg`、`ci.accelerate`、`ci.clippy`。
+
+仅 runtime-CI 条目对应 CI 运行时执行；compile-only 与 not verified 条目不是运行时验证。没有任何 CPU BLAS 后端的手动运行记录。
+
+## KML 例外 {#kml-exception}
+
+`DeviceKML` 在 `eigvalsh` 上不同于其他 CPU BLAS 后端；这些例外已在上文与机器可读 JSON 中记录为独立的状态、路由、验证值与条件。
+
+- `DeviceKML` 在其专用 `eigvalsh` 路径中要求二维操作数，并在运行时以 `InvalidLayout` 拒绝该堆叠形式；该形式未实现。 (`eigvalsh.standard.stacked`、`eigvalsh.generalized.stacked`)
+- KML 二维元组形式：`DeviceKML` 构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行 `eigh` 路径并丢弃特征向量；尽管调用的是 `eigvalsh`，求解器仍计算了它们。 (`eigvalsh.standard.2d`、`eigvalsh.generalized.2d`)
+- KML 构建器 `eigvalsh`：调用方必须设置 `eigvals_only = true`；构建器本身不设置它，省略或设为 false 会以 `InvalidValue` 拒绝。接受调用时求解器只计算特征值。
+- KML 验证：已实现形式为 compile-only，两个堆叠 `eigvalsh` 形式为 not verified；KML 不属于运行时 CI。
+- 证据: `source.kml`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.kml`、`ci.clippy`
+
+## 条件与说明 {#conditions}
+
+这些说明将紧凑表格展开为表格单元格未承载的条件、路由与已知缺口。机器可读 JSON 保留每一条结构化条件。
+
+**设备条件**
+
+- 数据类型：`f32`, `f64`, `c32`, `c64`
+- 布局：矩阵轴与默认三角遵循设备默认顺序（`RowMajor`：尾随轴与 `Lower`；`ColMajor`：前导轴与 `Upper`）
+- 平台：`DeviceAccelerate` 专用：arm64 上的 macOS 15 或更高版本（Apple Accelerate）
+- CI 触发条件：`DeviceAccelerate` 专用：tier 2 任务仅在推送到 `main` 或带 `ci:full` 标签的拉取请求上运行
+- 证据背景：`DeviceAccelerate` 构建器形式对成功求解只有 compile-only 证据；tier 2 运行时任务可能执行构建器 subset 拒绝测试，因此没有成功的构建器求解（no successful builder solve）
+
+**形式条件与行为**
+
+- `eigh.standard` — 标准问题
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - specialized：标准问题使用 LAPACK `?SYEVD`（驱动 `evd`，默认）或 `?SYEV`（驱动 `ev`）；仅特征值路径向同一求解器请求仅特征值。
+  - 所有权：可变或 owned 的标准问题输入会被特征向量覆写；只读输入返回全新张量。
+- `eigh.standard.mutable` — 标准问题，可变/owned 写回
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - specialized：标准问题使用 LAPACK `?SYEVD`（驱动 `evd`，默认）或 `?SYEV`（驱动 `ev`）；仅特征值路径向同一求解器请求仅特征值。
+  - 所有权：可变或 owned 的标准问题输入会被特征向量覆写；只读输入返回全新张量。
+- `eigh.generalized` — 广义问题
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - specialized：广义问题使用 LAPACK `?SYGVD`（驱动 `gvd`，默认）或 `?SYGV`（驱动 `gv`）；仅特征值路径向同一求解器请求仅特征值。
+  - 所有权：广义问题元组输入只读，输出全新分配。
+- `eigh.builder` — 二维构建器
+  - 形状：严格二维操作数（`EighArgs`/`EighArgs_` 构建器）
+  - 构建器标准问题驱动：`evd`（默认）、`ev`
+  - 构建器广义问题驱动：`gvd`（默认）、`gv`
+  - specialized：二维 LAPACK 构建器 `?SYEVD`/`?SYGVD`（驱动 `evd`/`gvd`，默认）或 `?SYEV`/`?SYGV`（驱动 `ev`/`gv`）。
+  - 构建器契约：`EighArgs`/`EighArgs_` 接受借用的二维 `TensorReference` 操作数；`eigh` 要求 `eigvals_only = false` 并将特征向量写回可变 `a`，`eigvalsh` 要求 `eigvals_only = true`，错误设置以 `InvalidValue` 拒绝，subset 选项以 `UnImplemented` 拒绝。
+  - 构建器暂存：传给 `eigvalsh` 的可变 `a` 可能被覆写为暂存区；可变 `b` 可能被其 Cholesky 因子覆写；不可变操作数保持不变。
+- `eigvalsh.standard.2d` — 标准问题，二维
+  - 形状：二维操作数
+  - specialized：标准问题使用 LAPACK `?SYEVD`（驱动 `evd`，默认）或 `?SYEV`（驱动 `ev`）；仅特征值路径向同一求解器请求仅特征值。（适用于：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceAccelerate`）
+  - KML 二维路径上的 specialized：元组形式构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行标准问题 `eigh` 路径（LAPACK `?SYEVD`）并丢弃特征向量。（适用于：`DeviceKML`）
+  - 所有权：可变或 owned 输入可能被覆写为暂存区，必须视为已销毁；只读输入保持不变。
+  - KML 二维元组形式：`DeviceKML` 构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行 `eigh` 路径并丢弃特征向量；尽管调用的是 `eigvalsh`，求解器仍计算了它们。（适用于：`DeviceKML`）
+- `eigvalsh.standard.stacked` — 标准问题，堆叠
+  - `DeviceKML` 在其专用 `eigvalsh` 路径中要求二维操作数，并在运行时以 `InvalidLayout` 拒绝该堆叠形式；该形式未实现。（适用于：`DeviceKML`）
+  - 形状：堆叠操作数（至少三维；批轴遵循设备顺序）
+  - specialized：标准问题使用 LAPACK `?SYEVD`（驱动 `evd`，默认）或 `?SYEV`（驱动 `ev`）；仅特征值路径向同一求解器请求仅特征值。（适用于：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceAccelerate`）
+  - 所有权：可变或 owned 输入可能被覆写为暂存区，必须视为已销毁；只读输入保持不变。（适用于：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceAccelerate`）
+- `eigvalsh.generalized.2d` — 广义问题，二维
+  - 形状：二维操作数
+  - specialized：广义问题使用 LAPACK `?SYGVD`（驱动 `gvd`，默认）或 `?SYGV`（驱动 `gv`）；仅特征值路径向同一求解器请求仅特征值。（适用于：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceAccelerate`）
+  - KML 二维路径上的 specialized：元组形式构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行广义问题 `eigh` 路径（LAPACK `?SYGVD`）并丢弃特征向量。（适用于：`DeviceKML`）
+  - 所有权：广义问题元组输入只读，输出全新分配。
+  - KML 二维元组形式：`DeviceKML` 构建默认 `EighArgs`（未设置 `eigvals_only = true`），运行 `eigh` 路径并丢弃特征向量；尽管调用的是 `eigvalsh`，求解器仍计算了它们。（适用于：`DeviceKML`）
+- `eigvalsh.generalized.stacked` — 广义问题，堆叠
+  - `DeviceKML` 在其专用 `eigvalsh` 路径中要求二维操作数，并在运行时以 `InvalidLayout` 拒绝该堆叠形式；该形式未实现。（适用于：`DeviceKML`）
+  - 形状：堆叠操作数（至少三维；批轴遵循设备顺序）
+  - specialized：广义问题使用 LAPACK `?SYGVD`（驱动 `gvd`，默认）或 `?SYGV`（驱动 `gv`）；仅特征值路径向同一求解器请求仅特征值。（适用于：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceAccelerate`）
+  - 所有权：广义问题元组输入只读，输出全新分配。（适用于：`DeviceOpenBLAS`、`DeviceMKL`、`DeviceBLIS`、`DeviceAOCL`、`DeviceAccelerate`）
+- `eigvalsh.builder` — 二维构建器
+  - 形状：严格二维操作数（`EighArgs`/`EighArgs_` 构建器）
+  - 构建器标准问题驱动：`evd`（默认）、`ev`
+  - 构建器广义问题驱动：`gvd`（默认）、`gv`
+  - specialized：二维 LAPACK 构建器 `?SYEVD`/`?SYGVD`（驱动 `evd`/`gvd`，默认）或 `?SYEV`/`?SYGV`（驱动 `ev`/`gv`）。
+  - 构建器契约：`EighArgs`/`EighArgs_` 接受借用的二维 `TensorReference` 操作数；`eigh` 要求 `eigvals_only = false` 并将特征向量写回可变 `a`，`eigvalsh` 要求 `eigvals_only = true`，错误设置以 `InvalidValue` 拒绝，subset 选项以 `UnImplemented` 拒绝。
+  - 构建器暂存：传给 `eigvalsh` 的可变 `a` 可能被覆写为暂存区；可变 `b` 可能被其 Cholesky 因子覆写；不可变操作数保持不变。
+  - KML 构建器 `eigvalsh`：调用方必须设置 `eigvals_only = true`；构建器本身不设置它，省略或设为 false 会以 `InvalidValue` 拒绝。接受调用时求解器只计算特征值。（适用于：`DeviceKML`）
+
+## 按形式列出的证据覆盖 {#evidence-coverage}
+
+每条列出本页该形式的记录所引用的证据标识符；证据一节定义了每个标识符。
+
+- `eigh.standard` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`test.shared-linalg`、`test.kml`、`ci.openblas`、`ci.linalg-traits-doc`、`ci.accelerate`、`ci.clippy`
+- `eigh.standard.mutable` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`test.shared-linalg`、`test.doc-draft`、`test.kml`、`ci.openblas`、`ci.linalg-traits-doc`、`ci.accelerate`、`ci.clippy`
+- `eigh.generalized` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`test.shared-linalg`、`test.kml`、`ci.openblas`、`ci.linalg-traits-doc`、`ci.accelerate`、`ci.clippy`
+- `eigh.builder` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`test.shared-linalg`、`test.doc-draft`、`test.kml`、`ci.linalg-traits`、`ci.linalg-traits-doc`、`ci.clippy`
+- `eigvalsh.standard.2d` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.doc-draft`、`test.kml`、`ci.openblas`、`ci.linalg-traits-doc`、`ci.accelerate`、`ci.clippy`
+- `eigvalsh.standard.stacked` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.doc-draft`、`test.kml`、`ci.openblas`、`ci.accelerate`、`ci.clippy`
+- `eigvalsh.generalized.2d` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.doc-draft`、`test.kml`、`ci.openblas`、`ci.linalg-traits-doc`、`ci.accelerate`、`ci.clippy`
+- `eigvalsh.generalized.stacked` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.kml`、`ci.openblas`、`ci.accelerate`、`ci.clippy`
+- `eigvalsh.builder` — `source.openblas`、`source.mkl`、`source.blis`、`source.aocl`、`source.accelerate`、`source.kml`、`source.kml-eigvalsh-2d-only`、`test.shared-linalg`、`test.doc-draft`、`test.kml`、`ci.linalg-traits`、`ci.linalg-traits-doc`、`ci.clippy`
+
+## 证据 {#evidence}
+
+证据条目按类型分组。runtime-CI 与 compile-only CI 命令摘自工作流；手动运行是命名主机与配置上的带日期快照。命令均在仓库根目录运行。源码与测试路径为工作区相对路径；HIP 手动命令允许加载器路径包含 `/opt/rocm/lib`。
+
+### 源码证据 {#evidence-source}
+
+- `source.openblas` — **OpenBLAS 源码与 LAPACK 驱动**. OpenBLAS crate 接线、共享 CPU BLAS 入口模板与 LAPACK `syevd`/`sygvd` 驱动。
+  - 源码路径: `crates-device/rstsr-openblas/src/lib.rs`、`crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs`、`crates-device/rstsr-openblas/src/driver_impl/lapack/eigh/syevd.rs`、`crates-device/rstsr-openblas/src/driver_impl/lapack/eigh/sygvd.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.mkl` — **MKL 源码**. MKL crate 接线与共享 CPU BLAS 入口模板（经 MKL 调用 LAPACK 驱动）。
+  - 源码路径: `crates-device/rstsr-mkl/src/lib.rs`、`crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.blis` — **BLIS 源码**. BLIS crate 接线与共享 CPU BLAS 入口模板（经 BLIS 调用 LAPACK 驱动）。
+  - 源码路径: `crates-device/rstsr-blis/src/lib.rs`、`crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.aocl` — **AOCL 源码**. AOCL crate 接线与共享 CPU BLAS 入口模板（经 AOCL 调用 LAPACK 驱动）。
+  - 源码路径: `crates-device/rstsr-aocl/src/lib.rs`、`crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.accelerate` — **Accelerate 源码**. Accelerate crate 接线与共享 CPU BLAS 入口模板（经 Apple Accelerate 调用 LAPACK 驱动）。
+  - 源码路径: `crates-device/rstsr-accelerate/src/lib.rs`、`crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.kml` — **KML 源码**. KML 使用共享 CPU BLAS `eigh` 路径和专用的仅二维 `eigvalsh` 实现。
+  - 源码路径: `crates-device/rstsr-kml/src/lib.rs`、`crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs`、`crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`
+- `source.kml-eigvalsh-2d-only` — **KML 仅二维 eigvalsh 与堆叠拒绝**. 专用仅二维 `eigvalsh` 实现对标准与广义形式断言二维操作数；其元组路径构建 `EighArgs` 时未设置 `eigvals_only = true` 并丢弃特征向量，而其构建器路径要求调用方设置 `eigvals_only = true`，省略或 false 值以 `InvalidValue` 拒绝。共享一致性入口设置 `GENERALIZED_ND_EIGVALSH = false`，测试 README 记录了二维限制。
+  - 源码路径: `crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`、`crates-device/rstsr-kml/tests/tests_linalg_func.rs`、`crates-device/rstsr-kml/tests/README.md`、`crates-device/rstsr-kml/tests/linalg_func/func_f64/eigvalsh.rs`
+
+### 测试证据 {#evidence-test}
+
+- `test.shared-linalg` — **共享 linalg 一致性测试体**. 共享 f64/c64 `eigh`/`eigvalsh` 一致性测试体，链接进每个 CPU BLAS 测试入口以及 CUDA/HIP 的 `entry_linalg_cuda`/`entry_linalg_hip` 目标；仅当记录的验证与证据如此声明时才记录运行时执行。
+  - 测试路径: `rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_f64/eigh.rs`、`rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_f64/eigvalsh.rs`、`rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/eigh.rs`、`rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/eigvalsh.rs`、`rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/generalized_eigh.rs`
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-openblas --release --features="openmp linalg" -- --test-threads=1`
+- `test.doc-draft` — **doc-draft eigh/eigvalsh 示例**. OpenBLAS 与 Faer 文档示例，覆盖标准、广义、堆叠、可变/owned、构建器、subset 拒绝与参数错误；在 `tier1-linalg-traits` 中运行。
+  - 测试路径: `rstsr-linalg-traits/tests/doc_draft.rs`、`rstsr-linalg-traits/tests/doc_draft/eigh.rs`、`rstsr-linalg-traits/tests/doc_draft/eigh_args.rs`、`rstsr-linalg-traits/tests/doc_draft/eigh_uplo_order.rs`、`rstsr-linalg-traits/tests/doc_draft/eigvalsh.rs`
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `test.kml` — **KML linalg 测试与记录的跳过项**. KML linalg 测试入口与 README 记录了仅二维广义 `eigvalsh` 的跳过；本快照中 KML 在 CI 中为 compile-only，因此这些测试不记录为运行时证据。
+  - 测试路径: `crates-device/rstsr-kml/tests/tests_linalg_func.rs`、`crates-device/rstsr-kml/tests/README.md`、`crates-device/rstsr-kml/tests/linalg_func/func_f64/eigvalsh.rs`
+
+### CI 证据 {#evidence-ci}
+
+- `ci.openblas` — **OpenBLAS tier 1 运行时**. 在每个拉取请求与推送到 `main` 时，以 OpenBLAS 开发链接和 `--test-threads=1` 运行 OpenBLAS release 测试套件。
+  - 工作流: `.github/workflows/tier1-openblas.yml`
+  - 证据级别: runtime-CI
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-openblas --release --features="openmp linalg" -- --test-threads=1`
+- `ci.linalg-traits` — **linalg-traits tier 1 运行时**. 在每个拉取请求与推送到 `main` 时运行 doc-draft 与 Faer 集成测试，包括 OpenBLAS 构建器示例。
+  - 工作流: `.github/workflows/tier1-linalg-traits.yml`
+  - 证据级别: runtime-CI
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `ci.linalg-traits-doc` — **linalg-traits tier 1 doctest**. 在每个拉取请求与推送到 `main` 时运行 `rstsr-linalg-traits` doctest（API 文档示例，包括 OpenBLAS 与 Faer 的 `eigh`/`eigvalsh` 示例）。
+  - 工作流: `.github/workflows/tier1-linalg-traits.yml`
+  - 证据级别: runtime-CI
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1`
+- `ci.accelerate` — **Accelerate tier 2 运行时**. 在 macOS 15 arm64 上运行 `DeviceAccelerate` LP64 测试套件；该任务仅在推送到 `main` 或带 `ci:full` 标签的拉取请求上触发。tier 2 可能执行构建器 subset 拒绝测试；成功构建器求解仍为 compile-only（不记录成功的构建器求解）。
+  - 工作流: `.github/workflows/tier2-accelerate.yml`
+  - 证据级别: runtime-CI
+  - 命令:
+    - `cargo test -p rstsr-accelerate --release --features linalg -- --test-threads=1`
+- `ci.clippy` — **工作区 clippy 编译门**. 为除 facade、CUDA、HIP 外的工作区 crate 编译全部目标（含测试目标）；提供 compile-only 证据，不执行运行时测试。
+  - 工作流: `.github/workflows/clippy.yml`
+  - 证据级别: compile-only
+  - 命令:
+    - `cargo clippy --workspace --all-targets --all-features --exclude rstsr --exclude rstsr-cuda --exclude rstsr-hip -- -D warnings`
+
+快照 0.11.0-alpha.1（2026-12-16，提交 00977b77）；`reviewed: partial`。来源：[capabilities.json](pathname:///data/capabilities.json) 与[设备支持](../device-support)。

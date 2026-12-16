@@ -29,6 +29,9 @@ covered by this skill.
   not dispatch it unless that setting is re-enabled.
 - The release CI **runs no tests**. Green CI on `main` HEAD (checked in
   pre-flight) is the quality gate; do not add local test runs unless asked.
+- Documentation publication is verified only **after** publication by the
+  required `cd book && npm run docs:release` gate; it is never a
+  pre-publication claim and does not run in release CI.
 - crates.io publishing and git tags are **irreversible**.
 
 ## Gates (strict)
@@ -102,7 +105,24 @@ gh release view -R RESTGroup/rstsr        # rstsr-vX.Y.Z with notes
 git fetch --tags origin && git tag -l 'rstsr-v*'
 ```
 
-3. Report: published versions (all workspace crates), tag, release link, failures.
+3. **Post-publication docs gate (required, after publication)**: once the tag
+   is pushed and crates.io / docs.rs / the book site are live, check out the
+   release tag and run:
+
+   ```bash
+   cd book && npm run docs:release
+   ```
+
+   It verifies the release tag at `HEAD`, fresh generated outputs and checksum,
+   every exact-version docs.rs crate/item target, the docs.rs API/facade
+   `# Device support` summaries (tokens and absence of snapshot/commit
+   boilerplate), the deployed book pages, and byte-identical published
+   `capabilities.json`. Run it only after publication; a pre-publication run or
+   PR CI is not a substitute. If a target fails, report the failing target; do
+   not claim full release verification.
+
+4. Report: published versions (all workspace crates), tag, release link,
+   `docs:release` outcome, failures.
 
 ## Mistakes
 

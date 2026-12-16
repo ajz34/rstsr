@@ -1,0 +1,294 @@
+---
+slug: "/reference/device-support/cpu-blas"
+sidebar_label: "CPU BLAS"
+sidebar_position: 4
+rstsr_meta:
+  ai_generated: true
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+Generated file — do not edit by hand. Edit the ledger in `book/docs-harness/data/` or the locale files in `book/docs-harness/locales/`, then run `npm run docs:generate` from `book/`. `npm run docs:check` fails if this file is stale.
+:::
+
+# CPU BLAS
+
+CPU BLAS is one public class with six concrete backends: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, and `DeviceAccelerate`. Grouped rows on summary pages are class summaries; this page gives the authoritative per-backend status, verification, routes, and evidence.
+
+## Concrete backends {#backend-register}
+
+The six concrete CPU BLAS backends are individual ledger records. Their crate, feature, runtime, docs, and source references are listed here; the matrices below give the authoritative per-backend status and verification.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — CPU BLAS concrete backend register.**
+
+| Concrete device | Crate | Feature(s) | Runtime | Docs |
+| --- | --- | --- | --- | --- |
+| `DeviceOpenBLAS` | `rstsr-openblas` | `rstsr`: `openblas`; `rstsr-openblas`: `linalg` | OpenBLAS runtime library | [docs.rs](https://docs.rs/rstsr-openblas/0.11.0-alpha.1/rstsr_openblas/struct.DeviceOpenBLAS.html) |
+| `DeviceMKL` | `rstsr-mkl` | `rstsr`: `mkl`; `rstsr-mkl`: `linalg` | Intel MKL runtime library | [docs.rs](https://docs.rs/rstsr-mkl/0.11.0-alpha.1/rstsr_mkl/struct.DeviceMKL.html) |
+| `DeviceBLIS` | `rstsr-blis` | `rstsr`: `blis`; `rstsr-blis`: `linalg` | BLIS runtime library | [docs.rs](https://docs.rs/rstsr-blis/0.11.0-alpha.1/rstsr_blis/struct.DeviceBLIS.html) |
+| `DeviceAOCL` | `rstsr-aocl` | `rstsr`: `aocl`; `rstsr-aocl`: `linalg` | AMD AOCL runtime library | [docs.rs](https://docs.rs/rstsr-aocl/0.11.0-alpha.1/rstsr_aocl/struct.DeviceAOCL.html) |
+| `DeviceKML` | `rstsr-kml` | `rstsr`: `kml`; `rstsr-kml`: `linalg` | KML runtime library | [docs.rs](https://docs.rs/rstsr-kml/0.11.0-alpha.1/rstsr_kml/struct.DeviceKML.html) |
+| `DeviceAccelerate` | `rstsr-accelerate` | `rstsr`: `accelerate`; `rstsr-accelerate`: `linalg` | Apple Accelerate framework | [docs.rs](https://docs.rs/rstsr-accelerate/0.11.0-alpha.1/rstsr_accelerate/struct.DeviceAccelerate.html) |
+
+**Device notes and source references**
+
+- `DeviceOpenBLAS` — Tier 1 runtime CI for the recorded forms; builder forms run in `tier1-linalg-traits`. Source: `crates-device/rstsr-openblas/src/lib.rs`, `crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`.
+- `DeviceMKL` — Compile-only at this snapshot; no runtime CI. Source: `crates-device/rstsr-mkl/src/lib.rs`, `crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceBLIS` — Compile-only at this snapshot; no runtime CI. Source: `crates-device/rstsr-blis/src/lib.rs`, `crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceAOCL` — Compile-only at this snapshot; no runtime CI. Source: `crates-device/rstsr-aocl/src/lib.rs`, `crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceKML` — Compile-only; 2-D-only `eigvalsh` with stacked refusal. Source: `crates-device/rstsr-kml/src/lib.rs`, `crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`, `crates-device/rstsr-kml/tests/tests_linalg_func.rs`, `crates-device/rstsr-kml/tests/README.md`.
+- `DeviceAccelerate` — `DeviceAccelerate` only: non-builder forms run in tier 2 on push `main` or PR label `ci:full`; builder forms have compile-only evidence for successful solves (tier 2 may run builder subset-refusal tests; no successful builder solve is recorded). Source: `crates-device/rstsr-accelerate/src/lib.rs`, `crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs`.
+
+**Feature notes**
+
+- `DeviceOpenBLAS`: One backend feature; the facade enables `rstsr-openblas/openmp` by default.
+- `DeviceMKL`: One backend feature; the runtime MKL library must be available.
+- `DeviceBLIS`: One backend feature; the runtime BLIS library must be available.
+- `DeviceAOCL`: One backend feature; the runtime AOCL library must be available.
+- `DeviceKML`: One backend feature; the runtime KML library must be available.
+- `DeviceAccelerate`: One backend feature; macOS 15 or later on arm64 only.
+
+**Aliases**
+
+- `DeviceBLAS` → `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, `DeviceAccelerate`. `DeviceBLAS` resolves to the one enabled CPU BLAS backend in `rstsr::prelude`; it is an alias, not a separate device or row.
+
+## Form coverage {#form-coverage}
+
+Every recorded form for the CPU BLAS class, with its call forms and grouped route. Routes are per backend where they differ (KML stacked `eigvalsh`); authoritative per-backend status and verification follow in the matrices below.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — CPU BLAS form coverage (call forms and grouped routes; per-backend status and verification below).**
+
+| Form key | Call forms | Route |
+| --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))` | specialized |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | specialized |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | specialized |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | specialized |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | specialized |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | specialized; none |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | specialized |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | specialized; none |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | specialized |
+
+**Route legend**
+
+- specialized: A dedicated eigensolver routine or builder path handles the form.
+- none: No route exists for the form.
+
+## Backend status matrix {#backend-status}
+
+Authoritative per-backend status for every form. Cells contain only the recorded status value; conditions and exceptions are expanded below.
+
+Columns are the concrete backends `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, `DeviceAccelerate`, shown as OpenBLAS, MKL, BLIS, AOCL, KML, and Accelerate.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — CPU BLAS status by form and concrete backend.**
+
+| Form key | OpenBLAS | MKL | BLIS | AOCL | KML | Accelerate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `eigh.standard` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigh.standard.mutable` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigh.generalized` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigh.builder` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigvalsh.standard.2d` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigvalsh.standard.stacked` | implemented | implemented | implemented | implemented | not implemented | implemented |
+| `eigvalsh.generalized.2d` | implemented | implemented | implemented | implemented | implemented | implemented |
+| `eigvalsh.generalized.stacked` | implemented | implemented | implemented | implemented | not implemented | implemented |
+| `eigvalsh.builder` | implemented | implemented | implemented | implemented | implemented | implemented |
+
+**Status legend**
+
+- implemented: The form has a route for this device or class and is intended to be callable under its recorded conditions.
+- not implemented: The form has no route on this device or class; the missing route is recorded in the notes below.
+
+## Backend verification matrix {#backend-verification}
+
+Authoritative per-backend verification for every form. Runtime-CI is recorded only where a CI job executes the backend; compile-only and not-verified entries stay distinct.
+
+Columns are the concrete backends `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, `DeviceAccelerate`, shown as OpenBLAS, MKL, BLIS, AOCL, KML, and Accelerate.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — CPU BLAS verification by form and concrete backend.**
+
+| Form key | OpenBLAS | MKL | BLIS | AOCL | KML | Accelerate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `eigh.standard` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigh.standard.mutable` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigh.generalized` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigh.builder` | runtime-CI | compile-only | compile-only | compile-only | compile-only | compile-only |
+| `eigvalsh.standard.2d` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigvalsh.standard.stacked` | runtime-CI | compile-only | compile-only | compile-only | not verified | runtime-CI |
+| `eigvalsh.generalized.2d` | runtime-CI | compile-only | compile-only | compile-only | compile-only | runtime-CI |
+| `eigvalsh.generalized.stacked` | runtime-CI | compile-only | compile-only | compile-only | not verified | runtime-CI |
+| `eigvalsh.builder` | runtime-CI | compile-only | compile-only | compile-only | compile-only | compile-only |
+
+**Verification legend**
+
+- runtime-CI: At least one concrete record is executed in CI; grouped class evidence can differ by backend.
+- compile-only: The implementation and its test targets are compiled in CI, but not executed at run time.
+- not verified: No runtime or compile verification is claimed for this record.
+
+## Verification evidence by backend {#backend-evidence}
+
+How each backend's verification value is supported at this snapshot. Host-CI-only and compile-only evidence are never promoted to runtime-CI.
+
+- `DeviceOpenBLAS` — runtime-CI for all forms. Evidence: `source.openblas`, `test.shared-linalg`, `test.doc-draft`, `ci.openblas`, `ci.linalg-traits`, `ci.linalg-traits-doc`.
+- `DeviceMKL` — compile-only for all forms. Evidence: `source.mkl`, `test.shared-linalg`, `ci.clippy`.
+- `DeviceBLIS` — compile-only for all forms. Evidence: `source.blis`, `test.shared-linalg`, `ci.clippy`.
+- `DeviceAOCL` — compile-only for all forms. Evidence: `source.aocl`, `test.shared-linalg`, `ci.clippy`.
+- `DeviceKML` — compile-only for its implemented forms; the two stacked `eigvalsh` forms are not implemented; not verified for `eigvalsh.standard.stacked`, `eigvalsh.generalized.stacked`. Evidence: `source.kml`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.kml`, `ci.clippy`.
+- `DeviceAccelerate` — runtime-CI for non-builder forms; compile-only for builder forms. Evidence: `source.accelerate`, `test.shared-linalg`, `ci.accelerate`, `ci.clippy`.
+
+Only runtime-CI entries correspond to CI runtime execution; compile-only and not-verified entries are not runtime verification. No manual run is recorded for any CPU BLAS backend.
+
+## KML exception {#kml-exception}
+
+`DeviceKML` differs from the other CPU BLAS backends in `eigvalsh`; these exceptions are recorded as individual statuses, routes, verification values, and conditions above and in the machine JSON.
+
+- `DeviceKML` asserts 2-D operands in its dedicated `eigvalsh` path and refuses this stacked form at run time with `InvalidLayout`; the form is not implemented. (`eigvalsh.standard.stacked`, `eigvalsh.generalized.stacked`)
+- KML 2-D tuple form: `DeviceKML` builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` path and discards the eigenvectors; the solver computes them even though the call is `eigvalsh`. (`eigvalsh.standard.2d`, `eigvalsh.generalized.2d`)
+- KML builder `eigvalsh`: the caller must set `eigvals_only = true`; the builder does not set it, and omitted or false values are refused with `InvalidValue`. On accepted calls the solver computes eigenvalues only.
+- KML verification: compile-only for the implemented forms, not verified for the two stacked `eigvalsh` forms; KML is not part of runtime CI.
+- Evidence: `source.kml`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.kml`, `ci.clippy`
+
+## Conditions and notes {#conditions}
+
+These notes expand the compact table into the conditions, routes, and known gaps that the table cells do not carry. The machine JSON retains every structured condition.
+
+**Device conditions**
+
+- Dtypes: `f32`, `f64`, `c32`, `c64`
+- Layout: matrix axes and the default triangle follow the device default order (`RowMajor`: trailing axes and `Lower`; `ColMajor`: leading axes and `Upper`)
+- Platform: `DeviceAccelerate` only: macOS 15 or later on arm64 (Apple Accelerate)
+- CI trigger: `DeviceAccelerate` only: the tier 2 job runs only on push to `main` or a pull request labeled `ci:full`
+- Evidence context: `DeviceAccelerate` builder forms have compile-only evidence for successful solves; the tier 2 runtime job may execute builder subset-refusal tests, so there is no successful builder solve
+
+**Form conditions and behaviors**
+
+- `eigh.standard` — standard problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: LAPACK `?SYEVD` (driver `evd`, default) or `?SYEV` (driver `ev`) for the standard problem; the eigenvalues-only path asks the same solvers for eigenvalues only.
+  - Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.
+- `eigh.standard.mutable` — standard problem, mutable/owned write-back
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: LAPACK `?SYEVD` (driver `evd`, default) or `?SYEV` (driver `ev`) for the standard problem; the eigenvalues-only path asks the same solvers for eigenvalues only.
+  - Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.
+- `eigh.generalized` — generalized problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: LAPACK `?SYGVD` (driver `gvd`, default) or `?SYGV` (driver `gv`) for the generalized problem; the eigenvalues-only path asks the same solvers for eigenvalues only.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigh.builder` — 2-D builder
+  - Shape: strictly 2-D operands (`EighArgs`/`EighArgs_` builder)
+  - Builder standard driver: `evd` (default), `ev`
+  - Builder generalized driver: `gvd` (default), `gv`
+  - specialized: 2-D LAPACK builders `?SYEVD`/`?SYGVD` (drivers `evd`/`gvd`, defaults) or `?SYEV`/`?SYGV` (drivers `ev`/`gv`).
+  - Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.
+  - Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.
+- `eigvalsh.standard.2d` — standard problem, 2-D
+  - Shape: 2-D operands
+  - specialized: LAPACK `?SYEVD` (driver `evd`, default) or `?SYEV` (driver `ev`) for the standard problem; the eigenvalues-only path asks the same solvers for eigenvalues only. (Applies to: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceAccelerate`)
+  - specialized on the KML 2-D path: the tuple form builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` standard path (LAPACK `?SYEVD`) and discards the eigenvectors. (Applies to: `DeviceKML`)
+  - Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched.
+  - KML 2-D tuple form: `DeviceKML` builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` path and discards the eigenvectors; the solver computes them even though the call is `eigvalsh`. (Applies to: `DeviceKML`)
+- `eigvalsh.standard.stacked` — standard problem, stacked
+  - `DeviceKML` asserts 2-D operands in its dedicated `eigvalsh` path and refuses this stacked form at run time with `InvalidLayout`; the form is not implemented. (Applies to: `DeviceKML`)
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - specialized: LAPACK `?SYEVD` (driver `evd`, default) or `?SYEV` (driver `ev`) for the standard problem; the eigenvalues-only path asks the same solvers for eigenvalues only. (Applies to: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceAccelerate`)
+  - Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched. (Applies to: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceAccelerate`)
+- `eigvalsh.generalized.2d` — generalized problem, 2-D
+  - Shape: 2-D operands
+  - specialized: LAPACK `?SYGVD` (driver `gvd`, default) or `?SYGV` (driver `gv`) for the generalized problem; the eigenvalues-only path asks the same solvers for eigenvalues only. (Applies to: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceAccelerate`)
+  - specialized on the KML 2-D path: the tuple form builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` generalized path (LAPACK `?SYGVD`) and discards the eigenvectors. (Applies to: `DeviceKML`)
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+  - KML 2-D tuple form: `DeviceKML` builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` path and discards the eigenvectors; the solver computes them even though the call is `eigvalsh`. (Applies to: `DeviceKML`)
+- `eigvalsh.generalized.stacked` — generalized problem, stacked
+  - `DeviceKML` asserts 2-D operands in its dedicated `eigvalsh` path and refuses this stacked form at run time with `InvalidLayout`; the form is not implemented. (Applies to: `DeviceKML`)
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - specialized: LAPACK `?SYGVD` (driver `gvd`, default) or `?SYGV` (driver `gv`) for the generalized problem; the eigenvalues-only path asks the same solvers for eigenvalues only. (Applies to: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceAccelerate`)
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated. (Applies to: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceAccelerate`)
+- `eigvalsh.builder` — 2-D builder
+  - Shape: strictly 2-D operands (`EighArgs`/`EighArgs_` builder)
+  - Builder standard driver: `evd` (default), `ev`
+  - Builder generalized driver: `gvd` (default), `gv`
+  - specialized: 2-D LAPACK builders `?SYEVD`/`?SYGVD` (drivers `evd`/`gvd`, defaults) or `?SYEV`/`?SYGV` (drivers `ev`/`gv`).
+  - Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.
+  - Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.
+  - KML builder `eigvalsh`: the caller must set `eigvals_only = true`; the builder does not set it, and omitted or false values are refused with `InvalidValue`. On accepted calls the solver computes eigenvalues only. (Applies to: `DeviceKML`)
+
+## Evidence coverage by form {#evidence-coverage}
+
+Each bullet lists the evidence identifiers referenced by the records of that form on this page; the Evidence section defines every identifier.
+
+- `eigh.standard` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `test.shared-linalg`, `test.kml`, `ci.openblas`, `ci.linalg-traits-doc`, `ci.accelerate`, `ci.clippy`
+- `eigh.standard.mutable` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `test.shared-linalg`, `test.doc-draft`, `test.kml`, `ci.openblas`, `ci.linalg-traits-doc`, `ci.accelerate`, `ci.clippy`
+- `eigh.generalized` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `test.shared-linalg`, `test.kml`, `ci.openblas`, `ci.linalg-traits-doc`, `ci.accelerate`, `ci.clippy`
+- `eigh.builder` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `test.shared-linalg`, `test.doc-draft`, `test.kml`, `ci.linalg-traits`, `ci.linalg-traits-doc`, `ci.clippy`
+- `eigvalsh.standard.2d` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.doc-draft`, `test.kml`, `ci.openblas`, `ci.linalg-traits-doc`, `ci.accelerate`, `ci.clippy`
+- `eigvalsh.standard.stacked` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.doc-draft`, `test.kml`, `ci.openblas`, `ci.accelerate`, `ci.clippy`
+- `eigvalsh.generalized.2d` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.doc-draft`, `test.kml`, `ci.openblas`, `ci.linalg-traits-doc`, `ci.accelerate`, `ci.clippy`
+- `eigvalsh.generalized.stacked` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.kml`, `ci.openblas`, `ci.accelerate`, `ci.clippy`
+- `eigvalsh.builder` — `source.openblas`, `source.mkl`, `source.blis`, `source.aocl`, `source.accelerate`, `source.kml`, `source.kml-eigvalsh-2d-only`, `test.shared-linalg`, `test.doc-draft`, `test.kml`, `ci.linalg-traits`, `ci.linalg-traits-doc`, `ci.clippy`
+
+## Evidence {#evidence}
+
+Evidence entries are grouped by type. Runtime-CI and compile-only CI commands are quoted from the workflows; manual runs are dated snapshots on a named host and configuration. Commands run from the repository root. Source and test paths are workspace-relative; the HIP manual commands allow `/opt/rocm/lib` on the loader path.
+
+### Source evidence {#evidence-source}
+
+- `source.openblas` — **OpenBLAS sources and LAPACK drivers**. OpenBLAS crate wiring, shared CPU BLAS entry templates, and LAPACK `syevd`/`sygvd` drivers.
+  - Source paths: `crates-device/rstsr-openblas/src/lib.rs`, `crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs`, `crates-device/rstsr-openblas/src/driver_impl/lapack/eigh/syevd.rs`, `crates-device/rstsr-openblas/src/driver_impl/lapack/eigh/sygvd.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`, `rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.mkl` — **MKL sources**. MKL crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through MKL).
+  - Source paths: `crates-device/rstsr-mkl/src/lib.rs`, `crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`, `rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.blis` — **BLIS sources**. BLIS crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through BLIS).
+  - Source paths: `crates-device/rstsr-blis/src/lib.rs`, `crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`, `rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.aocl` — **AOCL sources**. AOCL crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through AOCL).
+  - Source paths: `crates-device/rstsr-aocl/src/lib.rs`, `crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`, `rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.accelerate` — **Accelerate sources**. Accelerate crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through Apple Accelerate).
+  - Source paths: `crates-device/rstsr-accelerate/src/lib.rs`, `crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`, `rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`
+- `source.kml` — **KML sources**. KML uses the shared CPU BLAS `eigh` path and a dedicated 2-D-only `eigvalsh` implementation.
+  - Source paths: `crates-device/rstsr-kml/src/lib.rs`, `crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`
+- `source.kml-eigvalsh-2d-only` — **KML 2-D-only eigvalsh and stacked refusal**. The dedicated 2-D-only `eigvalsh` implementation asserts 2-D operands for standard and generalized forms; its tuple path builds `EighArgs` without `eigvals_only = true` and discards eigenvectors, while its builder path requires the caller to set `eigvals_only = true` and refuses omitted or false values with `InvalidValue`. The shared conformance entry sets `GENERALIZED_ND_EIGVALSH = false`, and the tests README records the 2-D limitation.
+  - Source paths: `crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`, `crates-device/rstsr-kml/tests/tests_linalg_func.rs`, `crates-device/rstsr-kml/tests/README.md`, `crates-device/rstsr-kml/tests/linalg_func/func_f64/eigvalsh.rs`
+
+### Test evidence {#evidence-test}
+
+- `test.shared-linalg` — **Shared linalg conformance body**. Shared f64/c64 `eigh`/`eigvalsh` conformance bodies linked into every CPU BLAS test entry and the CUDA/HIP `entry_linalg_cuda`/`entry_linalg_hip` targets; runtime execution is recorded only where the record's verification and evidence say so.
+  - Test paths: `rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_f64/eigh.rs`, `rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_f64/eigvalsh.rs`, `rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/eigh.rs`, `rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/eigvalsh.rs`, `rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/generalized_eigh.rs`
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-openblas --release --features="openmp linalg" -- --test-threads=1`
+- `test.doc-draft` — **Doc-draft eigh/eigvalsh examples**. OpenBLAS and Faer doc examples covering standard, generalized, stacked, mutable/owned, builder, subset refusal, and argument errors; run in `tier1-linalg-traits`.
+  - Test paths: `rstsr-linalg-traits/tests/doc_draft.rs`, `rstsr-linalg-traits/tests/doc_draft/eigh.rs`, `rstsr-linalg-traits/tests/doc_draft/eigh_args.rs`, `rstsr-linalg-traits/tests/doc_draft/eigh_uplo_order.rs`, `rstsr-linalg-traits/tests/doc_draft/eigvalsh.rs`
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `test.kml` — **KML linalg tests and documented skips**. KML linalg test entry and README recording the 2-D-only generalized `eigvalsh` skip; KML is compile-only in CI at this snapshot, so these tests are not recorded as runtime evidence.
+  - Test paths: `crates-device/rstsr-kml/tests/tests_linalg_func.rs`, `crates-device/rstsr-kml/tests/README.md`, `crates-device/rstsr-kml/tests/linalg_func/func_f64/eigvalsh.rs`
+
+### CI evidence {#evidence-ci}
+
+- `ci.openblas` — **OpenBLAS tier 1 runtime**. Runs the OpenBLAS release test suite with OpenBLAS development linking and `--test-threads=1` on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier1-openblas.yml`
+  - Evidence level: runtime-CI
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-openblas --release --features="openmp linalg" -- --test-threads=1`
+- `ci.linalg-traits` — **linalg-traits tier 1 runtime**. Runs doc-draft and Faer integration tests, including OpenBLAS builder examples, on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier1-linalg-traits.yml`
+  - Evidence level: runtime-CI
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `ci.linalg-traits-doc` — **linalg-traits tier 1 doctests**. Runs `rstsr-linalg-traits` doctests (API documentation examples, including OpenBLAS and Faer `eigh`/`eigvalsh` examples) on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier1-linalg-traits.yml`
+  - Evidence level: runtime-CI
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1`
+- `ci.accelerate` — **Accelerate tier 2 runtime**. Runs the `DeviceAccelerate` LP64 test suite on macOS 15 arm64; the job is triggered on push to `main` or a pull request labeled `ci:full` only. Tier 2 may execute builder subset-refusal tests; successful builder solves remain compile-only (no successful builder solve is recorded).
+  - Workflow: `.github/workflows/tier2-accelerate.yml`
+  - Evidence level: runtime-CI
+  - Commands:
+    - `cargo test -p rstsr-accelerate --release --features linalg -- --test-threads=1`
+- `ci.clippy` — **Workspace clippy compile gate**. Compiles all targets, including test targets, for workspace crates other than the facade, CUDA, and HIP; provides compile-only evidence, not runtime execution.
+  - Workflow: `.github/workflows/clippy.yml`
+  - Evidence level: compile-only
+  - Commands:
+    - `cargo clippy --workspace --all-targets --all-features --exclude rstsr --exclude rstsr-cuda --exclude rstsr-hip -- -D warnings`
+
+Snapshot 0.11.0-alpha.1 (2026-12-16, commit 00977b77); `reviewed: partial`. Sources: [capabilities.json](pathname:///data/capabilities.json) and [Device support](../device-support).

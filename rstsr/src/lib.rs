@@ -13,6 +13,10 @@ pub mod cuda;
 #[cfg(feature = "hip")]
 pub mod hip;
 
+pub mod device_support {
+    #![doc = include_str!("docs/device_support.md")]
+}
+
 // re-exported so the crate-level doc pages can link `crate::order_semantics`
 pub use rstsr_core::order_semantics;
 

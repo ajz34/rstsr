@@ -1,0 +1,123 @@
+---
+slug: "/reference/device-support/serial"
+sidebar_label: "Serial"
+sidebar_position: 2
+rstsr_meta:
+  ai_generated: translated
+  translated: en
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+生成的文档文件 — 请勿手工编辑。请编辑 `book/docs-harness/data/` 的台账或 `book/docs-harness/locales/` 的本地化文件，然后在 `book/` 运行 `npm run docs:generate`。若本文件过期，`npm run docs:check` 会失败。
+:::
+
+# Serial
+
+Serial 类包含一个计算设备 `DeviceCpuSerial`，无需可选特性或外部库即可使用。它没有 `EighAPI` 或 `EigvalshAPI` 实现，因此记录的全部九种形式均为 not implemented 且 not verified。
+
+## 设备注册表 {#device-register}
+
+本设备的正式注册表条目：crate、特性要求、运行时与精确版本文档链接。特性说明、别名与源码引用列在表后。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — Serial 设备注册表（crate、特性、运行时、文档）。**
+
+| 具体设备 | crate | 特性 | 运行时 | 文档 |
+| --- | --- | --- | --- | --- |
+| `DeviceCpuSerial` | `rstsr-core` | `rstsr-core`: 无需特性 | CPU 主机，无外部库 | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_cpu_serial/device/struct.DeviceCpuSerial.html) |
+
+**设备说明与源码引用**
+
+- `DeviceCpuSerial` — 始终可用；没有特征求解器实现。源码：`rstsr-core/src/device_cpu_serial/device.rs`、`rstsr-core/src/device_cpu_serial/mod.rs`。
+
+**别名**
+
+- `DeviceCpu` → `DeviceCpuSerial`、`DeviceFaer`。启用 `faer_as_default` 时 `DeviceCpu` 解析为 `DeviceFaer`，否则解析为 `DeviceCpuSerial`。
+
+## 形式覆盖 {#form-coverage}
+
+本设备或设备类记录的每种形式、调用形式与验证。状态、路由与验证值均为纯文本；条件与行为在下文各节展开。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — Serial DeviceCpuSerial 形式覆盖。**
+
+| 形式键 | 调用形式 | 状态 | 路由 | 验证 |
+| --- | --- | --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))` | not implemented | none | not verified |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | not implemented | none | not verified |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | not implemented | none | not verified |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | not implemented | none | not verified |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | not implemented | none | not verified |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | not implemented | none | not verified |
+
+**状态图例**
+
+- not implemented: 该形式在该设备或该类上没有路由；缺失的路由记录在下文说明中。
+
+**路由图例**
+
+- none: 该形式没有路由。
+
+**验证图例**
+
+- not verified: 该记录不声称任何运行时或编译验证。
+
+## 条件与说明 {#conditions}
+
+这些说明将紧凑表格展开为表格单元格未承载的条件、路由与已知缺口。机器可读 JSON 保留每一条结构化条件。
+
+**设备条件**
+
+- 未记录设备级条件；所有已记录事实见下文的形式级说明与证据。
+
+**形式条件与行为**
+
+- `eigh.standard` — 标准问题
+  - `DeviceCpuSerial` 没有 `EighAPI` 实现；该形式未实现。
+- `eigh.standard.mutable` — 标准问题，可变/owned 写回
+  - `DeviceCpuSerial` 没有 `EighAPI` 实现；该形式未实现。
+- `eigh.generalized` — 广义问题
+  - `DeviceCpuSerial` 没有 `EighAPI` 实现；该形式未实现。
+- `eigh.builder` — 二维构建器
+  - `DeviceCpuSerial` 没有 `EighAPI` 实现；该形式未实现。
+- `eigvalsh.standard.2d` — 标准问题，二维
+  - `DeviceCpuSerial` 没有 `EigvalshAPI` 实现；该形式未实现。
+- `eigvalsh.standard.stacked` — 标准问题，堆叠
+  - `DeviceCpuSerial` 没有 `EigvalshAPI` 实现；该形式未实现。
+- `eigvalsh.generalized.2d` — 广义问题，二维
+  - `DeviceCpuSerial` 没有 `EigvalshAPI` 实现；该形式未实现。
+- `eigvalsh.generalized.stacked` — 广义问题，堆叠
+  - `DeviceCpuSerial` 没有 `EigvalshAPI` 实现；该形式未实现。
+- `eigvalsh.builder` — 二维构建器
+  - `DeviceCpuSerial` 没有 `EigvalshAPI` 实现；该形式未实现。
+
+## 按形式列出的证据覆盖 {#evidence-coverage}
+
+每条列出本页该形式的记录所引用的证据标识符；证据一节定义了每个标识符。
+
+- `eigh.standard` — `source.api-traits`、`source.serial`
+- `eigh.standard.mutable` — `source.api-traits`、`source.serial`
+- `eigh.generalized` — `source.api-traits`、`source.serial`
+- `eigh.builder` — `source.api-traits`、`source.serial`
+- `eigvalsh.standard.2d` — `source.api-traits`、`source.serial`
+- `eigvalsh.standard.stacked` — `source.api-traits`、`source.serial`
+- `eigvalsh.generalized.2d` — `source.api-traits`、`source.serial`
+- `eigvalsh.generalized.stacked` — `source.api-traits`、`source.serial`
+- `eigvalsh.builder` — `source.api-traits`、`source.serial`
+
+## 证据 {#evidence}
+
+证据条目按类型分组。runtime-CI 与 compile-only CI 命令摘自工作流；手动运行是命名主机与配置上的带日期快照。命令均在仓库根目录运行。源码与测试路径为工作区相对路径；HIP 手动命令允许加载器路径包含 `/opt/rocm/lib`。
+
+### 源码证据 {#evidence-source}
+
+- `source.api-traits` — **trait 表面与参考实现**. `EighAPI`、`EigvalshAPI`、`EighArgs`、`EighArgs_` 定义、分发/参考实现与共享 CPU BLAS 入口模板；已扫描具体实现者。
+  - 源码路径: `rstsr-linalg-traits/src/traits_def.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/faer_impl/eigh.rs`、`rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/ref_impl_blas.rs`
+- `source.serial` — **Serial 设备没有特征求解器实现**. 设备与注册定义表明 `DeviceCpuSerial` 没有 `EighAPI` 或 `EigvalshAPI` 实现；源码扫描覆盖 `rstsr-linalg-traits`、`crates-device` 与 `rstsr-core`。
+  - 源码路径: `rstsr-core/src/device_cpu_serial/device.rs`、`rstsr-core/src/device_cpu_serial/mod.rs`、`rstsr-core/src/lib.rs`、`rstsr-linalg-traits/src/traits_def.rs`
+
+快照 0.11.0-alpha.1（2026-12-16，提交 00977b77）；`reviewed: partial`。来源：[capabilities.json](pathname:///data/capabilities.json) 与[设备支持](../device-support)。

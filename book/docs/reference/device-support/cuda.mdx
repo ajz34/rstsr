@@ -1,0 +1,198 @@
+---
+slug: "/reference/device-support/cuda"
+sidebar_label: "CUDA"
+sidebar_position: 5
+rstsr_meta:
+  ai_generated: true
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+Generated file — do not edit by hand. Edit the ledger in `book/docs-harness/data/` or the locale files in `book/docs-harness/locales/`, then run `npm run docs:generate` from `book/`. `npm run docs:check` fails if this file is stale.
+:::
+
+# CUDA
+
+The CUDA class contains one compute device, `DeviceCuda`, enabled by the `cuda` feature. All nine forms are conditional on a CUDA runtime and cuSOLVER, with recorded compute-policy, driver, and failure-policy conditions; runtime verification is a dated manual run on one host, not CI.
+
+## Device register {#device-register}
+
+The official register entry for this device: crate, feature requirements, runtime, and exact-version docs link. Feature notes, aliases, and source references follow the table.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — CUDA device register (crate, feature, runtime, docs).**
+
+| Concrete device | Crate | Feature(s) | Runtime | Docs |
+| --- | --- | --- | --- | --- |
+| `DeviceCuda` | `rstsr-cuda` | `rstsr`: `cuda` | CUDA driver/runtime and cuSOLVER | [docs.rs](https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/device/struct.DeviceCuda.html) |
+
+**Device notes and source references**
+
+- `DeviceCuda` — Conditional; cuSOLVER; runtime-manual (2026-12-16); not runtime-CI. Source: `crates-device/rstsr-cuda/src/lib.rs`, `crates-device/rstsr-cuda/src/device.rs`, `crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs`, `crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs`, `crates-device/rstsr-cuda/src/linalg/doc.md`.
+
+**Feature notes**
+
+- `DeviceCuda`: `cuda` enables the crate; its linalg module is unconditional. The cudarc ABI is pinned by a `cuda-*` feature, `CUDARC_CUDA_VERSION`, or the build system; docs.rs builds with `docs` and `cutensor` (CUDA 12.6 ABI).
+
+## Form coverage {#form-coverage}
+
+Every recorded form for this device or class, with its call forms and verification. Status, route, and verification values are plain text; conditions and behaviors are expanded in the sections below.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — CUDA DeviceCuda form coverage.**
+
+| Form key | Call forms | Status | Route | Verification |
+| --- | --- | --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | conditional | specialized | runtime-manual |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | conditional | fallback chain | runtime-manual |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | conditional | fallback chain | runtime-manual |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | conditional | fallback chain | runtime-manual |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | conditional | fallback chain | runtime-manual |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | conditional | fallback chain | runtime-manual |
+
+**Status legend**
+
+- conditional: A route exists, but a call can be refused at run time under the recorded runtime, policy, library, or gate conditions.
+
+**Route legend**
+
+- specialized: A dedicated eigensolver routine or builder path handles the form.
+- fallback chain: More than one solver entry is tried at run time, in the recorded order.
+
+**Verification legend**
+
+- runtime-manual: Runtime execution is recorded only in a dated manual run on a named host and configuration, not in CI.
+
+## Conditions and notes {#conditions}
+
+These notes expand the compact table into the conditions, routes, and known gaps that the table cells do not carry. The machine JSON retains every structured condition.
+
+**Device conditions**
+
+- Feature (`rstsr`): `cuda`
+- Runtime: CUDA driver/runtime and cuSOLVER
+- Dtypes: `f32`, `f64`, `c32`, `c64`
+- Layout: matrix axes and the default triangle follow the device default order (`RowMajor`: trailing axes and `Lower`; `ColMajor`: leading axes and `Upper`)
+- Compute policy: default `Effective`; non-default rules follow `compute_fallback`, and a rule that does not fit the cuSOLVER gate declines with `UnImplemented`
+- Failure policy: a failed slice is NaN-filled and recorded in the stream poison slot; `linalg_check_info` raises the solver error instead
+- Manual evidence: 2026-12-16, commit `78c4c311`; verification is runtime-manual, not runtime-CI.
+
+**Form conditions and behaviors**
+
+- `eigh.standard` — standard problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: cuSOLVER generic `cusolverDnXsyevd`.
+  - Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.
+- `eigh.standard.mutable` — standard problem, mutable/owned write-back
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: cuSOLVER generic `cusolverDnXsyevd`.
+  - Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.
+- `eigh.generalized` — generalized problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - fallback chain: cuSOLVER generic `cusolverDnXsygvd` when the loaded cuSOLVER exports it, otherwise the typed `?sygvd` path.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigh.builder` — 2-D builder
+  - Shape: strictly 2-D operands (`EighArgs`/`EighArgs_` builder)
+  - Builder standard driver: `evd`
+  - Builder generalized driver: `gvd`
+  - standard uses the `cusolverDnXsyevd` route; generalized uses the `cusolverDnXsygvd` fallback chain (typed `?sygvd` when the generic entry is absent).
+  - Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.
+  - Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.
+- `eigvalsh.standard.2d` — standard problem, 2-D
+  - Shape: 2-D operands
+  - specialized: cuSOLVER generic `cusolverDnXsyevd`.
+  - Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched.
+- `eigvalsh.standard.stacked` — standard problem, stacked
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - specialized: cuSOLVER generic `cusolverDnXsyevd`.
+  - Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched.
+- `eigvalsh.generalized.2d` — generalized problem, 2-D
+  - Shape: 2-D operands
+  - fallback chain: cuSOLVER generic `cusolverDnXsygvd` when the loaded cuSOLVER exports it, otherwise the typed `?sygvd` path.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigvalsh.generalized.stacked` — generalized problem, stacked
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - fallback chain: cuSOLVER generic `cusolverDnXsygvd` when the loaded cuSOLVER exports it, otherwise the typed `?sygvd` path.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigvalsh.builder` — 2-D builder
+  - Shape: strictly 2-D operands (`EighArgs`/`EighArgs_` builder)
+  - Builder standard driver: `evd`
+  - Builder generalized driver: `gvd`
+  - standard uses the `cusolverDnXsyevd` route; generalized uses the `cusolverDnXsygvd` fallback chain (typed `?sygvd` when the generic entry is absent).
+  - Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.
+  - Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.
+
+## Evidence coverage by form {#evidence-coverage}
+
+Each bullet lists the evidence identifiers referenced by the records of that form on this page; the Evidence section defines every identifier.
+
+- `eigh.standard` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigh.standard.mutable` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigh.generalized` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigh.builder` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigvalsh.standard.2d` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigvalsh.standard.stacked` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigvalsh.generalized.2d` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigvalsh.generalized.stacked` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+- `eigvalsh.builder` — `source.cuda`, `test.cuda-entry`, `test.cuda-develop`, `ci.tier3-cuda-host`, `ci.tier3-cuda-linalg`, `ci.tier3-cuda-compile`, `manual.cuda`
+
+## Evidence {#evidence}
+
+Evidence entries are grouped by type. Runtime-CI and compile-only CI commands are quoted from the workflows; manual runs are dated snapshots on a named host and configuration. Commands run from the repository root. Source and test paths are workspace-relative; the HIP manual commands allow `/opt/rocm/lib` on the loader path.
+
+### Source evidence {#evidence-source}
+
+- `source.cuda` — **CUDA sources, cuSOLVER drivers, and route documentation**. CUDA entry twins, reference implementations, cuSOLVER `xsyevd`/`sygvd`/`xsygvd` driver layers, the build script, and the CUDA linalg route/policy documentation.
+  - Source paths: `crates-device/rstsr-cuda/src/lib.rs`, `crates-device/rstsr-cuda/src/device.rs`, `crates-device/rstsr-cuda/src/linalg/doc.md`, `crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs`, `crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs`, `crates-device/rstsr-cuda/src/linalg/ref_impl_blas.rs`, `crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/xsyevd.rs`, `crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/sygvd.rs`, `crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/xsygvd.rs`, `crates-device/rstsr-cuda/build.rs`
+
+### Test evidence {#evidence-test}
+
+- `test.cuda-entry` — **CUDA entry_linalg_cuda**. CUDA shared linalg entry; manual runs filtered `eigh` (7 tests) and `eigvalsh` (5 tests) across the f64/c64 shared bodies.
+  - Test paths: `crates-device/rstsr-cuda/tests/entry_linalg_cuda.rs`, `crates-device/rstsr-cuda/tests/README.md`
+- `test.cuda-develop` — **CUDA entry_develop linalg tests**. CUDA development entry: 28 `test_linalg_entries` defined and 26 executed (2 `alloc_trace`-gated), plus builder and policy tests; the manual run recorded 26 passed.
+  - Test paths: `crates-device/rstsr-cuda/tests/entry_develop/main.rs`, `crates-device/rstsr-cuda/tests/entry_develop/test_linalg_entries.rs`, `crates-device/rstsr-cuda/tests/entry_develop/test_linalg_builders.rs`, `crates-device/rstsr-cuda/tests/entry_develop/test_linalg_policy.rs`
+
+### CI evidence {#evidence-ci}
+
+- `ci.tier3-cuda-host` — **CUDA host-side unit tests**. Runs CUDA host-side `--lib` tests without a GPU on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier3-cuda.yml`
+  - Evidence level: host-CI-only
+  - Commands:
+    - `cargo test -p rstsr-cuda --lib --release -- --test-threads=1`
+- `ci.tier3-cuda-linalg` — **CUDA host-side linalg entry and builder tests**. Runs `entry_develop` linalg builder/entry tests on the host with `alloc_trace`; device cases skip without a GPU, so this is host-CI-only evidence.
+  - Workflow: `.github/workflows/tier3-cuda.yml`
+  - Evidence level: host-CI-only
+  - Commands:
+    - `cargo test -p rstsr-cuda --test entry_develop test_linalg --release --features alloc_trace -- --test-threads=1`
+- `ci.tier3-cuda-compile` — **CUDA hardware-suite compile**. Compiles the CUDA hardware test suite (`--all-targets --no-run`) without running it; compile-only evidence.
+  - Workflow: `.github/workflows/tier3-cuda.yml`
+  - Evidence level: compile-only
+  - Commands:
+    - `cargo test -p rstsr-cuda --all-targets --no-run --release`
+
+### Manual evidence {#evidence-manual}
+
+- `manual.cuda` — **Manual CUDA run (2026-12-16)**. NVIDIA GeForce RTX 5070 Laptop GPU on a-Revomech, driver 595.112.07, CUDA runtime 13010, cuSOLVER 12007, cudarc ABI pin 13040; the commands ran the filtered `eigh`/`eigvalsh` entry tests and `test_linalg_entries`. This covers one host and configuration only; it does not cover other GPUs, drivers, CUDA versions, or runtime CI.
+  - Verification: runtime-manual
+  - Host: a-Revomech
+  - Device: NVIDIA GeForce RTX 5070 Laptop GPU
+  - Driver: 595.112.07
+  - Date: 2026-12-16
+  - Commit: `78c4c3115bfd9fa350a9b7b2fc81af32306278b6`
+  - Libraries:
+    - CUDA runtime: `13010`
+    - cuSOLVER: `cusolverGetVersion=12007`
+    - cudarc ABI pin: `13040`
+  - Commands:
+    - `CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_linalg_cuda eigh -- --test-threads=1 --nocapture`
+    - `CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_linalg_cuda eigvalsh -- --test-threads=1 --nocapture`
+    - `CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_develop test_linalg_entries -- --test-threads=1 --nocapture`
+  - Outcome:
+    - `eigh` entry tests: 7 passed
+    - `eigvalsh` entry tests: 5 passed
+    - `test_linalg_entries`: 26 passed (28 defined, 2 `alloc_trace`-gated tests not compiled)
+
+Snapshot 0.11.0-alpha.1 (2026-12-16, commit 00977b77); `reviewed: partial`. Sources: [capabilities.json](pathname:///data/capabilities.json) and [Device support](../device-support).

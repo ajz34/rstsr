@@ -1,0 +1,7000 @@
+{
+  "schema_version": "1.0.0",
+  "generator": "book/docs-harness/generate.mjs",
+  "version": "0.11.0-alpha.1",
+  "series": "0.11",
+  "release_tag": "rstsr-v0.11.0-alpha.1",
+  "snapshot": {
+    "date": "2026-12-16",
+    "source_commit": "00977b772352b7e84723e7b5bdafba80ab0966c6",
+    "reference_pins": {
+      "numpy": "2.5.2",
+      "array_api": "2024.12"
+    }
+  },
+  "scope": {
+    "api_family": "eigh",
+    "functions": [
+      "eigh",
+      "eigh_f",
+      "eigvalsh",
+      "eigvalsh_f"
+    ],
+    "traits": [
+      "EighAPI",
+      "EigvalshAPI"
+    ],
+    "forms": [
+      "eigh.standard",
+      "eigh.standard.mutable",
+      "eigh.generalized",
+      "eigh.builder",
+      "eigvalsh.standard.2d",
+      "eigvalsh.standard.stacked",
+      "eigvalsh.generalized.2d",
+      "eigvalsh.generalized.stacked",
+      "eigvalsh.builder"
+    ],
+    "public_classes": [
+      "Serial",
+      "Faer",
+      "CPU BLAS",
+      "CUDA",
+      "HIP"
+    ],
+    "concrete_devices": [
+      "DeviceCpuSerial",
+      "DeviceFaer",
+      "DeviceOpenBLAS",
+      "DeviceMKL",
+      "DeviceBLIS",
+      "DeviceAOCL",
+      "DeviceKML",
+      "DeviceAccelerate",
+      "DeviceCuda",
+      "DeviceHip",
+      "DeviceCudaPinned"
+    ],
+    "completeness": "exhaustive_within_scope",
+    "outside_scope": [
+      "eig and eigvals (general eigenproblems)",
+      "other linalg functions",
+      "non-linalg tensor APIs"
+    ],
+    "version_source": "Cargo.toml [workspace.package].version",
+    "docs_base": "https://docs.rs",
+    "site_base": "https://restgroup.github.io/rstsr",
+    "book_base": "https://restgroup.github.io/rstsr/docs"
+  },
+  "urls": {
+    "book": "https://restgroup.github.io/rstsr/docs/reference/device-support",
+    "machine_json": "https://restgroup.github.io/rstsr/data/capabilities.json",
+    "docs_base": "https://docs.rs",
+    "eigh_api": "https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/prelude/linalg/fn.eigh.html#device-support",
+    "eigvalsh_api": "https://docs.rs/rstsr/0.11.0-alpha.1/rstsr/prelude/linalg/fn.eigvalsh.html#device-support",
+    "cpu_blas_detail": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas"
+  },
+  "closed_vocabularies": {
+    "status": [
+      "implemented",
+      "conditional",
+      "not implemented",
+      "not applicable"
+    ],
+    "route": [
+      "specialized",
+      "composed",
+      "generic",
+      "fallback chain",
+      "emulated",
+      "none"
+    ],
+    "verification": [
+      "runtime-CI",
+      "runtime-manual",
+      "host-CI-only",
+      "compile-only",
+      "not verified"
+    ],
+    "evidence_levels": [
+      "runtime-CI",
+      "host-CI-only",
+      "compile-only"
+    ],
+    "evidence_types": [
+      "source",
+      "test",
+      "ci",
+      "manual"
+    ]
+  },
+  "legends": {
+    "status": {
+      "implemented": "The form has a route for this device or class and is intended to be callable under its recorded conditions.",
+      "conditional": "A route exists, but a call can be refused at run time under the recorded runtime, policy, library, or gate conditions.",
+      "not implemented": "The form has no route on this device or class; the missing route is recorded in the notes below.",
+      "not applicable": "The device is not a compute device for this operation; the form has no meaning on it."
+    },
+    "route": {
+      "specialized": "A dedicated eigensolver routine or builder path handles the form.",
+      "composed": "The form is built from other operations rather than one eigensolver call.",
+      "generic": "A generic implementation that is not specific to the form handles it.",
+      "fallback chain": "More than one solver entry is tried at run time, in the recorded order.",
+      "emulated": "The result is produced by emulation rather than the native arithmetic path.",
+      "none": "No route exists for the form."
+    },
+    "verification": {
+      "runtime-CI": "At least one concrete record is executed in CI; grouped class evidence can differ by backend.",
+      "runtime-manual": "Runtime execution is recorded only in a dated manual run on a named host and configuration, not in CI.",
+      "host-CI-only": "CI executes host-side tests only; matching device execution is not verified, so this is not runtime evidence for the device form.",
+      "compile-only": "The implementation and its test targets are compiled in CI, but not executed at run time.",
+      "not verified": "No runtime or compile verification is claimed for this record."
+    },
+    "evidence_levels": {
+      "runtime-CI": "The command runs tests and exercises the recorded implementation at run time in CI.",
+      "host-CI-only": "The command runs host-side tests in CI; device cases may skip without hardware, so this is not runtime evidence for the device form.",
+      "compile-only": "The command compiles sources and/or test targets without executing the hardware test suite."
+    },
+    "evidence_types": {
+      "source": "Source-code reference.",
+      "test": "Test source or test documentation.",
+      "ci": "CI workflow command.",
+      "manual": "Dated manual run on a named host and configuration."
+    }
+  },
+  "presentation": {
+    "reviewed": "partial",
+    "class_summary_policy": "Grouped CPU BLAS rows are summaries; class status, route, and verification can differ by backend: verification runtime-CI means at least one concrete backend runs the form in CI, while per-backend records are authoritative and KML exceptions still apply. API tables show class-level status/verification plain text; conditions are expanded in the prose notes, book pages, and records.",
+    "manual_evidence_policy": "Manual runs record host, device, driver, libraries, date, commit, commands, and outcomes for one configuration; runtime-manual is never promoted to runtime-CI.",
+    "grouping": {
+      "cpu_blas_runtime_ci": "`DeviceOpenBLAS` (all forms), `DeviceAccelerate` (non-builder forms)",
+      "cpu_blas_compile_only": "`DeviceMKL` (all forms), `DeviceBLIS` (all forms), `DeviceAOCL` (all forms), `DeviceKML` (its implemented forms; the two stacked `eigvalsh` forms are not implemented), `DeviceAccelerate` (builder forms)",
+      "cpu_blas_not_verified": "`DeviceKML` (`eigvalsh.standard.stacked`, `eigvalsh.generalized.stacked`)",
+      "accelerate_trigger": "Tier 2 runtime CI runs for `DeviceAccelerate` only, and only on push to `main` or on a pull request labeled `ci:full`",
+      "manual_cuda": "Manual evidence: 2026-12-16 on a-Revomech (NVIDIA GeForce RTX 5070 Laptop GPU), commit `78c4c311`; passed 7 filtered `eigh` entry tests, 5 filtered `eigvalsh` entry tests, and 26 of 28 `test_linalg_entries` (2 `alloc_trace`-gated tests not compiled). Runtime-manual only, not runtime-CI.",
+      "manual_hip": "Manual evidence: 2026-12-16 on MSI (AMD Radeon RX 9070 (gfx1201)), commit `78c4c311`; passed 7 filtered `eigh` entry tests, 5 filtered `eigvalsh` entry tests, 26 of 28 `test_linalg_entries` (2 `alloc_trace`-gated tests not compiled), and 2 `test_eigh_manifest` tests. Runtime-manual only, not runtime-CI."
+    }
+  },
+  "counts": {
+    "records": 99,
+    "concrete_devices": 11,
+    "public_classes": 5,
+    "forms": 9,
+    "by_api": {
+      "eigh": 44,
+      "eigvalsh": 55
+    },
+    "by_class": {
+      "CPU BLAS": 54,
+      "CUDA": 9,
+      "Faer": 9,
+      "HIP": 9,
+      "Serial": 9
+    },
+    "by_role": {
+      "compute": 90,
+      "transfer": 9
+    },
+    "transfer_endpoint_records": 9,
+    "by_device": {
+      "DeviceCpuSerial": 9,
+      "DeviceFaer": 9,
+      "DeviceOpenBLAS": 9,
+      "DeviceMKL": 9,
+      "DeviceBLIS": 9,
+      "DeviceAOCL": 9,
+      "DeviceKML": 9,
+      "DeviceAccelerate": 9,
+      "DeviceCuda": 9,
+      "DeviceHip": 9,
+      "DeviceCudaPinned": 9
+    },
+    "by_status": {
+      "conditional": 18,
+      "implemented": 56,
+      "not applicable": 9,
+      "not implemented": 16
+    },
+    "by_verification": {
+      "compile-only": 36,
+      "not verified": 25,
+      "runtime-CI": 20,
+      "runtime-manual": 18
+    },
+    "by_route": {
+      "composed": 1,
+      "fallback chain": 5,
+      "none": 25,
+      "specialized": 68
+    },
+    "by_form": {
+      "eigh.standard": 11,
+      "eigh.standard.mutable": 11,
+      "eigh.generalized": 11,
+      "eigh.builder": 11,
+      "eigvalsh.standard.2d": 11,
+      "eigvalsh.standard.stacked": 11,
+      "eigvalsh.generalized.2d": 11,
+      "eigvalsh.generalized.stacked": 11,
+      "eigvalsh.builder": 11
+    },
+    "evidence": {
+      "total": 35,
+      "source": 13,
+      "test": 9,
+      "ci": 11,
+      "manual": 2
+    }
+  },
+  "public_classes": [
+    {
+      "id": "serial",
+      "label": "Serial",
+      "position": 1,
+      "page_slug": "serial",
+      "device_ids": [
+        "DeviceCpuSerial"
+      ],
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/serial",
+      "summary": "`DeviceCpuSerial` is the always-available CPU host device; it has no eigensolver implementor."
+    },
+    {
+      "id": "faer",
+      "label": "Faer",
+      "position": 2,
+      "page_slug": "faer",
+      "device_ids": [
+        "DeviceFaer"
+      ],
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/faer",
+      "summary": "`DeviceFaer` is the in-process faer CPU device; standard/generalized `eigh` and standard `eigvalsh` are implemented, with no mutable write-back, builder, or generalized `eigvalsh`."
+    },
+    {
+      "id": "cpu-blas",
+      "label": "CPU BLAS",
+      "position": 3,
+      "page_slug": "cpu-blas",
+      "device_ids": [
+        "DeviceOpenBLAS",
+        "DeviceMKL",
+        "DeviceBLIS",
+        "DeviceAOCL",
+        "DeviceKML",
+        "DeviceAccelerate"
+      ],
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "summary": "Six concrete BLAS/LAPACK backends; all implement the recorded forms except the two stacked `eigvalsh` forms on `DeviceKML`. OpenBLAS runs in tier 1; `DeviceAccelerate` non-builder forms run in tier 2 on push/`ci:full`; the rest are compile-only for successful solves (tier 2 may run `DeviceAccelerate` builder subset-refusal tests; no successful builder solve is recorded)."
+    },
+    {
+      "id": "cuda",
+      "label": "CUDA",
+      "position": 4,
+      "page_slug": "cuda",
+      "device_ids": [
+        "DeviceCuda"
+      ],
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cuda",
+      "summary": "`DeviceCuda` is conditional on a CUDA runtime with cuSOLVER; all nine forms are runtime-manual, not runtime-CI."
+    },
+    {
+      "id": "hip",
+      "label": "HIP",
+      "position": 5,
+      "page_slug": "hip",
+      "device_ids": [
+        "DeviceHip"
+      ],
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/hip",
+      "summary": "`DeviceHip` is conditional on a ROCm/HIP runtime with hipSOLVER; all nine forms are runtime-manual, not runtime-CI, with HIP-only complex canonicalization and Effective-only hipSOLVER policy."
+    }
+  ],
+  "aliases": [
+    {
+      "name": "DeviceCpu",
+      "targets": [
+        "DeviceCpuSerial",
+        "DeviceFaer"
+      ],
+      "note": "`DeviceCpu` resolves to `DeviceFaer` when `faer_as_default` is enabled, otherwise to `DeviceCpuSerial`.",
+      "source_refs": [
+        "rstsr-core/src/lib.rs"
+      ]
+    },
+    {
+      "name": "DeviceBLAS",
+      "targets": [
+        "DeviceOpenBLAS",
+        "DeviceMKL",
+        "DeviceBLIS",
+        "DeviceAOCL",
+        "DeviceKML",
+        "DeviceAccelerate"
+      ],
+      "note": "`DeviceBLAS` resolves to the one enabled CPU BLAS backend in `rstsr::prelude`; it is an alias, not a separate device or row.",
+      "source_refs": [
+        "rstsr/src/prelude.rs"
+      ]
+    },
+    {
+      "name": "DeviceHipPinned",
+      "targets": [
+        "DeviceCudaPinned"
+      ],
+      "note": "`DeviceHipPinned` is a HIP-prelude alias of `DeviceCudaPinned`.",
+      "source_refs": [
+        "crates-device/rstsr-hip/src/prelude.rs"
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "id": "DeviceCpuSerial",
+      "class": "Serial",
+      "role": "compute",
+      "page_slug": "serial",
+      "crate": "rstsr-core",
+      "rust_path": "rstsr_core::device_cpu_serial::DeviceCpuSerial",
+      "features": [
+        {
+          "crate": "rstsr-core",
+          "features": []
+        }
+      ],
+      "feature_note": null,
+      "runtime_key": "cpu-serial",
+      "runtime": "CPU host, no external library",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_core/device_cpu_serial/device/struct.DeviceCpuSerial.html",
+      "docs_url": "https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_cpu_serial/device/struct.DeviceCpuSerial.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/serial",
+      "source_refs": [
+        "rstsr-core/src/device_cpu_serial/device.rs",
+        "rstsr-core/src/device_cpu_serial/mod.rs"
+      ],
+      "aliases": [
+        "DeviceCpu"
+      ],
+      "note": "Always available; no eigensolver implementor."
+    },
+    {
+      "id": "DeviceFaer",
+      "class": "Faer",
+      "role": "compute",
+      "page_slug": "faer",
+      "crate": "rstsr-core",
+      "rust_path": "rstsr_core::device_faer::DeviceFaer",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "faer"
+          ]
+        },
+        {
+          "crate": "rstsr-core",
+          "features": [
+            "faer"
+          ]
+        }
+      ],
+      "feature_note": "`faer` is a default facade feature; `faer_as_default` makes `DeviceFaer` the `DeviceCpu` alias.",
+      "runtime_key": "faer",
+      "runtime": "in-process Rust (faer)",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_core/device_faer/device/struct.DeviceFaer.html",
+      "docs_url": "https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_faer/device/struct.DeviceFaer.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/faer",
+      "source_refs": [
+        "rstsr-core/src/device_faer/device.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigh.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceCpu"
+      ],
+      "note": "Default CPU device family; `faer` feature."
+    },
+    {
+      "id": "DeviceOpenBLAS",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-openblas",
+      "rust_path": "rstsr_openblas::DeviceOpenBLAS",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "openblas"
+          ]
+        },
+        {
+          "crate": "rstsr-openblas",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note": "One backend feature; the facade enables `rstsr-openblas/openmp` by default.",
+      "runtime_key": "openblas",
+      "runtime": "OpenBLAS runtime library",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_openblas/struct.DeviceOpenBLAS.html",
+      "docs_url": "https://docs.rs/rstsr-openblas/0.11.0-alpha.1/rstsr_openblas/struct.DeviceOpenBLAS.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "source_refs": [
+        "crates-device/rstsr-openblas/src/lib.rs",
+        "crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ],
+      "note": "Tier 1 runtime CI for the recorded forms; builder forms run in `tier1-linalg-traits`."
+    },
+    {
+      "id": "DeviceMKL",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-mkl",
+      "rust_path": "rstsr_mkl::DeviceMKL",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "mkl"
+          ]
+        },
+        {
+          "crate": "rstsr-mkl",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note": "One backend feature; the runtime MKL library must be available.",
+      "runtime_key": "mkl",
+      "runtime": "Intel MKL runtime library",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_mkl/struct.DeviceMKL.html",
+      "docs_url": "https://docs.rs/rstsr-mkl/0.11.0-alpha.1/rstsr_mkl/struct.DeviceMKL.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "source_refs": [
+        "crates-device/rstsr-mkl/src/lib.rs",
+        "crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ],
+      "note": "Compile-only at this snapshot; no runtime CI."
+    },
+    {
+      "id": "DeviceBLIS",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-blis",
+      "rust_path": "rstsr_blis::DeviceBLIS",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "blis"
+          ]
+        },
+        {
+          "crate": "rstsr-blis",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note": "One backend feature; the runtime BLIS library must be available.",
+      "runtime_key": "blis",
+      "runtime": "BLIS runtime library",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_blis/struct.DeviceBLIS.html",
+      "docs_url": "https://docs.rs/rstsr-blis/0.11.0-alpha.1/rstsr_blis/struct.DeviceBLIS.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "source_refs": [
+        "crates-device/rstsr-blis/src/lib.rs",
+        "crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ],
+      "note": "Compile-only at this snapshot; no runtime CI."
+    },
+    {
+      "id": "DeviceAOCL",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-aocl",
+      "rust_path": "rstsr_aocl::DeviceAOCL",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "aocl"
+          ]
+        },
+        {
+          "crate": "rstsr-aocl",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note": "One backend feature; the runtime AOCL library must be available.",
+      "runtime_key": "aocl",
+      "runtime": "AMD AOCL runtime library",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_aocl/struct.DeviceAOCL.html",
+      "docs_url": "https://docs.rs/rstsr-aocl/0.11.0-alpha.1/rstsr_aocl/struct.DeviceAOCL.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "source_refs": [
+        "crates-device/rstsr-aocl/src/lib.rs",
+        "crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ],
+      "note": "Compile-only at this snapshot; no runtime CI."
+    },
+    {
+      "id": "DeviceKML",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-kml",
+      "rust_path": "rstsr_kml::DeviceKML",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "kml"
+          ]
+        },
+        {
+          "crate": "rstsr-kml",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note": "One backend feature; the runtime KML library must be available.",
+      "runtime_key": "kml",
+      "runtime": "KML runtime library",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_kml/struct.DeviceKML.html",
+      "docs_url": "https://docs.rs/rstsr-kml/0.11.0-alpha.1/rstsr_kml/struct.DeviceKML.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "source_refs": [
+        "crates-device/rstsr-kml/src/lib.rs",
+        "crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs",
+        "crates-device/rstsr-kml/tests/tests_linalg_func.rs",
+        "crates-device/rstsr-kml/tests/README.md"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ],
+      "note": "Compile-only; 2-D-only `eigvalsh` with stacked refusal."
+    },
+    {
+      "id": "DeviceAccelerate",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-accelerate",
+      "rust_path": "rstsr_accelerate::DeviceAccelerate",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "accelerate"
+          ]
+        },
+        {
+          "crate": "rstsr-accelerate",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note": "One backend feature; macOS 15 or later on arm64 only.",
+      "runtime_key": "accelerate",
+      "runtime": "Apple Accelerate framework",
+      "platform_key": "macos-15-arm64",
+      "docs_rs_path": "rstsr_accelerate/struct.DeviceAccelerate.html",
+      "docs_url": "https://docs.rs/rstsr-accelerate/0.11.0-alpha.1/rstsr_accelerate/struct.DeviceAccelerate.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cpu-blas",
+      "source_refs": [
+        "crates-device/rstsr-accelerate/src/lib.rs",
+        "crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ],
+      "note": "`DeviceAccelerate` only: non-builder forms run in tier 2 on push `main` or PR label `ci:full`; builder forms have compile-only evidence for successful solves (tier 2 may run builder subset-refusal tests; no successful builder solve is recorded)."
+    },
+    {
+      "id": "DeviceCuda",
+      "class": "CUDA",
+      "role": "compute",
+      "page_slug": "cuda",
+      "crate": "rstsr-cuda",
+      "rust_path": "rstsr_cuda::device::DeviceCuda",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "cuda"
+          ]
+        }
+      ],
+      "feature_note": "`cuda` enables the crate; its linalg module is unconditional. The cudarc ABI is pinned by a `cuda-*` feature, `CUDARC_CUDA_VERSION`, or the build system; docs.rs builds with `docs` and `cutensor` (CUDA 12.6 ABI).",
+      "runtime_key": "cuda",
+      "runtime": "CUDA driver/runtime and cuSOLVER",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_cuda/device/struct.DeviceCuda.html",
+      "docs_url": "https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/device/struct.DeviceCuda.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/cuda",
+      "source_refs": [
+        "crates-device/rstsr-cuda/src/lib.rs",
+        "crates-device/rstsr-cuda/src/device.rs",
+        "crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs",
+        "crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs",
+        "crates-device/rstsr-cuda/src/linalg/doc.md"
+      ],
+      "aliases": [],
+      "note": "Conditional; cuSOLVER; runtime-manual (2026-12-16); not runtime-CI."
+    },
+    {
+      "id": "DeviceHip",
+      "class": "HIP",
+      "role": "compute",
+      "page_slug": "hip",
+      "crate": "rstsr-hip",
+      "rust_path": "rstsr_hip::DeviceHip",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "hip"
+          ]
+        }
+      ],
+      "feature_note": "`hip` enables the crate; its linalg module is unconditional. docs.rs builds with `docs` and `hiptensor` (toolkit-free `hiprc` ABI pin); runtime requires ROCm/HIP.",
+      "runtime_key": "hip",
+      "runtime": "ROCm/HIP runtime and hipSOLVER",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_hip/",
+      "docs_url": "https://docs.rs/rstsr-hip/0.11.0-alpha.1/rstsr_hip/",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support/hip",
+      "source_refs": [
+        "crates-device/rstsr-hip/src/lib.rs",
+        "crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs",
+        "crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs",
+        "crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs",
+        "crates-device/rstsr-hip/support.md"
+      ],
+      "aliases": [],
+      "note": "Conditional; hipSOLVER; runtime-manual (2026-12-16); not runtime-CI."
+    },
+    {
+      "id": "DeviceCudaPinned",
+      "class": null,
+      "role": "transfer",
+      "page_slug": null,
+      "crate": "rstsr-cuda",
+      "rust_path": "rstsr_cuda::pinned::DeviceCudaPinned",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "cuda"
+          ]
+        }
+      ],
+      "feature_note": "`cuda` enables the crate; its linalg module is unconditional. The cudarc ABI is pinned by a `cuda-*` feature, `CUDARC_CUDA_VERSION`, or the build system; docs.rs builds with `docs` and `cutensor` (CUDA 12.6 ABI).",
+      "runtime_key": "cuda-pinned",
+      "runtime": "pinned host memory (CUDA); transfer only",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_cuda/pinned/device/struct.DeviceCudaPinned.html",
+      "docs_url": "https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/pinned/device/struct.DeviceCudaPinned.html",
+      "book_url": "https://restgroup.github.io/rstsr/docs/reference/device-support#transfer-endpoint",
+      "source_refs": [
+        "crates-device/rstsr-cuda/src/pinned/device.rs",
+        "crates-device/rstsr-cuda/src/pinned/mod.rs",
+        "crates-device/rstsr-cuda/src/lib.rs",
+        "crates-device/rstsr-hip/src/prelude.rs"
+      ],
+      "aliases": [
+        "DeviceHipPinned"
+      ],
+      "note": "Pinned-host transfer endpoint; not a compute device."
+    }
+  ],
+  "forms": [
+    {
+      "id": "eigh.standard",
+      "api": "eigh",
+      "label": "standard problem",
+      "call_forms": [
+        "`eigh(a)`",
+        "`eigh((a, uplo))`"
+      ],
+      "device_call_forms": {
+        "DeviceFaer": [
+          "`eigh(a)`",
+          "`eigh((a, uplo))`",
+          "`eigh((a, None))`",
+          "`eigh((a, Some(uplo)))`"
+        ]
+      }
+    },
+    {
+      "id": "eigh.standard.mutable",
+      "api": "eigh",
+      "label": "standard problem, mutable/owned write-back",
+      "call_forms": [
+        "`eigh(a.view_mut())`",
+        "`eigh(a)`"
+      ]
+    },
+    {
+      "id": "eigh.generalized",
+      "api": "eigh",
+      "label": "generalized problem",
+      "call_forms": [
+        "`eigh((a, b))`",
+        "`eigh((a, b, uplo))`",
+        "`eigh((a, b, uplo, eig_type))`"
+      ]
+    },
+    {
+      "id": "eigh.builder",
+      "api": "eigh",
+      "label": "2-D builder",
+      "call_forms": [
+        "`eigh(EighArgs::default().a(..).build()?)`",
+        "`eigh(EighArgs::default().a(..).b(..).build()?)`"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "label": "standard problem, 2-D",
+      "call_forms": [
+        "`eigvalsh(a)`",
+        "`eigvalsh((a, uplo))`"
+      ],
+      "device_call_forms": {
+        "DeviceFaer": [
+          "`eigvalsh(a)`",
+          "`eigvalsh((a, uplo))`",
+          "`eigvalsh((a, None))`",
+          "`eigvalsh((a, Some(uplo)))`"
+        ]
+      }
+    },
+    {
+      "id": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "label": "standard problem, stacked",
+      "call_forms": [
+        "`eigvalsh(a)`",
+        "`eigvalsh((a, uplo))`"
+      ],
+      "device_call_forms": {
+        "DeviceFaer": [
+          "`eigvalsh(a)`",
+          "`eigvalsh((a, uplo))`",
+          "`eigvalsh((a, None))`",
+          "`eigvalsh((a, Some(uplo)))`"
+        ]
+      }
+    },
+    {
+      "id": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "label": "generalized problem, 2-D",
+      "call_forms": [
+        "`eigvalsh((a, b))`",
+        "`eigvalsh((a, b, uplo))`",
+        "`eigvalsh((a, b, uplo, eig_type))`"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "label": "generalized problem, stacked",
+      "call_forms": [
+        "`eigvalsh((a, b))`",
+        "`eigvalsh((a, b, uplo))`",
+        "`eigvalsh((a, b, uplo, eig_type))`"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "label": "2-D builder",
+      "call_forms": [
+        "`eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`",
+        "`eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)`"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "eigh.standard@DeviceCpuSerial",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigh",
+      "reason_text": "No `EighAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceFaer",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "faer.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "fresh_faer_standard",
+        "faer_standard_overloads"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-core",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "faer"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": [
+        "`eigh(a)`",
+        "`eigh((a, uplo))`",
+        "`eigh((a, None))`",
+        "`eigh((a, Some(uplo)))`"
+      ],
+      "evidence": [
+        "source.faer",
+        "test.faer",
+        "test.doc-draft",
+        "ci.linalg-traits",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceOpenBLAS",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceMKL",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceBLIS",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceAOCL",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceKML",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceAccelerate",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceCuda",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "cuda.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceHip",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigh.standard@DeviceCudaPinned",
+      "form": "eigh.standard",
+      "api": "eigh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceCpuSerial",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigh",
+      "reason_text": "No `EighAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceFaer",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "faer_no_mutable",
+      "reason_text": "`DeviceFaer` has no mutable-view overload for `eigh`: an owned standard input is accepted but returns fresh eigenvectors, so there is no write-back form.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.api-traits",
+        "source.faer"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceOpenBLAS",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas",
+        "test.doc-draft",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceMKL",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceBLIS",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceAOCL",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceKML",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceAccelerate",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceCuda",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "cuda.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceHip",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "write_back_standard",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigh.standard.mutable@DeviceCudaPinned",
+      "form": "eigh.standard.mutable",
+      "api": "eigh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceCpuSerial",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigh",
+      "reason_text": "No `EighAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceFaer",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "implemented",
+      "route": "composed",
+      "route_detail": "faer.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-core",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "faer"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.faer",
+        "test.faer",
+        "test.doc-draft",
+        "ci.linalg-traits",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceOpenBLAS",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceMKL",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceBLIS",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceAOCL",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceKML",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceAccelerate",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceCuda",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "fallback chain",
+      "route_detail": "cuda.generalized",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceHip",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.generalized",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigh.generalized@DeviceCudaPinned",
+      "form": "eigh.generalized",
+      "api": "eigh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceCpuSerial",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigh",
+      "reason_text": "No `EighAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceFaer",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "faer_no_builder",
+      "reason_text": "`DeviceFaer` does not implement the `EighArgs`/`EighArgs_` builder; the builder is available on the CPU BLAS, CUDA and HIP devices only.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.api-traits",
+        "source.faer"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceOpenBLAS",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.doc-draft",
+        "ci.linalg-traits",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceMKL",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceBLIS",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceAOCL",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceKML",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceAccelerate",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "evidence-context",
+          "value": "accelerate-builder"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceCuda",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "fallback chain",
+      "route_detail": "cuda.builder",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceHip",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.builder",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigh.builder@DeviceCudaPinned",
+      "form": "eigh.builder",
+      "api": "eigh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceCpuSerial",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigvalsh",
+      "reason_text": "No `EigvalshAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceFaer",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "faer.eigvalsh",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "fresh_faer_eigvalsh",
+        "faer_standard_overloads"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-core",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "faer"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": [
+        "`eigvalsh(a)`",
+        "`eigvalsh((a, uplo))`",
+        "`eigvalsh((a, None))`",
+        "`eigvalsh((a, Some(uplo)))`"
+      ],
+      "evidence": [
+        "source.faer",
+        "test.faer",
+        "test.doc-draft",
+        "ci.linalg-traits",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceOpenBLAS",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas",
+        "test.doc-draft",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceMKL",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceBLIS",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceAOCL",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceKML",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.kml-eigvalsh-standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard",
+        "kml_discard_eigenvectors"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "source.kml-eigvalsh-2d-only",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceAccelerate",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceCuda",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "cuda.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceHip",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.2d@DeviceCudaPinned",
+      "form": "eigvalsh.standard.2d",
+      "api": "eigvalsh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigvalsh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceCpuSerial",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigvalsh",
+      "reason_text": "No `EigvalshAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceFaer",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "faer.eigvalsh",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "fresh_faer_eigvalsh",
+        "faer_standard_overloads"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-core",
+          "values": [
+            "faer"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "faer"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": [
+        "`eigvalsh(a)`",
+        "`eigvalsh((a, uplo))`",
+        "`eigvalsh((a, None))`",
+        "`eigvalsh((a, Some(uplo)))`"
+      ],
+      "evidence": [
+        "source.faer",
+        "test.faer",
+        "test.doc-draft",
+        "ci.linalg-traits",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceOpenBLAS",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas",
+        "test.doc-draft"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceMKL",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceBLIS",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceAOCL",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceKML",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "runtime-refusal",
+      "reason": "kml_stacked_refused",
+      "reason_text": "`DeviceKML` asserts 2-D operands in its dedicated `eigvalsh` path and refuses this stacked form at run time with `InvalidLayout`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml-eigvalsh-2d-only",
+        "test.kml"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceAccelerate",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.standard",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceCuda",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "cuda.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceHip",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.standard",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "scratch_standard",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigvalsh.standard.stacked@DeviceCudaPinned",
+      "form": "eigvalsh.standard.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigvalsh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceCpuSerial",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigvalsh",
+      "reason_text": "No `EigvalshAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceFaer",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "faer_no_generalized_eigvalsh",
+      "reason_text": "No generalized `eigvalsh` implementation exists on `DeviceFaer`; compute generalized eigenvalues with `eigh` and read the eigenvalues field.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.api-traits",
+        "source.faer"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceOpenBLAS",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas",
+        "test.doc-draft",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceMKL",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceBLIS",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceAOCL",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceKML",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.kml-eigvalsh-generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "kml_discard_eigenvectors"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "source.kml-eigvalsh-2d-only",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceAccelerate",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceCuda",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "fallback chain",
+      "route_detail": "cuda.generalized",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceHip",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.generalized",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.2d@DeviceCudaPinned",
+      "form": "eigvalsh.generalized.2d",
+      "api": "eigvalsh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigvalsh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceCpuSerial",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigvalsh",
+      "reason_text": "No `EigvalshAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceFaer",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "faer_no_generalized_eigvalsh",
+      "reason_text": "No generalized `eigvalsh` implementation exists on `DeviceFaer`; compute generalized eigenvalues with `eigh` and read the eigenvalues field.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.api-traits",
+        "source.faer"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceOpenBLAS",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.shared-linalg",
+        "ci.openblas"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceMKL",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceBLIS",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceAOCL",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceKML",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "runtime-refusal",
+      "reason": "kml_stacked_refused",
+      "reason_text": "`DeviceKML` asserts 2-D operands in its dedicated `eigvalsh` path and refuses this stacked form at run time with `InvalidLayout`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml-eigvalsh-2d-only",
+        "test.kml"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceAccelerate",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.generalized",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "runtime-trigger",
+          "value": "accelerate"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.accelerate"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceCuda",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "fallback chain",
+      "route_detail": "cuda.generalized",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceHip",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.generalized",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "generalized_readonly",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "stacked"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigvalsh.generalized.stacked@DeviceCudaPinned",
+      "form": "eigvalsh.generalized.stacked",
+      "api": "eigvalsh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigvalsh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceCpuSerial",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceCpuSerial",
+      "device_class": "Serial",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "serial_eigvalsh",
+      "reason_text": "No `EigvalshAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.serial",
+        "source.api-traits"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceFaer",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceFaer",
+      "device_class": "Faer",
+      "status": "not implemented",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "absent",
+      "reason": "faer_no_builder",
+      "reason_text": "`DeviceFaer` does not implement the `EighArgs`/`EighArgs_` builder; the builder is available on the CPU BLAS, CUDA and HIP devices only.",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.api-traits",
+        "source.faer"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceOpenBLAS",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceOpenBLAS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "runtime-CI",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "openblas"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-openblas",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "openblas"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.openblas",
+        "test.doc-draft",
+        "ci.linalg-traits",
+        "ci.linalg-traits-doc"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceMKL",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceMKL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "mkl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-mkl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "mkl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.mkl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceBLIS",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceBLIS",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "blis"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-blis",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "blis"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.blis",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceAOCL",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceAOCL",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "aocl"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-aocl",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "aocl"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.aocl",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceKML",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceKML",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch",
+        "kml_builder_no_eigenvectors"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "kml"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-kml",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "kml"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.kml",
+        "source.kml-eigvalsh-2d-only",
+        "test.kml",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceAccelerate",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceAccelerate",
+      "device_class": "CPU BLAS",
+      "status": "implemented",
+      "route": "specialized",
+      "route_detail": "cpu.builder",
+      "verification": "compile-only",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "accelerate"
+          ]
+        },
+        {
+          "kind": "feature",
+          "crate": "rstsr-accelerate",
+          "values": [
+            "linalg"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "accelerate"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "platform",
+          "value": "macos-15-arm64"
+        },
+        {
+          "kind": "evidence-context",
+          "value": "accelerate-builder"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd",
+            "ev"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd",
+            "gv"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.accelerate",
+        "test.shared-linalg",
+        "ci.clippy"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceCuda",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceCuda",
+      "device_class": "CUDA",
+      "status": "conditional",
+      "route": "fallback chain",
+      "route_detail": "cuda.builder",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch",
+        "cuda_compute_policy",
+        "shared_failure_policy"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "cuda"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "cuda"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "cuda"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.cuda"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.cuda",
+        "test.cuda-entry",
+        "test.cuda-develop",
+        "ci.tier3-cuda-host",
+        "ci.tier3-cuda-linalg",
+        "ci.tier3-cuda-compile",
+        "manual.cuda"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceHip",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceHip",
+      "device_class": "HIP",
+      "status": "conditional",
+      "route": "specialized",
+      "route_detail": "hip.builder",
+      "verification": "runtime-manual",
+      "lifecycle": "active",
+      "gap_kind": null,
+      "reason": null,
+      "reason_text": null,
+      "behavior": [
+        "builder_contract",
+        "builder_scratch",
+        "hip_compute_policy",
+        "shared_failure_policy",
+        "hip_canonicalization"
+      ],
+      "conditions": [
+        {
+          "kind": "feature",
+          "crate": "rstsr",
+          "values": [
+            "hip"
+          ]
+        },
+        {
+          "kind": "runtime",
+          "value": "hip"
+        },
+        {
+          "kind": "dtype",
+          "values": [
+            "f32",
+            "f64",
+            "c32",
+            "c64"
+          ]
+        },
+        {
+          "kind": "shape",
+          "value": "2d-builder"
+        },
+        {
+          "kind": "layout",
+          "value": "device-order"
+        },
+        {
+          "kind": "compute-policy",
+          "value": "hip"
+        },
+        {
+          "kind": "failure-policy",
+          "value": "cuda-hip"
+        },
+        {
+          "kind": "manual-evidence",
+          "evidence": "manual.hip"
+        },
+        {
+          "kind": "driver-standard",
+          "values": [
+            "evd"
+          ]
+        },
+        {
+          "kind": "driver-generalized",
+          "values": [
+            "gvd"
+          ]
+        }
+      ],
+      "call_forms": null,
+      "evidence": [
+        "source.hip",
+        "test.hip-entry",
+        "test.hip-develop",
+        "ci.tier3-hip-host",
+        "ci.tier3-hip-linalg",
+        "ci.tier3-hip-compile",
+        "manual.hip"
+      ]
+    },
+    {
+      "id": "eigvalsh.builder@DeviceCudaPinned",
+      "form": "eigvalsh.builder",
+      "api": "eigvalsh",
+      "device": "DeviceCudaPinned",
+      "device_class": null,
+      "status": "not applicable",
+      "route": "none",
+      "route_detail": null,
+      "verification": "not verified",
+      "lifecycle": "active",
+      "gap_kind": "transfer-endpoint",
+      "reason": "transfer_endpoint",
+      "reason_text": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: `eigvalsh` is not applicable (no compute operation traits).",
+      "behavior": [],
+      "conditions": [],
+      "call_forms": null,
+      "evidence": [
+        "source.pinned",
+        "test.pinned",
+        "ci.tier3-cuda-compile"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "source.api-traits",
+      "type": "source",
+      "kind": "surface",
+      "title": "Trait surface and reference implementations",
+      "scope": "`EighAPI`, `EigvalshAPI`, `EighArgs`, and `EighArgs_` definitions, dispatch/reference implementations, and the shared CPU BLAS entry templates; scanned for concrete implementors.",
+      "paths": [
+        "rstsr-linalg-traits/src/traits_def.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigh.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/ref_impl_blas.rs"
+      ]
+    },
+    {
+      "id": "source.serial",
+      "type": "source",
+      "kind": "absence",
+      "title": "Serial device has no eigensolver implementor",
+      "scope": "The device and register definitions show no `EighAPI` or `EigvalshAPI` implementor for `DeviceCpuSerial`; the source scan covers `rstsr-linalg-traits`, `crates-device`, and `rstsr-core`.",
+      "paths": [
+        "rstsr-core/src/device_cpu_serial/device.rs",
+        "rstsr-core/src/device_cpu_serial/mod.rs",
+        "rstsr-core/src/lib.rs",
+        "rstsr-linalg-traits/src/traits_def.rs"
+      ]
+    },
+    {
+      "id": "source.faer",
+      "type": "source",
+      "kind": "implementation",
+      "title": "Faer eigh/eigvalsh implementation",
+      "scope": "`DeviceFaer` implementations cover standard and generalized `eigh` and standard `eigvalsh` only; no mutable-view, builder, or generalized `eigvalsh` implementation exists.",
+      "paths": [
+        "rstsr-linalg-traits/src/faer_impl/eigh.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/traits_def.rs"
+      ]
+    },
+    {
+      "id": "source.openblas",
+      "type": "source",
+      "kind": "implementation",
+      "title": "OpenBLAS sources and LAPACK drivers",
+      "scope": "OpenBLAS crate wiring, shared CPU BLAS entry templates, and LAPACK `syevd`/`sygvd` drivers.",
+      "paths": [
+        "crates-device/rstsr-openblas/src/lib.rs",
+        "crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs",
+        "crates-device/rstsr-openblas/src/driver_impl/lapack/eigh/syevd.rs",
+        "crates-device/rstsr-openblas/src/driver_impl/lapack/eigh/sygvd.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigvalsh.rs"
+      ]
+    },
+    {
+      "id": "source.mkl",
+      "type": "source",
+      "kind": "implementation",
+      "title": "MKL sources",
+      "scope": "MKL crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through MKL).",
+      "paths": [
+        "crates-device/rstsr-mkl/src/lib.rs",
+        "crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigvalsh.rs"
+      ]
+    },
+    {
+      "id": "source.blis",
+      "type": "source",
+      "kind": "implementation",
+      "title": "BLIS sources",
+      "scope": "BLIS crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through BLIS).",
+      "paths": [
+        "crates-device/rstsr-blis/src/lib.rs",
+        "crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigvalsh.rs"
+      ]
+    },
+    {
+      "id": "source.aocl",
+      "type": "source",
+      "kind": "implementation",
+      "title": "AOCL sources",
+      "scope": "AOCL crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through AOCL).",
+      "paths": [
+        "crates-device/rstsr-aocl/src/lib.rs",
+        "crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigvalsh.rs"
+      ]
+    },
+    {
+      "id": "source.accelerate",
+      "type": "source",
+      "kind": "implementation",
+      "title": "Accelerate sources",
+      "scope": "Accelerate crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through Apple Accelerate).",
+      "paths": [
+        "crates-device/rstsr-accelerate/src/lib.rs",
+        "crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigvalsh.rs"
+      ]
+    },
+    {
+      "id": "source.kml",
+      "type": "source",
+      "kind": "implementation",
+      "title": "KML sources",
+      "scope": "KML uses the shared CPU BLAS `eigh` path and a dedicated 2-D-only `eigvalsh` implementation.",
+      "paths": [
+        "crates-device/rstsr-kml/src/lib.rs",
+        "crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs"
+      ]
+    },
+    {
+      "id": "source.kml-eigvalsh-2d-only",
+      "type": "source",
+      "kind": "runtime-refusal",
+      "title": "KML 2-D-only eigvalsh and stacked refusal",
+      "scope": "The dedicated 2-D-only `eigvalsh` implementation asserts 2-D operands for standard and generalized forms; its tuple path builds `EighArgs` without `eigvals_only = true` and discards eigenvectors, while its builder path requires the caller to set `eigvals_only = true` and refuses omitted or false values with `InvalidValue`. The shared conformance entry sets `GENERALIZED_ND_EIGVALSH = false`, and the tests README records the 2-D limitation.",
+      "paths": [
+        "crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs",
+        "crates-device/rstsr-kml/tests/tests_linalg_func.rs",
+        "crates-device/rstsr-kml/tests/README.md",
+        "crates-device/rstsr-kml/tests/linalg_func/func_f64/eigvalsh.rs"
+      ]
+    },
+    {
+      "id": "source.cuda",
+      "type": "source",
+      "kind": "implementation",
+      "title": "CUDA sources, cuSOLVER drivers, and route documentation",
+      "scope": "CUDA entry twins, reference implementations, cuSOLVER `xsyevd`/`sygvd`/`xsygvd` driver layers, the build script, and the CUDA linalg route/policy documentation.",
+      "paths": [
+        "crates-device/rstsr-cuda/src/lib.rs",
+        "crates-device/rstsr-cuda/src/device.rs",
+        "crates-device/rstsr-cuda/src/linalg/doc.md",
+        "crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs",
+        "crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs",
+        "crates-device/rstsr-cuda/src/linalg/ref_impl_blas.rs",
+        "crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/xsyevd.rs",
+        "crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/sygvd.rs",
+        "crates-device/rstsr-cuda/src/driver_impl/cusolver/eigh/xsygvd.rs",
+        "crates-device/rstsr-cuda/build.rs"
+      ]
+    },
+    {
+      "id": "source.hip",
+      "type": "source",
+      "kind": "implementation",
+      "title": "HIP sources, drivers, and support statement",
+      "scope": "HIP crate surface, shared sources, typed `sygvd` driver with HIP-only complex diagonal canonicalization, build configuration, and the `support.md` policy statement.",
+      "paths": [
+        "crates-device/rstsr-hip/src/lib.rs",
+        "crates-device/rstsr-hip/support.md",
+        "crates-device/rstsr-hip/build.rs",
+        "crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs",
+        "crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs",
+        "crates-device/rstsr-hip/src/linalg/hip-doc.md",
+        "crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/xsyevd.rs",
+        "crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs"
+      ]
+    },
+    {
+      "id": "source.pinned",
+      "type": "source",
+      "kind": "transfer-endpoint",
+      "title": "Pinned-host transfer endpoint",
+      "scope": "`DeviceCudaPinned` and the `DeviceHipPinned` alias expose pinned-host storage and transfer operations only; they implement no compute operation traits.",
+      "paths": [
+        "crates-device/rstsr-cuda/src/pinned/device.rs",
+        "crates-device/rstsr-cuda/src/pinned/mod.rs",
+        "crates-device/rstsr-cuda/src/lib.rs",
+        "crates-device/rstsr-hip/src/prelude.rs"
+      ]
+    },
+    {
+      "id": "test.shared-linalg",
+      "type": "test",
+      "title": "Shared linalg conformance body",
+      "scope": "Shared f64/c64 `eigh`/`eigvalsh` conformance bodies linked into every CPU BLAS test entry and the CUDA/HIP `entry_linalg_cuda`/`entry_linalg_hip` targets; runtime execution is recorded only where the record's verification and evidence say so.",
+      "paths": [
+        "rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_f64/eigh.rs",
+        "rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_f64/eigvalsh.rs",
+        "rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/eigh.rs",
+        "rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/eigvalsh.rs",
+        "rstsr-blas-traits/src/blas_tests_impl/linalg_func/func_c64/generalized_eigh.rs"
+      ],
+      "commands": [
+        "RSTSR_DEV=1 cargo test -p rstsr-openblas --release --features=\"openmp linalg\" -- --test-threads=1"
+      ]
+    },
+    {
+      "id": "test.doc-draft",
+      "type": "test",
+      "title": "Doc-draft eigh/eigvalsh examples",
+      "scope": "OpenBLAS and Faer doc examples covering standard, generalized, stacked, mutable/owned, builder, subset refusal, and argument errors; run in `tier1-linalg-traits`.",
+      "paths": [
+        "rstsr-linalg-traits/tests/doc_draft.rs",
+        "rstsr-linalg-traits/tests/doc_draft/eigh.rs",
+        "rstsr-linalg-traits/tests/doc_draft/eigh_args.rs",
+        "rstsr-linalg-traits/tests/doc_draft/eigh_uplo_order.rs",
+        "rstsr-linalg-traits/tests/doc_draft/eigvalsh.rs"
+      ],
+      "commands": [
+        "RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test \"*\" --release --features=\"faer\" -- --test-threads=1"
+      ]
+    },
+    {
+      "id": "test.faer",
+      "type": "test",
+      "title": "Faer functional tests",
+      "scope": "Faer `eigh`/`eigvalsh` functional tests for f64 and c64, including generalized and generalized-ND cases; no generalized `eigvalsh` claim for Faer.",
+      "paths": [
+        "rstsr-linalg-traits/tests/test_faer_func/func_f64.rs",
+        "rstsr-linalg-traits/tests/test_faer_func/func_c64.rs"
+      ],
+      "commands": [
+        "RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test \"*\" --release --features=\"faer\" -- --test-threads=1"
+      ]
+    },
+    {
+      "id": "test.kml",
+      "type": "test",
+      "title": "KML linalg tests and documented skips",
+      "scope": "KML linalg test entry and README recording the 2-D-only generalized `eigvalsh` skip; KML is compile-only in CI at this snapshot, so these tests are not recorded as runtime evidence.",
+      "paths": [
+        "crates-device/rstsr-kml/tests/tests_linalg_func.rs",
+        "crates-device/rstsr-kml/tests/README.md",
+        "crates-device/rstsr-kml/tests/linalg_func/func_f64/eigvalsh.rs"
+      ],
+      "commands": []
+    },
+    {
+      "id": "test.cuda-entry",
+      "type": "test",
+      "title": "CUDA entry_linalg_cuda",
+      "scope": "CUDA shared linalg entry; manual runs filtered `eigh` (7 tests) and `eigvalsh` (5 tests) across the f64/c64 shared bodies.",
+      "paths": [
+        "crates-device/rstsr-cuda/tests/entry_linalg_cuda.rs",
+        "crates-device/rstsr-cuda/tests/README.md"
+      ],
+      "commands": []
+    },
+    {
+      "id": "test.cuda-develop",
+      "type": "test",
+      "title": "CUDA entry_develop linalg tests",
+      "scope": "CUDA development entry: 28 `test_linalg_entries` defined and 26 executed (2 `alloc_trace`-gated), plus builder and policy tests; the manual run recorded 26 passed.",
+      "paths": [
+        "crates-device/rstsr-cuda/tests/entry_develop/main.rs",
+        "crates-device/rstsr-cuda/tests/entry_develop/test_linalg_entries.rs",
+        "crates-device/rstsr-cuda/tests/entry_develop/test_linalg_builders.rs",
+        "crates-device/rstsr-cuda/tests/entry_develop/test_linalg_policy.rs"
+      ],
+      "commands": []
+    },
+    {
+      "id": "test.hip-entry",
+      "type": "test",
+      "title": "HIP entry_linalg_hip",
+      "scope": "HIP shared linalg entry; manual runs filtered `eigh` (7 tests) and `eigvalsh` (5 tests) across the f64/c64 shared bodies.",
+      "paths": [
+        "crates-device/rstsr-hip/tests/entry_linalg_hip.rs",
+        "crates-device/rstsr-hip/tests/README.md"
+      ],
+      "commands": []
+    },
+    {
+      "id": "test.hip-develop",
+      "type": "test",
+      "title": "HIP entry_develop linalg and manifest tests",
+      "scope": "HIP development entry: 26 `test_linalg_entries` passed (28 defined, 2 `alloc_trace`-gated) and both `test_eigh_manifest` c32 tests passed.",
+      "paths": [
+        "crates-device/rstsr-hip/tests/entry_develop/main.rs",
+        "crates-device/rstsr-hip/tests/entry_develop/test_linalg_entries.rs",
+        "crates-device/rstsr-hip/tests/entry_develop/test_eigh_manifest.rs"
+      ],
+      "commands": []
+    },
+    {
+      "id": "test.pinned",
+      "type": "test",
+      "title": "Pinned memory tests",
+      "scope": "Transfer-endpoint tests for pinned host memory; they do not exercise `eigh`/`eigvalsh`.",
+      "paths": [
+        "crates-device/rstsr-cuda/tests/entry_develop/test_pinned.rs",
+        "crates-device/rstsr-cuda/tests/entry_develop/main.rs"
+      ],
+      "commands": []
+    },
+    {
+      "id": "ci.openblas",
+      "type": "ci",
+      "title": "OpenBLAS tier 1 runtime",
+      "scope": "Runs the OpenBLAS release test suite with OpenBLAS development linking and `--test-threads=1` on every pull request and push to `main`.",
+      "commands": [
+        "RSTSR_DEV=1 cargo test -p rstsr-openblas --release --features=\"openmp linalg\" -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier1-openblas.yml",
+      "verification": "runtime-CI"
+    },
+    {
+      "id": "ci.linalg-traits",
+      "type": "ci",
+      "title": "linalg-traits tier 1 runtime",
+      "scope": "Runs doc-draft and Faer integration tests, including OpenBLAS builder examples, on every pull request and push to `main`.",
+      "commands": [
+        "RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test \"*\" --release --features=\"faer\" -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier1-linalg-traits.yml",
+      "verification": "runtime-CI"
+    },
+    {
+      "id": "ci.linalg-traits-doc",
+      "type": "ci",
+      "title": "linalg-traits tier 1 doctests",
+      "scope": "Runs `rstsr-linalg-traits` doctests (API documentation examples, including OpenBLAS and Faer `eigh`/`eigvalsh` examples) on every pull request and push to `main`.",
+      "commands": [
+        "RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier1-linalg-traits.yml",
+      "verification": "runtime-CI"
+    },
+    {
+      "id": "ci.accelerate",
+      "type": "ci",
+      "title": "Accelerate tier 2 runtime",
+      "scope": "Runs the `DeviceAccelerate` LP64 test suite on macOS 15 arm64; the job is triggered on push to `main` or a pull request labeled `ci:full` only. Tier 2 may execute builder subset-refusal tests; successful builder solves remain compile-only (no successful builder solve is recorded).",
+      "commands": [
+        "cargo test -p rstsr-accelerate --release --features linalg -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier2-accelerate.yml",
+      "verification": "runtime-CI"
+    },
+    {
+      "id": "ci.clippy",
+      "type": "ci",
+      "title": "Workspace clippy compile gate",
+      "scope": "Compiles all targets, including test targets, for workspace crates other than the facade, CUDA, and HIP; provides compile-only evidence, not runtime execution.",
+      "commands": [
+        "cargo clippy --workspace --all-targets --all-features --exclude rstsr --exclude rstsr-cuda --exclude rstsr-hip -- -D warnings"
+      ],
+      "workflow": ".github/workflows/clippy.yml",
+      "verification": "compile-only"
+    },
+    {
+      "id": "ci.tier3-cuda-host",
+      "type": "ci",
+      "title": "CUDA host-side unit tests",
+      "scope": "Runs CUDA host-side `--lib` tests without a GPU on every pull request and push to `main`.",
+      "commands": [
+        "cargo test -p rstsr-cuda --lib --release -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier3-cuda.yml",
+      "verification": "host-CI-only"
+    },
+    {
+      "id": "ci.tier3-cuda-linalg",
+      "type": "ci",
+      "title": "CUDA host-side linalg entry and builder tests",
+      "scope": "Runs `entry_develop` linalg builder/entry tests on the host with `alloc_trace`; device cases skip without a GPU, so this is host-CI-only evidence.",
+      "commands": [
+        "cargo test -p rstsr-cuda --test entry_develop test_linalg --release --features alloc_trace -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier3-cuda.yml",
+      "verification": "host-CI-only"
+    },
+    {
+      "id": "ci.tier3-cuda-compile",
+      "type": "ci",
+      "title": "CUDA hardware-suite compile",
+      "scope": "Compiles the CUDA hardware test suite (`--all-targets --no-run`) without running it; compile-only evidence.",
+      "commands": [
+        "cargo test -p rstsr-cuda --all-targets --no-run --release"
+      ],
+      "workflow": ".github/workflows/tier3-cuda.yml",
+      "verification": "compile-only"
+    },
+    {
+      "id": "ci.tier3-hip-host",
+      "type": "ci",
+      "title": "HIP host-side unit tests",
+      "scope": "Runs HIP host-side `--lib` tests without a GPU or ROCm on every pull request and push to `main`.",
+      "commands": [
+        "cargo test -p rstsr-hip --lib --release --features docs -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier3-hip.yml",
+      "verification": "host-CI-only"
+    },
+    {
+      "id": "ci.tier3-hip-linalg",
+      "type": "ci",
+      "title": "HIP host-side linalg entry and builder tests",
+      "scope": "Runs `entry_develop` linalg builder/entry tests on the host with `alloc_trace`; device cases skip without a GPU, so this is host-CI-only evidence.",
+      "commands": [
+        "cargo test -p rstsr-hip --test entry_develop test_linalg --release --features \"docs,alloc_trace\" -- --test-threads=1"
+      ],
+      "workflow": ".github/workflows/tier3-hip.yml",
+      "verification": "host-CI-only"
+    },
+    {
+      "id": "ci.tier3-hip-compile",
+      "type": "ci",
+      "title": "HIP hardware-suite compile",
+      "scope": "Compiles the HIP hardware test suite (`--all-targets --no-run`) without running it; compile-only evidence.",
+      "commands": [
+        "cargo test -p rstsr-hip --all-targets --no-run --release --features \"docs,hiptensor\""
+      ],
+      "workflow": ".github/workflows/tier3-hip.yml",
+      "verification": "compile-only"
+    },
+    {
+      "id": "manual.cuda",
+      "type": "manual",
+      "title": "Manual CUDA run (2026-12-16)",
+      "scope": "NVIDIA GeForce RTX 5070 Laptop GPU on a-Revomech, driver 595.112.07, CUDA runtime 13010, cuSOLVER 12007, cudarc ABI pin 13040; the commands ran the filtered `eigh`/`eigvalsh` entry tests and `test_linalg_entries`. This covers one host and configuration only; it does not cover other GPUs, drivers, CUDA versions, or runtime CI.",
+      "commands": [
+        "CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_linalg_cuda eigh -- --test-threads=1 --nocapture",
+        "CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_linalg_cuda eigvalsh -- --test-threads=1 --nocapture",
+        "CUDARC_CUDA_VERSION=13040 RUST_BACKTRACE=1 cargo test -p rstsr-cuda --test entry_develop test_linalg_entries -- --test-threads=1 --nocapture"
+      ],
+      "host": "a-Revomech",
+      "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "driver": "595.112.07",
+      "libraries": {
+        "cuda_runtime": "13010",
+        "cusolver": "cusolverGetVersion=12007",
+        "abi_pin": "13040"
+      },
+      "date": "2026-12-16",
+      "commit": "78c4c3115bfd9fa350a9b7b2fc81af32306278b6",
+      "outcome": {
+        "status": "passed",
+        "entry_eigh": {
+          "passed": 7,
+          "command_index": 0
+        },
+        "entry_eigvalsh": {
+          "passed": 5,
+          "command_index": 1
+        },
+        "linalg_entries": {
+          "passed": 26,
+          "defined": 28,
+          "gated_out": 2,
+          "command_index": 2
+        }
+      }
+    },
+    {
+      "id": "manual.hip",
+      "type": "manual",
+      "title": "Manual HIP run (2026-12-16)",
+      "scope": "AMD Radeon RX 9070 (gfx1201) on MSI, HIP 7.17.26434, hipSOLVER 3.8.0, rocSOLVER 3.38.0; the commands ran the filtered `eigh`/`eigvalsh` entry tests, `test_linalg_entries`, and `test_eigh_manifest`. This covers one host and configuration only; it does not cover other GPUs, ROCm versions, or runtime CI.",
+      "commands": [
+        "LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_linalg_hip eigh -- --test-threads=1 --nocapture",
+        "LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_linalg_hip eigvalsh -- --test-threads=1 --nocapture",
+        "LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_develop test_linalg_entries -- --test-threads=1 --nocapture",
+        "LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_develop test_eigh_manifest -- --test-threads=1 --nocapture"
+      ],
+      "host": "MSI",
+      "device": "AMD Radeon RX 9070 (gfx1201)",
+      "driver": "HIP 7.17.26434",
+      "libraries": {
+        "hipsolver": "3.8.0",
+        "rocsolver": "3.38.0"
+      },
+      "date": "2026-12-16",
+      "commit": "78c4c3115bfd9fa350a9b7b2fc81af32306278b6",
+      "outcome": {
+        "status": "passed",
+        "entry_eigh": {
+          "passed": 7,
+          "command_index": 0
+        },
+        "entry_eigvalsh": {
+          "passed": 5,
+          "command_index": 1
+        },
+        "linalg_entries": {
+          "passed": 26,
+          "defined": 28,
+          "gated_out": 2,
+          "command_index": 2
+        },
+        "eigh_manifest": {
+          "passed": 2,
+          "command_index": 3
+        }
+      }
+    }
+  ],
+  "checksum": {
+    "algorithm": "sha256",
+    "target": "SHA-256 over the UTF-8 JSON text of this document with the top-level \"checksum\" field omitted, serialized with two-space indentation and a trailing newline.",
+    "value": "6f2c4c748adb91fa6c4b5db7fd7290a2a43aa7f6ec745d8af97fd6f6a82e8e05"
+  }
+}

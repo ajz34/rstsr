@@ -1,0 +1,462 @@
+{
+  "schema_version": "1.0.0",
+  "public_classes": [
+    {
+      "id": "serial",
+      "label": "Serial",
+      "position": 1,
+      "page_slug": "serial",
+      "device_ids": [
+        "DeviceCpuSerial"
+      ],
+      "summary_key": "classes.Serial.summary"
+    },
+    {
+      "id": "faer",
+      "label": "Faer",
+      "position": 2,
+      "page_slug": "faer",
+      "device_ids": [
+        "DeviceFaer"
+      ],
+      "summary_key": "classes.Faer.summary"
+    },
+    {
+      "id": "cpu-blas",
+      "label": "CPU BLAS",
+      "position": 3,
+      "page_slug": "cpu-blas",
+      "device_ids": [
+        "DeviceOpenBLAS",
+        "DeviceMKL",
+        "DeviceBLIS",
+        "DeviceAOCL",
+        "DeviceKML",
+        "DeviceAccelerate"
+      ],
+      "summary_key": "classes.CPU BLAS.summary"
+    },
+    {
+      "id": "cuda",
+      "label": "CUDA",
+      "position": 4,
+      "page_slug": "cuda",
+      "device_ids": [
+        "DeviceCuda"
+      ],
+      "summary_key": "classes.CUDA.summary"
+    },
+    {
+      "id": "hip",
+      "label": "HIP",
+      "position": 5,
+      "page_slug": "hip",
+      "device_ids": [
+        "DeviceHip"
+      ],
+      "summary_key": "classes.HIP.summary"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "DeviceCpu",
+      "targets": [
+        "DeviceCpuSerial",
+        "DeviceFaer"
+      ],
+      "note_key": "aliases.DeviceCpu",
+      "source_refs": [
+        "rstsr-core/src/lib.rs"
+      ]
+    },
+    {
+      "name": "DeviceBLAS",
+      "targets": [
+        "DeviceOpenBLAS",
+        "DeviceMKL",
+        "DeviceBLIS",
+        "DeviceAOCL",
+        "DeviceKML",
+        "DeviceAccelerate"
+      ],
+      "note_key": "aliases.DeviceBLAS",
+      "source_refs": [
+        "rstsr/src/prelude.rs"
+      ]
+    },
+    {
+      "name": "DeviceHipPinned",
+      "targets": [
+        "DeviceCudaPinned"
+      ],
+      "note_key": "aliases.DeviceHipPinned",
+      "source_refs": [
+        "crates-device/rstsr-hip/src/prelude.rs"
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "id": "DeviceCpuSerial",
+      "class": "Serial",
+      "role": "compute",
+      "page_slug": "serial",
+      "crate": "rstsr-core",
+      "rust_path": "rstsr_core::device_cpu_serial::DeviceCpuSerial",
+      "features": [
+        {
+          "crate": "rstsr-core",
+          "features": []
+        }
+      ],
+      "feature_note_key": null,
+      "runtime_key": "cpu-serial",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_core/device_cpu_serial/device/struct.DeviceCpuSerial.html",
+      "note_key": "devices.DeviceCpuSerial.note",
+      "source_refs": [
+        "rstsr-core/src/device_cpu_serial/device.rs",
+        "rstsr-core/src/device_cpu_serial/mod.rs"
+      ],
+      "aliases": [
+        "DeviceCpu"
+      ]
+    },
+    {
+      "id": "DeviceFaer",
+      "class": "Faer",
+      "role": "compute",
+      "page_slug": "faer",
+      "crate": "rstsr-core",
+      "rust_path": "rstsr_core::device_faer::DeviceFaer",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "faer"
+          ]
+        },
+        {
+          "crate": "rstsr-core",
+          "features": [
+            "faer"
+          ]
+        }
+      ],
+      "feature_note_key": "features.faer",
+      "runtime_key": "faer",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_core/device_faer/device/struct.DeviceFaer.html",
+      "note_key": "devices.DeviceFaer.note",
+      "source_refs": [
+        "rstsr-core/src/device_faer/device.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigh.rs",
+        "rstsr-linalg-traits/src/faer_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceCpu"
+      ]
+    },
+    {
+      "id": "DeviceOpenBLAS",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-openblas",
+      "rust_path": "rstsr_openblas::DeviceOpenBLAS",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "openblas"
+          ]
+        },
+        {
+          "crate": "rstsr-openblas",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note_key": "features.openblas",
+      "runtime_key": "openblas",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_openblas/struct.DeviceOpenBLAS.html",
+      "note_key": "devices.DeviceOpenBLAS.note",
+      "source_refs": [
+        "crates-device/rstsr-openblas/src/lib.rs",
+        "crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs",
+        "rstsr-linalg-traits/src/blas_impl/eigh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ]
+    },
+    {
+      "id": "DeviceMKL",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-mkl",
+      "rust_path": "rstsr_mkl::DeviceMKL",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "mkl"
+          ]
+        },
+        {
+          "crate": "rstsr-mkl",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note_key": "features.mkl",
+      "runtime_key": "mkl",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_mkl/struct.DeviceMKL.html",
+      "note_key": "devices.DeviceMKL.note",
+      "source_refs": [
+        "crates-device/rstsr-mkl/src/lib.rs",
+        "crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ]
+    },
+    {
+      "id": "DeviceBLIS",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-blis",
+      "rust_path": "rstsr_blis::DeviceBLIS",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "blis"
+          ]
+        },
+        {
+          "crate": "rstsr-blis",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note_key": "features.blis",
+      "runtime_key": "blis",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_blis/struct.DeviceBLIS.html",
+      "note_key": "devices.DeviceBLIS.note",
+      "source_refs": [
+        "crates-device/rstsr-blis/src/lib.rs",
+        "crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ]
+    },
+    {
+      "id": "DeviceAOCL",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-aocl",
+      "rust_path": "rstsr_aocl::DeviceAOCL",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "aocl"
+          ]
+        },
+        {
+          "crate": "rstsr-aocl",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note_key": "features.aocl",
+      "runtime_key": "aocl",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_aocl/struct.DeviceAOCL.html",
+      "note_key": "devices.DeviceAOCL.note",
+      "source_refs": [
+        "crates-device/rstsr-aocl/src/lib.rs",
+        "crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ]
+    },
+    {
+      "id": "DeviceKML",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-kml",
+      "rust_path": "rstsr_kml::DeviceKML",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "kml"
+          ]
+        },
+        {
+          "crate": "rstsr-kml",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note_key": "features.kml",
+      "runtime_key": "kml",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_kml/struct.DeviceKML.html",
+      "note_key": "devices.DeviceKML.note",
+      "source_refs": [
+        "crates-device/rstsr-kml/src/lib.rs",
+        "crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs",
+        "crates-device/rstsr-kml/tests/tests_linalg_func.rs",
+        "crates-device/rstsr-kml/tests/README.md"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ]
+    },
+    {
+      "id": "DeviceAccelerate",
+      "class": "CPU BLAS",
+      "role": "compute",
+      "page_slug": "cpu-blas",
+      "crate": "rstsr-accelerate",
+      "rust_path": "rstsr_accelerate::DeviceAccelerate",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "accelerate"
+          ]
+        },
+        {
+          "crate": "rstsr-accelerate",
+          "features": [
+            "linalg"
+          ]
+        }
+      ],
+      "feature_note_key": "features.accelerate",
+      "runtime_key": "accelerate",
+      "platform_key": "macos-15-arm64",
+      "docs_rs_path": "rstsr_accelerate/struct.DeviceAccelerate.html",
+      "note_key": "devices.DeviceAccelerate.note",
+      "source_refs": [
+        "crates-device/rstsr-accelerate/src/lib.rs",
+        "crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs",
+        "crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs"
+      ],
+      "aliases": [
+        "DeviceBLAS"
+      ]
+    },
+    {
+      "id": "DeviceCuda",
+      "class": "CUDA",
+      "role": "compute",
+      "page_slug": "cuda",
+      "crate": "rstsr-cuda",
+      "rust_path": "rstsr_cuda::device::DeviceCuda",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "cuda"
+          ]
+        }
+      ],
+      "feature_note_key": "features.cuda",
+      "runtime_key": "cuda",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_cuda/device/struct.DeviceCuda.html",
+      "note_key": "devices.DeviceCuda.note",
+      "source_refs": [
+        "crates-device/rstsr-cuda/src/lib.rs",
+        "crates-device/rstsr-cuda/src/device.rs",
+        "crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs",
+        "crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs",
+        "crates-device/rstsr-cuda/src/linalg/doc.md"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "DeviceHip",
+      "class": "HIP",
+      "role": "compute",
+      "page_slug": "hip",
+      "crate": "rstsr-hip",
+      "rust_path": "rstsr_hip::DeviceHip",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "hip"
+          ]
+        }
+      ],
+      "feature_note_key": "features.hip",
+      "runtime_key": "hip",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_hip/",
+      "note_key": "devices.DeviceHip.note",
+      "source_refs": [
+        "crates-device/rstsr-hip/src/lib.rs",
+        "crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs",
+        "crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs",
+        "crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs",
+        "crates-device/rstsr-hip/support.md"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "DeviceCudaPinned",
+      "class": null,
+      "role": "transfer",
+      "page_slug": null,
+      "crate": "rstsr-cuda",
+      "rust_path": "rstsr_cuda::pinned::DeviceCudaPinned",
+      "features": [
+        {
+          "crate": "rstsr",
+          "features": [
+            "cuda"
+          ]
+        }
+      ],
+      "feature_note_key": "features.cuda",
+      "runtime_key": "cuda-pinned",
+      "platform_key": null,
+      "docs_rs_path": "rstsr_cuda/pinned/device/struct.DeviceCudaPinned.html",
+      "note_key": "devices.DeviceCudaPinned.note",
+      "source_refs": [
+        "crates-device/rstsr-cuda/src/pinned/device.rs",
+        "crates-device/rstsr-cuda/src/pinned/mod.rs",
+        "crates-device/rstsr-cuda/src/lib.rs",
+        "crates-device/rstsr-hip/src/prelude.rs"
+      ],
+      "aliases": [
+        "DeviceHipPinned"
+      ]
+    }
+  ]
+}

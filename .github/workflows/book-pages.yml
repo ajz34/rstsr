@@ -6,14 +6,67 @@ on:
       - main
     paths:
       - "book/**"
+      - "Cargo.toml"
+      - "rstsr-linalg-traits/src/**"
+      - "rstsr-linalg-traits/tests/**"
+      - "rstsr-linalg-traits/Cargo.toml"
+      - "rstsr-core/src/**"
+      - "rstsr-core/Cargo.toml"
+      - "rstsr/src/**"
+      - "rstsr/Cargo.toml"
+      - "rstsr/notes_to_api_doc.md"
+      - "rstsr-blas-traits/src/blas_tests_impl/**"
+      - "rstsr-blas-traits/Cargo.toml"
+      - "crates-device/*/src/**"
+      - "crates-device/*/tests/**"
+      - "crates-device/*/build.rs"
+      - "crates-device/*/*.md"
+      - "crates-device/*/Cargo.toml"
+      - "rstsr-test-manifest/**"
       - "rstsr-agents/adr/**"
+      - "rstsr-agents/skills/book-doc-conventions/**"
+      - "rstsr-agents/skills/api-doc-conventions/**"
       - ".github/workflows/book-pages.yml"
+      - ".github/workflows/tier1-linalg-traits.yml"
+      - ".github/workflows/tier1-openblas.yml"
+      - ".github/workflows/tier2-accelerate.yml"
+      - ".github/workflows/tier3-cuda.yml"
+      - ".github/workflows/tier3-hip.yml"
+      - ".github/workflows/clippy.yml"
+  pull_request:
+    paths:
+      - "book/**"
+      - "Cargo.toml"
+      - "rstsr-linalg-traits/src/**"
+      - "rstsr-linalg-traits/tests/**"
+      - "rstsr-linalg-traits/Cargo.toml"
+      - "rstsr-core/src/**"
+      - "rstsr-core/Cargo.toml"
+      - "rstsr/src/**"
+      - "rstsr/Cargo.toml"
+      - "rstsr/notes_to_api_doc.md"
+      - "rstsr-blas-traits/src/blas_tests_impl/**"
+      - "rstsr-blas-traits/Cargo.toml"
+      - "crates-device/*/src/**"
+      - "crates-device/*/tests/**"
+      - "crates-device/*/build.rs"
+      - "crates-device/*/*.md"
+      - "crates-device/*/Cargo.toml"
+      - "rstsr-test-manifest/**"
+      - "rstsr-agents/adr/**"
+      - "rstsr-agents/skills/book-doc-conventions/**"
+      - "rstsr-agents/skills/api-doc-conventions/**"
+      - ".github/workflows/book-pages.yml"
+      - ".github/workflows/tier1-linalg-traits.yml"
+      - ".github/workflows/tier1-openblas.yml"
+      - ".github/workflows/tier2-accelerate.yml"
+      - ".github/workflows/tier3-cuda.yml"
+      - ".github/workflows/tier3-hip.yml"
+      - ".github/workflows/clippy.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: book-pages
@@ -21,7 +74,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Docusaurus
+    name: Validate and build Docusaurus
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +89,17 @@ jobs:
             echo "$broken"
             exit 1
           fi
+          missing=0
+          for source in rstsr-agents/adr/adr-*.md rstsr-agents/adr/deprecated/adr-*.md; do
+            [ -e "$source" ] || continue
+            rel="${source#rstsr-agents/adr/}"
+            link="book/dev/adr/${rel%.md}.mdx"
+            if [ ! -L "$link" ] || [ ! -e "$link" ]; then
+              echo "Missing ADR symlink: $link -> $source"
+              missing=1
+            fi
+          done
+          exit "$missing"
 
       - uses: actions/setup-node@v4
         with:
@@ -45,7 +109,38 @@ jobs:
 
       - name: Install dependencies
         working-directory: book
-        run: npm ci
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate ledger, metadata, wiring, and generated freshness
+        working-directory: book
+        run: npm run docs:check
+
+      - name: Run docs harness tests
+        working-directory: book
+        run: npm run docs:test
+
+      - name: Check changed user-facing pages are translated
+        working-directory: book
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          case "$EVENT_NAME" in
+            pull_request)
+              BASE_SHA="$PR_BASE"
+              ;;
+            push)
+              BASE_SHA="$PUSH_BEFORE"
+              ;;
+            *)
+              BASE_SHA="$(git rev-parse --verify HEAD^ 2>/dev/null || git rev-parse HEAD)"
+              ;;
+          esac
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            BASE_SHA="$(git rev-parse --verify HEAD^ 2>/dev/null || git rev-parse HEAD)"
+          fi
+          npm run docs:translations -- --base "$BASE_SHA"
 
       - name: Build website
         working-directory: book
@@ -54,10 +149,8 @@ jobs:
           RSTSR_DOCS_BASE_URL: /rstsr/
         run: npm run build
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
       - name: Upload Build Artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: book/build
@@ -65,6 +158,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       pages: write
       id-token: write

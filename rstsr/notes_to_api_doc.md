@@ -5,6 +5,7 @@
 - [NumPy/SciPy cheat sheet](cheatsheet): NumPy/SciPy operations mapped to RSTSR.
     - [Linear algebra (faer)](cheatsheet::linalg): the `rt::linalg` family with SciPy references.
 - [Row/column-major order semantics](order_semantics): the device default orders and what they affect.
+- [Device support](device_support): concise summary of `eigh`/`eigvalsh` availability, status, and verification by public device class, with important exceptions and links to the detailed book pages and `capabilities.json`.
 
 # Notes to User document
 

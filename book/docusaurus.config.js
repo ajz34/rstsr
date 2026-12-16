@@ -9,13 +9,19 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import codeImport from './src/remark-code-snippets-anchor.js';
 import remarkHeadingNumbering from './src/remark-heading-numbering.js';
+import { docsRsUrl, getReleaseState } from './docs-harness/workspace-release.mjs';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
-// Deployment-specific URLs. The GitHub Pages build uses the defaults; the
-// Read the Docs build overrides them (the site is served under /latest/).
+// Deployment-specific URLs. The GitHub Pages build uses the defaults; hosted
+// builds may override them with their own base path.
 const siteUrl = process.env.RSTSR_DOCS_URL || 'https://restgroup.github.io';
 const siteBaseUrl = process.env.RSTSR_DOCS_BASE_URL || '/rstsr/';
+
+// Release identity always comes from the workspace manifest and git tag state;
+// API links are always pinned to the exact workspace version.
+const release = getReleaseState();
+const version = release.version;
 
 // https://docusaurus.io/docs/api/docusaurus-config#using-environment-variables
 // https://github.com/facebook/docusaurus/discussions/4480
@@ -31,6 +37,18 @@ function getSiteTagline() {
     case "zh-hans": return "快速、直观、可扩展的原生 Rust 科学计算工具包";
     default: return "Fast, Intuitive, Extensible for scientific computation in native Rust.";
   }
+}
+
+function getAnnouncementBar() {
+  const zh = process.env.DOCUSAURUS_CURRENT_LOCALE === 'zh-hans';
+  if (release.isReleaseTag) {
+    return zh
+      ? `RSTSR <code>${release.version}</code> 已发布（标签 <code>${release.tag}</code>）；本书与 API 文档链接均指向该版本。`
+      : `RSTSR <code>${release.version}</code> is released (tag <code>${release.tag}</code>); this book and its API links describe that exact version.`;
+  }
+  return zh
+    ? `当前为 RSTSR <code>${release.version}</code> 的开发文档（发布标签 <code>${release.tag}</code> 尚未落在当前提交）；API 链接仍固定到 <code>${release.version}</code>。`
+    : `Development docs for RSTSR <code>${release.version}</code> (release tag <code>${release.tag}</code> is not at this commit); API links are pinned to <code>${release.version}</code>.`;
 }
 
 // Keep webpack from resolving the book's ADR symlinks to their canonical files
@@ -85,6 +103,7 @@ const config = {
       ({
         docs: {
           path: 'docs',
+          routeBasePath: 'docs',
           sidebarPath: './sidebars.js',
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
@@ -154,6 +173,13 @@ const config = {
     ({
       // Replace with your project's social card
       image: 'img/docusaurus-social-card.jpg',
+      announcementBar: {
+        id: 'rstsr-release-state',
+        content: getAnnouncementBar(),
+        backgroundColor: '#eef3f8',
+        textColor: '#1c2b3a',
+        isCloseable: true,
+      },
       navbar: {
         // title: 'Document',
         logo: {
@@ -231,9 +257,9 @@ const config = {
           {
             title: 'API Document',
             items: [
-              { label: 'rstsr', href: 'https://docs.rs/rstsr' },
-              { label: 'rstsr-core', href: 'https://docs.rs/rstsr-core' },
-              { label: 'rstsr-openblas', href: 'https://docs.rs/rstsr-openblas' },
+              { label: `rstsr ${version}`, href: docsRsUrl('rstsr', version) },
+              { label: `rstsr-core ${version}`, href: docsRsUrl('rstsr-core', version) },
+              { label: `rstsr-openblas ${version}`, href: docsRsUrl('rstsr-openblas', version) },
             ]
           }
         ],

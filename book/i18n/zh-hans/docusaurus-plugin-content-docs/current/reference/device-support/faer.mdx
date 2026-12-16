@@ -1,0 +1,170 @@
+---
+slug: "/reference/device-support/faer"
+sidebar_label: "Faer"
+sidebar_position: 3
+rstsr_meta:
+  ai_generated: translated
+  translated: en
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+生成的文档文件 — 请勿手工编辑。请编辑 `book/docs-harness/data/` 的台账或 `book/docs-harness/locales/` 的本地化文件，然后在 `book/` 运行 `npm run docs:generate`。若本文件过期，`npm run docs:check` 会失败。
+:::
+
+# Faer
+
+Faer 类包含一个计算设备 `DeviceFaer`，由 `faer` 特性启用。标准与广义 `eigh` 以及标准 `eigvalsh` 已实现并在 tier 1 运行；不存在可变视图写回形式、`EighArgs` 构建器和广义 `eigvalsh`。
+
+## 设备注册表 {#device-register}
+
+本设备的正式注册表条目：crate、特性要求、运行时与精确版本文档链接。特性说明、别名与源码引用列在表后。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — Faer 设备注册表（crate、特性、运行时、文档）。**
+
+| 具体设备 | crate | 特性 | 运行时 | 文档 |
+| --- | --- | --- | --- | --- |
+| `DeviceFaer` | `rstsr-core` | `rstsr`: `faer`; `rstsr-core`: `faer` | 进程内 Rust（faer） | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_faer/device/struct.DeviceFaer.html) |
+
+**设备说明与源码引用**
+
+- `DeviceFaer` — 默认 CPU 设备家族；`faer` 特性。源码：`rstsr-core/src/device_faer/device.rs`、`rstsr-linalg-traits/src/faer_impl/eigh.rs`、`rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`。
+
+**特性说明**
+
+- `DeviceFaer`：`faer` 是默认 facade 特性；`faer_as_default` 使 `DeviceFaer` 成为 `DeviceCpu` 别名。
+
+**别名**
+
+- `DeviceCpu` → `DeviceCpuSerial`、`DeviceFaer`。启用 `faer_as_default` 时 `DeviceCpu` 解析为 `DeviceFaer`，否则解析为 `DeviceCpuSerial`。
+
+## 形式覆盖 {#form-coverage}
+
+本设备或设备类记录的每种形式、调用形式与验证。状态、路由与验证值均为纯文本；条件与行为在下文各节展开。
+
+**RSTSR 0.11.0-alpha.1，快照 2026-12-16 — Faer DeviceFaer 形式覆盖。**
+
+| 形式键 | 调用形式 | 状态 | 路由 | 验证 |
+| --- | --- | --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))`; `eigh((a, None))`; `eigh((a, Some(uplo)))` | implemented | specialized | runtime-CI |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | not implemented | none | not verified |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | implemented | composed | runtime-CI |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | not implemented | none | not verified |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))`; `eigvalsh((a, None))`; `eigvalsh((a, Some(uplo)))` | implemented | specialized | runtime-CI |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))`; `eigvalsh((a, None))`; `eigvalsh((a, Some(uplo)))` | implemented | specialized | runtime-CI |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | not implemented | none | not verified |
+
+**状态图例**
+
+- implemented: 该形式在该设备或该类上具有路由，并预期可在记录的条件内调用。
+- not implemented: 该形式在该设备或该类上没有路由；缺失的路由记录在下文说明中。
+
+**路由图例**
+
+- specialized: 由专用的特征求解例程或构建器路径处理该形式。
+- composed: 该形式由其他运算组合而成，而非单次特征求解器调用。
+- none: 该形式没有路由。
+
+**验证图例**
+
+- runtime-CI: 至少有一个具体记录在 CI 中执行；分组类证据可能因后端而异。
+- not verified: 该记录不声称任何运行时或编译验证。
+
+## 条件与说明 {#conditions}
+
+这些说明将紧凑表格展开为表格单元格未承载的条件、路由与已知缺口。机器可读 JSON 保留每一条结构化条件。
+
+**设备条件**
+
+- 特性（`rstsr`）：`faer`
+- 特性（`rstsr-core`）：`faer`
+- 运行时：进程内 Rust（faer）
+- 数据类型：`f32`, `f64`, `c32`, `c64`
+- 布局：矩阵轴与默认三角遵循设备默认顺序（`RowMajor`：尾随轴与 `Lower`；`ColMajor`：前导轴与 `Upper`）
+
+**形式条件与行为**
+
+- `eigh.standard` — 标准问题
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - specialized：Faer 自伴特征求解器；接受 owned 输入且不修改它，输出全新分配。
+  - 所有权：接受 owned 标准问题输入且不修改它，输出全新分配；不接受可变视图。
+  - Faer 标准形式还接受可选三角重载 `(a, None)` 与 `(a, Some(uplo))`；`None` 按设备顺序解析，`Some(uplo)` 显式选择三角。
+- `eigh.standard.mutable` — 标准问题，可变/owned 写回
+  - `DeviceFaer` 没有 `eigh` 的可变视图重载：接受 owned 标准问题输入但返回全新特征向量，因此不存在写回形式。
+- `eigh.generalized` — 广义问题
+  - 形状：二维与堆叠操作数（批轴遵循设备顺序）
+  - composed：对广义矩阵做 Cholesky 分解、三角求解，然后调用自伴特征求解器。
+  - 所有权：广义问题元组输入只读，输出全新分配。
+- `eigh.builder` — 二维构建器
+  - `DeviceFaer` 不实现 `EighArgs`/`EighArgs_` 构建器；该构建器仅在 CPU BLAS、CUDA 与 HIP 设备上提供。
+- `eigvalsh.standard.2d` — 标准问题，二维
+  - 形状：二维操作数
+  - specialized：Faer 自伴特征值；接受 owned 输入且不修改它，输出全新分配。
+  - 所有权：接受 owned 输入且不修改它；不接受可变视图。
+  - Faer 标准形式还接受可选三角重载 `(a, None)` 与 `(a, Some(uplo))`；`None` 按设备顺序解析，`Some(uplo)` 显式选择三角。
+- `eigvalsh.standard.stacked` — 标准问题，堆叠
+  - 形状：堆叠操作数（至少三维；批轴遵循设备顺序）
+  - specialized：Faer 自伴特征值；接受 owned 输入且不修改它，输出全新分配。
+  - 所有权：接受 owned 输入且不修改它；不接受可变视图。
+  - Faer 标准形式还接受可选三角重载 `(a, None)` 与 `(a, Some(uplo))`；`None` 按设备顺序解析，`Some(uplo)` 显式选择三角。
+- `eigvalsh.generalized.2d` — 广义问题，二维
+  - `DeviceFaer` 没有广义 `eigvalsh` 实现；请用 `eigh` 计算广义特征值并读取 eigenvalues 字段。
+- `eigvalsh.generalized.stacked` — 广义问题，堆叠
+  - `DeviceFaer` 没有广义 `eigvalsh` 实现；请用 `eigh` 计算广义特征值并读取 eigenvalues 字段。
+- `eigvalsh.builder` — 二维构建器
+  - `DeviceFaer` 不实现 `EighArgs`/`EighArgs_` 构建器；该构建器仅在 CPU BLAS、CUDA 与 HIP 设备上提供。
+
+## 按形式列出的证据覆盖 {#evidence-coverage}
+
+每条列出本页该形式的记录所引用的证据标识符；证据一节定义了每个标识符。
+
+- `eigh.standard` — `source.faer`、`test.doc-draft`、`test.faer`、`ci.linalg-traits`、`ci.linalg-traits-doc`
+- `eigh.standard.mutable` — `source.api-traits`、`source.faer`
+- `eigh.generalized` — `source.faer`、`test.doc-draft`、`test.faer`、`ci.linalg-traits`、`ci.linalg-traits-doc`
+- `eigh.builder` — `source.api-traits`、`source.faer`
+- `eigvalsh.standard.2d` — `source.faer`、`test.doc-draft`、`test.faer`、`ci.linalg-traits`、`ci.linalg-traits-doc`
+- `eigvalsh.standard.stacked` — `source.faer`、`test.doc-draft`、`test.faer`、`ci.linalg-traits`、`ci.linalg-traits-doc`
+- `eigvalsh.generalized.2d` — `source.api-traits`、`source.faer`
+- `eigvalsh.generalized.stacked` — `source.api-traits`、`source.faer`
+- `eigvalsh.builder` — `source.api-traits`、`source.faer`
+
+## 证据 {#evidence}
+
+证据条目按类型分组。runtime-CI 与 compile-only CI 命令摘自工作流；手动运行是命名主机与配置上的带日期快照。命令均在仓库根目录运行。源码与测试路径为工作区相对路径；HIP 手动命令允许加载器路径包含 `/opt/rocm/lib`。
+
+### 源码证据 {#evidence-source}
+
+- `source.api-traits` — **trait 表面与参考实现**. `EighAPI`、`EigvalshAPI`、`EighArgs`、`EighArgs_` 定义、分发/参考实现与共享 CPU BLAS 入口模板；已扫描具体实现者。
+  - 源码路径: `rstsr-linalg-traits/src/traits_def.rs`、`rstsr-linalg-traits/src/blas_impl/eigh.rs`、`rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/faer_impl/eigh.rs`、`rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/ref_impl_blas.rs`
+- `source.faer` — **Faer eigh/eigvalsh 实现**. `DeviceFaer` 实现仅覆盖标准与广义 `eigh` 以及标准 `eigvalsh`；不存在可变视图、构建器或广义 `eigvalsh` 实现。
+  - 源码路径: `rstsr-linalg-traits/src/faer_impl/eigh.rs`、`rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`、`rstsr-linalg-traits/src/traits_def.rs`
+
+### 测试证据 {#evidence-test}
+
+- `test.doc-draft` — **doc-draft eigh/eigvalsh 示例**. OpenBLAS 与 Faer 文档示例，覆盖标准、广义、堆叠、可变/owned、构建器、subset 拒绝与参数错误；在 `tier1-linalg-traits` 中运行。
+  - 测试路径: `rstsr-linalg-traits/tests/doc_draft.rs`、`rstsr-linalg-traits/tests/doc_draft/eigh.rs`、`rstsr-linalg-traits/tests/doc_draft/eigh_args.rs`、`rstsr-linalg-traits/tests/doc_draft/eigh_uplo_order.rs`、`rstsr-linalg-traits/tests/doc_draft/eigvalsh.rs`
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `test.faer` — **Faer 功能测试**. Faer `eigh`/`eigvalsh` 功能测试（f64 与 c64），包括广义与广义 ND 用例；不声称 Faer 的广义 `eigvalsh`。
+  - 测试路径: `rstsr-linalg-traits/tests/test_faer_func/func_f64.rs`、`rstsr-linalg-traits/tests/test_faer_func/func_c64.rs`
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+
+### CI 证据 {#evidence-ci}
+
+- `ci.linalg-traits` — **linalg-traits tier 1 运行时**. 在每个拉取请求与推送到 `main` 时运行 doc-draft 与 Faer 集成测试，包括 OpenBLAS 构建器示例。
+  - 工作流: `.github/workflows/tier1-linalg-traits.yml`
+  - 证据级别: runtime-CI
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `ci.linalg-traits-doc` — **linalg-traits tier 1 doctest**. 在每个拉取请求与推送到 `main` 时运行 `rstsr-linalg-traits` doctest（API 文档示例，包括 OpenBLAS 与 Faer 的 `eigh`/`eigvalsh` 示例）。
+  - 工作流: `.github/workflows/tier1-linalg-traits.yml`
+  - 证据级别: runtime-CI
+  - 命令:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1`
+
+快照 0.11.0-alpha.1（2026-12-16，提交 00977b77）；`reviewed: partial`。来源：[capabilities.json](pathname:///data/capabilities.json) 与[设备支持](../device-support)。

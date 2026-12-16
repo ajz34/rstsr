@@ -1,0 +1,651 @@
+{
+  "locale": "en",
+  "labels": {
+    "device_class": "Device class",
+    "concrete_device": "Concrete device",
+    "form_key": "Form key",
+    "call_forms": "Call forms",
+    "status": "Status",
+    "route": "Route",
+    "verification": "Verification",
+    "crate": "Crate",
+    "features": "Feature(s)",
+    "runtime": "Runtime",
+    "docs": "Docs",
+    "function": "Function",
+    "host": "Host",
+    "device": "Device",
+    "driver": "Driver",
+    "libraries": "Libraries",
+    "date": "Date",
+    "commit": "Commit",
+    "commands": "Commands",
+    "outcome": "Outcome",
+    "scope": "Scope",
+    "source_paths": "Source paths",
+    "test_paths": "Test paths",
+    "workflow": "Workflow",
+    "evidence_level": "Evidence level",
+    "version": "RSTSR version",
+    "series": "Public series",
+    "snapshot_date": "Snapshot date",
+    "source_commit": "Source commit",
+    "reference_pins": "Reference pins",
+    "completeness": "Completeness",
+    "outside_scope": "Outside scope",
+    "default_driver": " (default)",
+    "list_separator": ", ",
+    "clause_separator": "; ",
+    "aliases": "Aliases",
+    "feature_notes": "Feature notes",
+    "device_notes": "Device notes and source references",
+    "evidence": "Evidence"
+  },
+  "facts": {
+    "all_forms": "all forms",
+    "non_builder_forms": "non-builder forms",
+    "builder_forms": "builder forms",
+    "kml_compile_only": "its implemented forms; the two stacked `eigvalsh` forms are not implemented",
+    "accelerate_trigger": "Tier 2 runtime CI runs for `DeviceAccelerate` only, and only on push to `main` or on a pull request labeled `ci:full`"
+  },
+  "register": {
+    "device_bullet": "{device} — {note} Source: {source_refs}.",
+    "feature_bullet": "{devices}: {note}",
+    "alias_bullet": "{name} → {targets}. {note}"
+  },
+  "snapshot": {
+    "version": "RSTSR version: {version}",
+    "series": "Public series: {series}",
+    "date": "Snapshot date: {date}",
+    "commit": "Source commit: {commit}",
+    "pins": "Reference pins: NumPy {numpy}, Array API {array_api}",
+    "scope": "Scope: functions {functions}; traits {traits}; {forms} forms on {devices} concrete devices",
+    "completeness": "Completeness: {forms} forms × {devices} concrete devices = {records} records (`eigh` + `eigvalsh`), exhaustive within scope; outside scope: {outside}",
+    "review": "Review state: `reviewed: partial` — independent semantic and translation review and maintainer acceptance remain pending"
+  },
+  "legends": {
+    "headings": {
+      "status": "Status legend",
+      "route": "Route legend",
+      "verification": "Verification legend",
+      "evidence_levels": "CI evidence level legend",
+      "evidence_types": "Evidence type legend"
+    },
+    "status": {
+      "implemented": "The form has a route for this device or class and is intended to be callable under its recorded conditions.",
+      "conditional": "A route exists, but a call can be refused at run time under the recorded runtime, policy, library, or gate conditions.",
+      "not implemented": "The form has no route on this device or class; the missing route is recorded in the notes below.",
+      "not applicable": "The device is not a compute device for this operation; the form has no meaning on it."
+    },
+    "route": {
+      "specialized": "A dedicated eigensolver routine or builder path handles the form.",
+      "composed": "The form is built from other operations rather than one eigensolver call.",
+      "generic": "A generic implementation that is not specific to the form handles it.",
+      "fallback chain": "More than one solver entry is tried at run time, in the recorded order.",
+      "emulated": "The result is produced by emulation rather than the native arithmetic path.",
+      "none": "No route exists for the form."
+    },
+    "verification": {
+      "runtime-CI": "At least one concrete record is executed in CI; grouped class evidence can differ by backend.",
+      "runtime-manual": "Runtime execution is recorded only in a dated manual run on a named host and configuration, not in CI.",
+      "host-CI-only": "CI executes host-side tests only; matching device execution is not verified, so this is not runtime evidence for the device form.",
+      "compile-only": "The implementation and its test targets are compiled in CI, but not executed at run time.",
+      "not verified": "No runtime or compile verification is claimed for this record."
+    },
+    "evidence_levels": {
+      "runtime-CI": "The command runs tests and exercises the recorded implementation at run time in CI.",
+      "host-CI-only": "The command runs host-side tests in CI; device cases may skip without hardware, so this is not runtime evidence for the device form.",
+      "compile-only": "The command compiles sources and/or test targets without executing the hardware test suite."
+    },
+    "evidence_types": {
+      "source": "Source-code reference.",
+      "test": "Test source or test documentation.",
+      "ci": "CI workflow command.",
+      "manual": "Dated manual run on a named host and configuration."
+    }
+  },
+  "summary_note": "Grouped class rows are summaries. For CPU BLAS, the class status, route, and verification can differ by backend across the six concrete backends: a mixed route such as `specialized; none` means at least one backend (for example KML) has no route, verification runtime-CI means at least one backend runs the form in CI rather than every backend, and the KML exceptions recorded in the CPU BLAS notes and linked pages still apply. Exact per-backend status, route, verification, conditions, and evidence are on the CPU BLAS detail page and in the machine JSON.",
+  "function_index_note": "Cells list the status values present across the recorded forms for that function and class; a cell with two statuses means some forms are implemented and others are not. Transfer endpoints are not compute classes and are excluded. See Known gaps and the per-class detail pages for the form-level facts.",
+  "conditions": {
+    "heading": "Conditions and notes",
+    "intro": "These notes expand the compact table into the conditions, routes, and known gaps that the table cells do not carry. The machine JSON retains every structured condition.",
+    "feature": "Feature ({crate}): {values}",
+    "runtime": "Runtime: {runtime}",
+    "dtype": "Dtypes: {values}",
+    "shape": "Shape: {shape}",
+    "layout": "Layout: {layout}",
+    "platform": "Platform: {platform}",
+    "runtime-trigger": "CI trigger: {trigger}",
+    "evidence-context": "Evidence context: {context}",
+    "compute-policy": "Compute policy: {policy}",
+    "failure-policy": "Failure policy: {policy}",
+    "driver-standard": "Builder standard driver: {drivers}",
+    "driver-generalized": "Builder generalized driver: {drivers}",
+    "manual-evidence": "Manual evidence: {date}, commit {commit}; verification is runtime-manual, not runtime-CI.",
+    "device_conditions_heading": "Device conditions",
+    "form_conditions_heading": "Form conditions and behaviors",
+    "no_device_conditions": "No device-level conditions are recorded; the form-level notes and evidence below carry all recorded facts.",
+    "evidence_coverage_heading": "Evidence coverage by form",
+    "evidence_coverage_intro": "Each bullet lists the evidence identifiers referenced by the records of that form on this page; the Evidence section defines every identifier.",
+    "evidence_coverage_item": "{form_key} — {evidence_ids}",
+    "applies_to": "Applies to: {devices}",
+    "scoped": "{text} ({scope})"
+  },
+  "backend_evidence": {
+    "entry": "{verification} for {forms}",
+    "bullet": "{device} — {breakdown}. {evidence_label}: {evidence_ids}."
+  },
+  "condition_values": {
+    "shape": {
+      "2d": "2-D operands",
+      "2d-stacked": "2-D and stacked operands (batch axes per device order)",
+      "stacked": "stacked operands (at least 3-D; batch axes per device order)",
+      "2d-builder": "strictly 2-D operands (`EighArgs`/`EighArgs_` builder)"
+    },
+    "layout": {
+      "device-order": "matrix axes and the default triangle follow the device default order (`RowMajor`: trailing axes and `Lower`; `ColMajor`: leading axes and `Upper`)"
+    },
+    "platform": {
+      "macos-15-arm64": "`DeviceAccelerate` only: macOS 15 or later on arm64 (Apple Accelerate)"
+    },
+    "runtime-trigger": {
+      "accelerate": "`DeviceAccelerate` only: the tier 2 job runs only on push to `main` or a pull request labeled `ci:full`"
+    },
+    "evidence-context": {
+      "accelerate-builder": "`DeviceAccelerate` builder forms have compile-only evidence for successful solves; the tier 2 runtime job may execute builder subset-refusal tests, so there is no successful builder solve"
+    },
+    "compute-policy": {
+      "cuda": "default `Effective`; non-default rules follow `compute_fallback`, and a rule that does not fit the cuSOLVER gate declines with `UnImplemented`",
+      "hip": "default `Effective`; `Emulated` and `Reduced` are refused, and hipSOLVER accepts `Effective` only (`Pedantic` and `Performant` are refused)"
+    },
+    "failure-policy": {
+      "cuda-hip": "a failed slice is NaN-filled and recorded in the stream poison slot; `linalg_check_info` raises the solver error instead"
+    }
+  },
+  "route_details": {
+    "cpu.standard": "specialized: LAPACK `?SYEVD` (driver `evd`, default) or `?SYEV` (driver `ev`) for the standard problem; the eigenvalues-only path asks the same solvers for eigenvalues only.",
+    "cpu.generalized": "specialized: LAPACK `?SYGVD` (driver `gvd`, default) or `?SYGV` (driver `gv`) for the generalized problem; the eigenvalues-only path asks the same solvers for eigenvalues only.",
+    "cpu.builder": "specialized: 2-D LAPACK builders `?SYEVD`/`?SYGVD` (drivers `evd`/`gvd`, defaults) or `?SYEV`/`?SYGV` (drivers `ev`/`gv`).",
+    "faer.standard": "specialized: Faer self-adjoint eigensolver; an owned input is accepted unchanged and outputs are freshly allocated.",
+    "faer.generalized": "composed: Cholesky factorization of the generalized matrix, triangular solves, then the self-adjoint eigensolver.",
+    "faer.eigvalsh": "specialized: Faer self-adjoint eigenvalues; an owned input is accepted unchanged and outputs are freshly allocated.",
+    "cuda.standard": "specialized: cuSOLVER generic `cusolverDnXsyevd`.",
+    "cuda.generalized": "fallback chain: cuSOLVER generic `cusolverDnXsygvd` when the loaded cuSOLVER exports it, otherwise the typed `?sygvd` path.",
+    "cuda.builder": "standard uses the `cusolverDnXsyevd` route; generalized uses the `cusolverDnXsygvd` fallback chain (typed `?sygvd` when the generic entry is absent).",
+    "hip.standard": "specialized: `hipsolverDnXsyevd` through the shared `cusolverDnXsyevd` translation.",
+    "hip.generalized": "specialized: typed hipSOLVER `?sygvd`; the generic Xsygvd route is not compiled for hipSOLVER.",
+    "hip.builder": "standard uses `hipsolverDnXsyevd`; generalized uses typed `?sygvd`.",
+    "cpu.kml-eigvalsh-standard": "specialized on the KML 2-D path: the tuple form builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` standard path (LAPACK `?SYEVD`) and discards the eigenvectors.",
+    "cpu.kml-eigvalsh-generalized": "specialized on the KML 2-D path: the tuple form builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` generalized path (LAPACK `?SYGVD`) and discards the eigenvectors."
+  },
+  "behaviors": {
+    "write_back_standard": "Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.",
+    "scratch_standard": "Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched.",
+    "generalized_readonly": "Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.",
+    "fresh_faer_standard": "Ownership: an owned standard input is accepted unchanged and outputs are freshly allocated; a mutable view is not accepted.",
+    "fresh_faer_eigvalsh": "Ownership: an owned input is accepted unchanged and a mutable view is not accepted.",
+    "builder_contract": "Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.",
+    "builder_scratch": "Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.",
+    "kml_discard_eigenvectors": "KML 2-D tuple form: `DeviceKML` builds a default `EighArgs` without `eigvals_only = true`, runs the `eigh` path and discards the eigenvectors; the solver computes them even though the call is `eigvalsh`.",
+    "kml_builder_no_eigenvectors": "KML builder `eigvalsh`: the caller must set `eigvals_only = true`; the builder does not set it, and omitted or false values are refused with `InvalidValue`. On accepted calls the solver computes eigenvalues only.",
+    "cuda_compute_policy": "CUDA compute policy: default `Effective`; non-default rules follow `compute_fallback`, and a call whose rule does not fit the cuSOLVER gate declines with `UnImplemented`.",
+    "hip_compute_policy": "HIP compute policy: default `Effective`; `Emulated` and `Reduced` are refused, and hipSOLVER accepts `Effective` only (`Pedantic` and `Performant` are refused).",
+    "shared_failure_policy": "Failure policy (CUDA/HIP): a failed slice is NaN-filled and recorded in the stream poison slot; under `linalg_check_info` the solver error is raised instead.",
+    "hip_canonicalization": "HIP complex canonicalization: the imaginary part of the packed complex diagonal of A is zeroed on device before the standard and typed generalized eigensolver calls; for generalized pencils, A only, never B. CUDA is unchanged.",
+    "faer_standard_overloads": "Faer standard forms also accept the optional-triangle overloads `(a, None)` and `(a, Some(uplo))`; `None` follows the device order and `Some(uplo)` selects the triangle explicitly."
+  },
+  "reasons": {
+    "serial_eigh": "No `EighAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+    "serial_eigvalsh": "No `EigvalshAPI` implementor exists for `DeviceCpuSerial`; the form is not implemented.",
+    "faer_no_mutable": "`DeviceFaer` has no mutable-view overload for `eigh`: an owned standard input is accepted but returns fresh eigenvectors, so there is no write-back form.",
+    "faer_no_builder": "`DeviceFaer` does not implement the `EighArgs`/`EighArgs_` builder; the builder is available on the CPU BLAS, CUDA and HIP devices only.",
+    "faer_no_generalized_eigvalsh": "No generalized `eigvalsh` implementation exists on `DeviceFaer`; compute generalized eigenvalues with `eigh` and read the eigenvalues field.",
+    "kml_stacked_refused": "`DeviceKML` asserts 2-D operands in its dedicated `eigvalsh` path and refuses this stacked form at run time with `InvalidLayout`; the form is not implemented.",
+    "transfer_endpoint": "`DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device: {api} is not applicable (no compute operation traits)."
+  },
+  "runtimes": {
+    "cpu-serial": "CPU host, no external library",
+    "faer": "in-process Rust (faer)",
+    "openblas": "OpenBLAS runtime library",
+    "mkl": "Intel MKL runtime library",
+    "blis": "BLIS runtime library",
+    "aocl": "AMD AOCL runtime library",
+    "kml": "KML runtime library",
+    "accelerate": "Apple Accelerate framework",
+    "cuda": "CUDA driver/runtime and cuSOLVER",
+    "hip": "ROCm/HIP runtime and hipSOLVER",
+    "cuda-pinned": "pinned host memory (CUDA); transfer only"
+  },
+  "features": {
+    "none": "no feature required",
+    "faer": "`faer` is a default facade feature; `faer_as_default` makes `DeviceFaer` the `DeviceCpu` alias.",
+    "openblas": "One backend feature; the facade enables `rstsr-openblas/openmp` by default.",
+    "mkl": "One backend feature; the runtime MKL library must be available.",
+    "blis": "One backend feature; the runtime BLIS library must be available.",
+    "aocl": "One backend feature; the runtime AOCL library must be available.",
+    "kml": "One backend feature; the runtime KML library must be available.",
+    "accelerate": "One backend feature; macOS 15 or later on arm64 only.",
+    "cuda": "`cuda` enables the crate; its linalg module is unconditional. The cudarc ABI is pinned by a `cuda-*` feature, `CUDARC_CUDA_VERSION`, or the build system; docs.rs builds with `docs` and `cutensor` (CUDA 12.6 ABI).",
+    "hip": "`hip` enables the crate; its linalg module is unconditional. docs.rs builds with `docs` and `hiptensor` (toolkit-free `hiprc` ABI pin); runtime requires ROCm/HIP."
+  },
+  "aliases": {
+    "DeviceCpu": "`DeviceCpu` resolves to `DeviceFaer` when `faer_as_default` is enabled, otherwise to `DeviceCpuSerial`.",
+    "DeviceBLAS": "`DeviceBLAS` resolves to the one enabled CPU BLAS backend in `rstsr::prelude`; it is an alias, not a separate device or row.",
+    "DeviceHipPinned": "`DeviceHipPinned` is a HIP-prelude alias of `DeviceCudaPinned`."
+  },
+  "classes": {
+    "Serial": {
+      "label": "Serial",
+      "summary": "`DeviceCpuSerial` is the always-available CPU host device; it has no eigensolver implementor.",
+      "intro": "The Serial class contains one compute device, `DeviceCpuSerial`, available without an optional feature or external library. It has no `EighAPI` or `EigvalshAPI` implementor, so all nine recorded forms are not implemented and not verified."
+    },
+    "Faer": {
+      "label": "Faer",
+      "summary": "`DeviceFaer` is the in-process faer CPU device; standard/generalized `eigh` and standard `eigvalsh` are implemented, with no mutable write-back, builder, or generalized `eigvalsh`.",
+      "intro": "The Faer class contains one compute device, `DeviceFaer`, enabled by the `faer` feature. Standard and generalized `eigh` and standard `eigvalsh` are implemented and run in tier 1; there is no mutable-view write-back form, no `EighArgs` builder, and no generalized `eigvalsh`."
+    },
+    "CPU BLAS": {
+      "label": "CPU BLAS",
+      "summary": "Six concrete BLAS/LAPACK backends; all implement the recorded forms except the two stacked `eigvalsh` forms on `DeviceKML`. OpenBLAS runs in tier 1; `DeviceAccelerate` non-builder forms run in tier 2 on push/`ci:full`; the rest are compile-only for successful solves (tier 2 may run `DeviceAccelerate` builder subset-refusal tests; no successful builder solve is recorded).",
+      "intro": "CPU BLAS is one public class with six concrete backends: `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, and `DeviceAccelerate`. Grouped rows on summary pages are class summaries; this page gives the authoritative per-backend status, verification, routes, and evidence."
+    },
+    "CUDA": {
+      "label": "CUDA",
+      "summary": "`DeviceCuda` is conditional on a CUDA runtime with cuSOLVER; all nine forms are runtime-manual, not runtime-CI.",
+      "intro": "The CUDA class contains one compute device, `DeviceCuda`, enabled by the `cuda` feature. All nine forms are conditional on a CUDA runtime and cuSOLVER, with recorded compute-policy, driver, and failure-policy conditions; runtime verification is a dated manual run on one host, not CI."
+    },
+    "HIP": {
+      "label": "HIP",
+      "summary": "`DeviceHip` is conditional on a ROCm/HIP runtime with hipSOLVER; all nine forms are runtime-manual, not runtime-CI, with HIP-only complex canonicalization and Effective-only hipSOLVER policy.",
+      "intro": "The HIP class contains one compute device, `DeviceHip`, enabled by the `hip` feature. All nine forms are conditional on a ROCm/HIP runtime and hipSOLVER, with recorded compute-policy, driver, failure-policy, and HIP-only complex canonicalization conditions; runtime verification is a dated manual run on one host, not CI."
+    },
+    "transfer": {
+      "label": "Transfer endpoint",
+      "summary": "`DeviceCudaPinned` (`DeviceHipPinned` alias) provides pinned-host memory for transfers and has no compute operation traits."
+    }
+  },
+  "devices": {
+    "DeviceCpuSerial": {
+      "note": "Always available; no eigensolver implementor."
+    },
+    "DeviceFaer": {
+      "note": "Default CPU device family; `faer` feature."
+    },
+    "DeviceOpenBLAS": {
+      "note": "Tier 1 runtime CI for the recorded forms; builder forms run in `tier1-linalg-traits`."
+    },
+    "DeviceMKL": {
+      "note": "Compile-only at this snapshot; no runtime CI."
+    },
+    "DeviceBLIS": {
+      "note": "Compile-only at this snapshot; no runtime CI."
+    },
+    "DeviceAOCL": {
+      "note": "Compile-only at this snapshot; no runtime CI."
+    },
+    "DeviceKML": {
+      "note": "Compile-only; 2-D-only `eigvalsh` with stacked refusal."
+    },
+    "DeviceAccelerate": {
+      "note": "`DeviceAccelerate` only: non-builder forms run in tier 2 on push `main` or PR label `ci:full`; builder forms have compile-only evidence for successful solves (tier 2 may run builder subset-refusal tests; no successful builder solve is recorded)."
+    },
+    "DeviceCuda": {
+      "note": "Conditional; cuSOLVER; runtime-manual (2026-12-16); not runtime-CI."
+    },
+    "DeviceHip": {
+      "note": "Conditional; hipSOLVER; runtime-manual (2026-12-16); not runtime-CI."
+    },
+    "DeviceCudaPinned": {
+      "note": "Pinned-host transfer endpoint; not a compute device."
+    }
+  },
+  "forms": {
+    "eigh.standard": {
+      "label": "standard problem"
+    },
+    "eigh.standard.mutable": {
+      "label": "standard problem, mutable/owned write-back"
+    },
+    "eigh.generalized": {
+      "label": "generalized problem"
+    },
+    "eigh.builder": {
+      "label": "2-D builder"
+    },
+    "eigvalsh.standard.2d": {
+      "label": "standard problem, 2-D"
+    },
+    "eigvalsh.standard.stacked": {
+      "label": "standard problem, stacked"
+    },
+    "eigvalsh.generalized.2d": {
+      "label": "generalized problem, 2-D"
+    },
+    "eigvalsh.generalized.stacked": {
+      "label": "generalized problem, stacked"
+    },
+    "eigvalsh.builder": {
+      "label": "2-D builder"
+    }
+  },
+  "manual": {
+    "library_labels": {
+      "cuda_runtime": "CUDA runtime",
+      "cusolver": "cuSOLVER",
+      "abi_pin": "cudarc ABI pin",
+      "hipsolver": "hipSOLVER",
+      "rocsolver": "rocSOLVER"
+    },
+    "outcome": {
+      "entry_eigh": "`eigh` entry tests: {passed} passed",
+      "entry_eigvalsh": "`eigvalsh` entry tests: {passed} passed",
+      "linalg_entries": "`test_linalg_entries`: {passed} passed ({defined} defined, {gated_out} `alloc_trace`-gated tests not compiled)",
+      "eigh_manifest": "`test_eigh_manifest`: {passed} passed"
+    },
+    "summary": {
+      "cuda": "Manual evidence: {date} on {host} ({device}), commit {commit}; passed {entry_eigh} filtered `eigh` entry tests, {entry_eigvalsh} filtered `eigvalsh` entry tests, and {entries_passed} of {entries_defined} `test_linalg_entries` ({gated_out} `alloc_trace`-gated tests not compiled). Runtime-manual only, not runtime-CI.",
+      "hip": "Manual evidence: {date} on {host} ({device}), commit {commit}; passed {entry_eigh} filtered `eigh` entry tests, {entry_eigvalsh} filtered `eigvalsh` entry tests, {entries_passed} of {entries_defined} `test_linalg_entries` ({gated_out} `alloc_trace`-gated tests not compiled), and {manifest} `test_eigh_manifest` tests. Runtime-manual only, not runtime-CI."
+    },
+    "manual_run_heading": "Manual run"
+  },
+  "evidence": {
+    "source.api-traits": {
+      "title": "Trait surface and reference implementations",
+      "scope": "`EighAPI`, `EigvalshAPI`, `EighArgs`, and `EighArgs_` definitions, dispatch/reference implementations, and the shared CPU BLAS entry templates; scanned for concrete implementors."
+    },
+    "source.serial": {
+      "title": "Serial device has no eigensolver implementor",
+      "scope": "The device and register definitions show no `EighAPI` or `EigvalshAPI` implementor for `DeviceCpuSerial`; the source scan covers `rstsr-linalg-traits`, `crates-device`, and `rstsr-core`."
+    },
+    "source.faer": {
+      "title": "Faer eigh/eigvalsh implementation",
+      "scope": "`DeviceFaer` implementations cover standard and generalized `eigh` and standard `eigvalsh` only; no mutable-view, builder, or generalized `eigvalsh` implementation exists."
+    },
+    "source.openblas": {
+      "title": "OpenBLAS sources and LAPACK drivers",
+      "scope": "OpenBLAS crate wiring, shared CPU BLAS entry templates, and LAPACK `syevd`/`sygvd` drivers."
+    },
+    "source.mkl": {
+      "title": "MKL sources",
+      "scope": "MKL crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through MKL)."
+    },
+    "source.blis": {
+      "title": "BLIS sources",
+      "scope": "BLIS crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through BLIS)."
+    },
+    "source.aocl": {
+      "title": "AOCL sources",
+      "scope": "AOCL crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through AOCL)."
+    },
+    "source.accelerate": {
+      "title": "Accelerate sources",
+      "scope": "Accelerate crate wiring and the shared CPU BLAS entry templates (LAPACK drivers through Apple Accelerate)."
+    },
+    "source.kml": {
+      "title": "KML sources",
+      "scope": "KML uses the shared CPU BLAS `eigh` path and a dedicated 2-D-only `eigvalsh` implementation."
+    },
+    "source.kml-eigvalsh-2d-only": {
+      "title": "KML 2-D-only eigvalsh and stacked refusal",
+      "scope": "The dedicated 2-D-only `eigvalsh` implementation asserts 2-D operands for standard and generalized forms; its tuple path builds `EighArgs` without `eigvals_only = true` and discards eigenvectors, while its builder path requires the caller to set `eigvals_only = true` and refuses omitted or false values with `InvalidValue`. The shared conformance entry sets `GENERALIZED_ND_EIGVALSH = false`, and the tests README records the 2-D limitation."
+    },
+    "source.cuda": {
+      "title": "CUDA sources, cuSOLVER drivers, and route documentation",
+      "scope": "CUDA entry twins, reference implementations, cuSOLVER `xsyevd`/`sygvd`/`xsygvd` driver layers, the build script, and the CUDA linalg route/policy documentation."
+    },
+    "source.hip": {
+      "title": "HIP sources, drivers, and support statement",
+      "scope": "HIP crate surface, shared sources, typed `sygvd` driver with HIP-only complex diagonal canonicalization, build configuration, and the `support.md` policy statement."
+    },
+    "source.pinned": {
+      "title": "Pinned-host transfer endpoint",
+      "scope": "`DeviceCudaPinned` and the `DeviceHipPinned` alias expose pinned-host storage and transfer operations only; they implement no compute operation traits."
+    },
+    "test.shared-linalg": {
+      "title": "Shared linalg conformance body",
+      "scope": "Shared f64/c64 `eigh`/`eigvalsh` conformance bodies linked into every CPU BLAS test entry and the CUDA/HIP `entry_linalg_cuda`/`entry_linalg_hip` targets; runtime execution is recorded only where the record's verification and evidence say so."
+    },
+    "test.doc-draft": {
+      "title": "Doc-draft eigh/eigvalsh examples",
+      "scope": "OpenBLAS and Faer doc examples covering standard, generalized, stacked, mutable/owned, builder, subset refusal, and argument errors; run in `tier1-linalg-traits`."
+    },
+    "test.faer": {
+      "title": "Faer functional tests",
+      "scope": "Faer `eigh`/`eigvalsh` functional tests for f64 and c64, including generalized and generalized-ND cases; no generalized `eigvalsh` claim for Faer."
+    },
+    "test.kml": {
+      "title": "KML linalg tests and documented skips",
+      "scope": "KML linalg test entry and README recording the 2-D-only generalized `eigvalsh` skip; KML is compile-only in CI at this snapshot, so these tests are not recorded as runtime evidence."
+    },
+    "test.cuda-entry": {
+      "title": "CUDA entry_linalg_cuda",
+      "scope": "CUDA shared linalg entry; manual runs filtered `eigh` (7 tests) and `eigvalsh` (5 tests) across the f64/c64 shared bodies."
+    },
+    "test.cuda-develop": {
+      "title": "CUDA entry_develop linalg tests",
+      "scope": "CUDA development entry: 28 `test_linalg_entries` defined and 26 executed (2 `alloc_trace`-gated), plus builder and policy tests; the manual run recorded 26 passed."
+    },
+    "test.hip-entry": {
+      "title": "HIP entry_linalg_hip",
+      "scope": "HIP shared linalg entry; manual runs filtered `eigh` (7 tests) and `eigvalsh` (5 tests) across the f64/c64 shared bodies."
+    },
+    "test.hip-develop": {
+      "title": "HIP entry_develop linalg and manifest tests",
+      "scope": "HIP development entry: 26 `test_linalg_entries` passed (28 defined, 2 `alloc_trace`-gated) and both `test_eigh_manifest` c32 tests passed."
+    },
+    "test.pinned": {
+      "title": "Pinned memory tests",
+      "scope": "Transfer-endpoint tests for pinned host memory; they do not exercise `eigh`/`eigvalsh`."
+    },
+    "ci.openblas": {
+      "title": "OpenBLAS tier 1 runtime",
+      "scope": "Runs the OpenBLAS release test suite with OpenBLAS development linking and `--test-threads=1` on every pull request and push to `main`."
+    },
+    "ci.linalg-traits": {
+      "title": "linalg-traits tier 1 runtime",
+      "scope": "Runs doc-draft and Faer integration tests, including OpenBLAS builder examples, on every pull request and push to `main`."
+    },
+    "ci.linalg-traits-doc": {
+      "title": "linalg-traits tier 1 doctests",
+      "scope": "Runs `rstsr-linalg-traits` doctests (API documentation examples, including OpenBLAS and Faer `eigh`/`eigvalsh` examples) on every pull request and push to `main`."
+    },
+    "ci.accelerate": {
+      "title": "Accelerate tier 2 runtime",
+      "scope": "Runs the `DeviceAccelerate` LP64 test suite on macOS 15 arm64; the job is triggered on push to `main` or a pull request labeled `ci:full` only. Tier 2 may execute builder subset-refusal tests; successful builder solves remain compile-only (no successful builder solve is recorded)."
+    },
+    "ci.clippy": {
+      "title": "Workspace clippy compile gate",
+      "scope": "Compiles all targets, including test targets, for workspace crates other than the facade, CUDA, and HIP; provides compile-only evidence, not runtime execution."
+    },
+    "ci.tier3-cuda-host": {
+      "title": "CUDA host-side unit tests",
+      "scope": "Runs CUDA host-side `--lib` tests without a GPU on every pull request and push to `main`."
+    },
+    "ci.tier3-cuda-linalg": {
+      "title": "CUDA host-side linalg entry and builder tests",
+      "scope": "Runs `entry_develop` linalg builder/entry tests on the host with `alloc_trace`; device cases skip without a GPU, so this is host-CI-only evidence."
+    },
+    "ci.tier3-cuda-compile": {
+      "title": "CUDA hardware-suite compile",
+      "scope": "Compiles the CUDA hardware test suite (`--all-targets --no-run`) without running it; compile-only evidence."
+    },
+    "ci.tier3-hip-host": {
+      "title": "HIP host-side unit tests",
+      "scope": "Runs HIP host-side `--lib` tests without a GPU or ROCm on every pull request and push to `main`."
+    },
+    "ci.tier3-hip-linalg": {
+      "title": "HIP host-side linalg entry and builder tests",
+      "scope": "Runs `entry_develop` linalg builder/entry tests on the host with `alloc_trace`; device cases skip without a GPU, so this is host-CI-only evidence."
+    },
+    "ci.tier3-hip-compile": {
+      "title": "HIP hardware-suite compile",
+      "scope": "Compiles the HIP hardware test suite (`--all-targets --no-run`) without running it; compile-only evidence."
+    },
+    "manual.cuda": {
+      "title": "Manual CUDA run (2026-12-16)",
+      "scope": "NVIDIA GeForce RTX 5070 Laptop GPU on a-Revomech, driver 595.112.07, CUDA runtime 13010, cuSOLVER 12007, cudarc ABI pin 13040; the commands ran the filtered `eigh`/`eigvalsh` entry tests and `test_linalg_entries`. This covers one host and configuration only; it does not cover other GPUs, drivers, CUDA versions, or runtime CI."
+    },
+    "manual.hip": {
+      "title": "Manual HIP run (2026-12-16)",
+      "scope": "AMD Radeon RX 9070 (gfx1201) on MSI, HIP 7.17.26434, hipSOLVER 3.8.0, rocSOLVER 3.38.0; the commands ran the filtered `eigh`/`eigvalsh` entry tests, `test_linalg_entries`, and `test_eigh_manifest`. This covers one host and configuration only; it does not cover other GPUs, ROCm versions, or runtime CI."
+    }
+  },
+  "api": {
+    "heading": "Device support"
+  },
+  "index": {
+    "title": "Device support",
+    "sidebar_label": "Overview",
+    "intro": "This page is the reader-facing view of the RSTSR `eigh`/`eigvalsh` capability ledger: which devices and forms are implemented, how each form is routed, what verification exists at the snapshot, and where the gaps are. It is generated from the same data as the machine-readable [capabilities.json]({json_link}) and the API `# Device support` blocks.",
+    "snapshot_intro": "Every fact below belongs to one curated snapshot. `reviewed: partial` means the snapshot and its evidence are recorded and consistency-checked, while independent review and maintainer acceptance are still pending.",
+    "register_intro": "The official register contains eleven concrete devices: five public compute classes and one pinned-host transfer endpoint. `DeviceCpu` and `DeviceBLAS` are aliases and never rows. Concrete device links go to the class detail page; feature and source notes follow the table.",
+    "register_caption": "RSTSR {version}, snapshot {date} — device register (crate, feature, runtime, docs).",
+    "register_notes_intro": "Feature notes, aliases, and source references for the register entries. The machine JSON carries the same fields in structured form.",
+    "transfer_body": "`DeviceCudaPinned` is a pinned-host transfer endpoint in the CUDA crate; the HIP prelude exposes it as the `DeviceHipPinned` alias. It has no compute operation traits, so `eigh` and `eigvalsh` are not applicable to it: all nine forms are recorded as not applicable with route none and verification not verified, never as not implemented. It is not one of the five public compute classes and has no grouped row.",
+    "function_index_intro": "A compact status-only cross-check of the two free functions against the five compute classes; `eigh_f` and `eigvalsh_f` share the forms and statuses of their infallible twins.",
+    "function_index_caption": "RSTSR {version}, snapshot {date} — status across recorded forms by function and device class.",
+    "gaps_intro": "Known gaps and verification limits at this snapshot. Form-level facts are on the class detail pages; the machine JSON records every individual status and evidence link.",
+    "completeness_intro": "Completeness is declared for the recorded scope only: every combination of the nine forms and eleven concrete devices appears exactly once in the ledger (99 records), and the source scan rejects an unregistered `EighAPI` or `EigvalshAPI` implementor. APIs outside `eigh`/`eigvalsh` are not covered and are not implied to be unsupported. Manual evidence covers only the named host and configuration. `reviewed: partial` remains until independent review and maintainer acceptance.",
+    "completeness_fact": "Exhaustive within the recorded scope: {forms} forms × {devices} concrete devices = {records} records (`eigh` + `eigvalsh`). Outside scope: {outside}.",
+    "outside_scope_text": "`eig` and `eigvals` (general eigenproblems), other linalg functions, and non-linalg tensor APIs"
+  },
+  "gaps": {
+    "serial": "`DeviceCpuSerial` has no `EighAPI` or `EigvalshAPI` implementor: all nine forms are not implemented (route none, verification not verified).",
+    "faer": "Faer gaps: `eigh.standard.mutable` and `eigh.builder`, plus `eigvalsh.generalized.2d`, `eigvalsh.generalized.stacked`, and `eigvalsh.builder`, are not implemented (route none, verification not verified). Implemented Faer forms run in tier 1.",
+    "cpu_blas": "CPU BLAS verification is per backend and can differ by backend: runtime-CI for {runtime_ci}; compile-only for {compile_only}. {accelerate_trigger}. See the [CPU BLAS detail page]({cpu_blas_link}).",
+    "kml": "KML exception: `eigvalsh.standard.stacked` and `eigvalsh.generalized.stacked` are not implemented (route none, verification not verified; run-time `InvalidLayout`); the KML 2-D tuple `eigvalsh` forms ({kml_2d_forms}) run the `eigh` path and compute/discard eigenvectors; all four `eigh` forms are implemented, and the KML builder requires caller-provided `eigvals_only = true`, refusing omitted or false values with `InvalidValue` (on accepted calls the solver computes eigenvalues only). KML is compile-only in CI. See the [CPU BLAS detail page]({cpu_blas_link}#kml-exception).",
+    "cuda": "CUDA: all nine forms are conditional and runtime-manual, never runtime-CI. Standard forms use specialized `cusolverDnXsyevd`; generalized forms and the generalized builder branch use a `cusolverDnXsygvd`-then-typed-`?sygvd` fallback chain; builders accept drivers `evd`/`gvd` only; compute policy and failure policy conditions apply. {manual_cuda_summary}",
+    "hip": "HIP: all nine forms are conditional and runtime-manual, never runtime-CI. Standard forms use specialized `hipsolverDnXsyevd`; generalized forms and the generalized builder branch use typed `?sygvd`; builders accept drivers `evd`/`gvd` only; hipSOLVER accepts `Effective` only, HIP-only complex diagonal canonicalization applies, and the shared failure policy applies. {manual_hip_summary}",
+    "transfer": "`DeviceCudaPinned` (`DeviceHipPinned` alias) is a transfer endpoint: all nine forms are not applicable (route none, verification not verified).",
+    "evidence": "No runtime CI covers MKL, BLIS, AOCL, KML, CUDA, or HIP; CUDA/HIP host-CI-only and compile-only CI evidence are not runtime evidence. No manual run is recorded for MKL, BLIS, AOCL, KML, Accelerate, or `DeviceCpuSerial`."
+  },
+  "pages": {
+    "serial": {
+      "title": "Serial",
+      "sidebar_label": "Serial",
+      "intro": "`DeviceCpuSerial` is the always-available CPU host device in the Serial class. It has no `EighAPI` or `EigvalshAPI` implementor, so every recorded form is not implemented and not verified."
+    },
+    "faer": {
+      "title": "Faer",
+      "sidebar_label": "Faer",
+      "intro": "`DeviceFaer` is the in-process faer CPU device in the Faer class, enabled by the `faer` feature. Standard and generalized `eigh` and standard `eigvalsh` are implemented in tier 1; mutable write-back, builder forms, and generalized `eigvalsh` are absent."
+    },
+    "cpu-blas": {
+      "title": "CPU BLAS",
+      "sidebar_label": "CPU BLAS",
+      "intro": "CPU BLAS is one public class with six concrete backends. Grouped rows in the API and index tables are summaries; the per-backend matrices and evidence on this page are authoritative. KML has a documented 2-D-only `eigvalsh` exception, summarized below."
+    },
+    "cuda": {
+      "title": "CUDA",
+      "sidebar_label": "CUDA",
+      "intro": "`DeviceCuda` is the CUDA class device, enabled by the `cuda` feature. All nine forms are conditional on a CUDA runtime with cuSOLVER and are verified by a dated manual run, not runtime CI."
+    },
+    "hip": {
+      "title": "HIP",
+      "sidebar_label": "HIP",
+      "intro": "`DeviceHip` is the HIP class device, enabled by the `hip` feature. All nine forms are conditional on a ROCm/HIP runtime with hipSOLVER and are verified by a dated manual run, not runtime CI; HIP-only complex diagonal canonicalization applies."
+    }
+  },
+  "sections": {
+    "generated_warning": "Generated file — do not edit by hand. Edit the ledger in `book/docs-harness/data/` or the locale files in `book/docs-harness/locales/`, then run `npm run docs:generate` from `book/`. `npm run docs:check` fails if this file is stale.",
+    "snapshot_heading": "Snapshot and scope",
+    "register_heading": "Device register",
+    "register_caption": "RSTSR {version}, snapshot {date} — {class} device register (crate, feature, runtime, docs).",
+    "register_intro": "The official register entry for this device: crate, feature requirements, runtime, and exact-version docs link. Feature notes, aliases, and source references follow the table.",
+    "register_notes_heading": "Feature notes, aliases, and source references",
+    "transfer_heading": "Transfer endpoint",
+    "function_index_heading": "Function and device index",
+    "forms_heading": "Form coverage",
+    "gaps_heading": "Known gaps",
+    "completeness_heading": "Completeness and review",
+    "forms_intro": "Every recorded form for this device or class, with its call forms and verification. Status, route, and verification values are plain text; conditions and behaviors are expanded in the sections below.",
+    "forms_caption": "RSTSR {version}, snapshot {date} — {class} {device} form coverage.",
+    "cpu_forms_intro": "Every recorded form for the CPU BLAS class, with its call forms and grouped route. Routes are per backend where they differ (KML stacked `eigvalsh`); authoritative per-backend status and verification follow in the matrices below.",
+    "cpu_forms_caption": "RSTSR {version}, snapshot {date} — CPU BLAS form coverage (call forms and grouped routes; per-backend status and verification below).",
+    "backend_register_heading": "Concrete backends",
+    "backend_register_intro": "The six concrete CPU BLAS backends are individual ledger records. Their crate, feature, runtime, docs, and source references are listed here; the matrices below give the authoritative per-backend status and verification.",
+    "backend_register_caption": "RSTSR {version}, snapshot {date} — CPU BLAS concrete backend register.",
+    "backend_status_heading": "Backend status matrix",
+    "backend_status_intro": "Authoritative per-backend status for every form. Cells contain only the recorded status value; conditions and exceptions are expanded below.",
+    "backend_status_caption": "RSTSR {version}, snapshot {date} — CPU BLAS status by form and concrete backend.",
+    "backend_verification_heading": "Backend verification matrix",
+    "backend_verification_intro": "Authoritative per-backend verification for every form. Runtime-CI is recorded only where a CI job executes the backend; compile-only and not-verified entries stay distinct.",
+    "backend_verification_caption": "RSTSR {version}, snapshot {date} — CPU BLAS verification by form and concrete backend.",
+    "backend_columns": "Columns are the concrete backends {columns}, shown as OpenBLAS, MKL, BLIS, AOCL, KML, and Accelerate.",
+    "backend_evidence_notes_heading": "Verification evidence by backend",
+    "backend_evidence_notes_intro": "How each backend's verification value is supported at this snapshot. Host-CI-only and compile-only evidence are never promoted to runtime-CI.",
+    "backend_evidence_note": "Only runtime-CI entries correspond to CI runtime execution; compile-only and not-verified entries are not runtime verification. No manual run is recorded for any CPU BLAS backend.",
+    "kml_exception_heading": "KML exception",
+    "kml_exception_intro": "`DeviceKML` differs from the other CPU BLAS backends in `eigvalsh`; these exceptions are recorded as individual statuses, routes, verification values, and conditions above and in the machine JSON.",
+    "kml_exception_verification": "KML verification: compile-only for the implemented forms, not verified for the two stacked `eigvalsh` forms; KML is not part of runtime CI.",
+    "conditions_heading": "Conditions and behaviors",
+    "conditions_intro": "Feature, runtime, dtype, shape, layout, policy, driver, and ownership conditions are expanded here rather than placed in table cells. The machine JSON retains the same facts as structured objects.",
+    "evidence_coverage_heading": "Evidence coverage by form",
+    "evidence_coverage_intro": "Each bullet lists the evidence identifiers referenced by the records of that form on this page; the Evidence section defines every identifier.",
+    "evidence_heading": "Evidence",
+    "evidence_intro": "Evidence entries are grouped by type. Runtime-CI and compile-only CI commands are quoted from the workflows; manual runs are dated snapshots on a named host and configuration. Commands run from the repository root. Source and test paths are workspace-relative; the HIP manual commands allow `/opt/rocm/lib` on the loader path.",
+    "evidence_source_heading": "Source evidence",
+    "evidence_test_heading": "Test evidence",
+    "evidence_ci_heading": "CI evidence",
+    "evidence_manual_heading": "Manual evidence",
+    "evidence_scope": "Scope",
+    "footer_note": "Snapshot {version} ({date}, commit {commit_short}); `reviewed: partial`. Sources: [capabilities.json]({json_link}) and [Device support]({book_link})."
+  },
+  "facade": {
+    "intro": "Feature-independent facade view of the RSTSR `eigh`/`eigvalsh` capability ledger. It records the same snapshot as the API `# Device support` blocks and the [Device support]({book_link}) book pages; facts are never inferred from the docs.rs feature set. API pages: [`eigh`]({eigh_api_link}) and [`eigvalsh`]({eigvalsh_api_link}) (exact version {version}, `# Device support` anchors).",
+    "snapshot_heading": "Snapshot and scope",
+    "register_heading": "Device register",
+    "register_intro": "Official register of the eleven concrete devices in the recorded scope. `DeviceCpu` and `DeviceBLAS` are aliases, never rows; `DeviceCudaPinned` is a pinned-host transfer endpoint, not a compute device.",
+    "register_caption": "RSTSR {version}, snapshot {date} — device register (class, crate, feature, runtime, docs).",
+    "register_notes_heading": "Register notes",
+    "function_index_heading": "Function and device index",
+    "function_index_intro": "Status across recorded forms for each function and public compute class; transfer endpoints are excluded. Mixed cells list every status present.",
+    "function_index_caption": "RSTSR {version}, snapshot {date} — status across recorded forms by function and device class.",
+    "gaps_heading": "Known gaps",
+    "manual_heading": "Manual evidence",
+    "manual_intro": "Runtime execution for CUDA and HIP is recorded only in dated manual runs on the named hosts and configurations; these are runtime-manual evidence, not runtime CI.",
+    "evidence_heading": "Evidence summary",
+    "evidence_intro": "The harness checks evidence identifiers, paths, and workflow commands, but generation does not prove the truth of every claim; independent semantic review and maintainer acceptance remain pending (`reviewed: partial`). Full evidence scopes, commands, and source/test paths are on the [Device support]({book_link}) pages and in [capabilities.json]({json_link}).",
+    "evidence_counts": "Evidence register: {total} entries ({source} source, {test} test, {ci} CI, {manual} manual). Runtime-CI and runtime-manual entries are runtime evidence; host-CI-only and compile-only entries are not, and no entry is promoted from one evidence level to another.",
+    "review_heading": "Review and data",
+    "review": "Snapshot: RSTSR {version} (series {series}), date {date}, source commit {commit}, reference pins NumPy {numpy} and Array API {array_api}. `reviewed: partial`. Book: [Device support]({book_link}). Machine JSON: [capabilities.json]({json_link}). API: [`eigh`]({eigh_api_link}), [`eigvalsh`]({eigvalsh_api_link})."
+  },
+  "summary": {
+    "table": {
+      "device": "Device",
+      "available_forms": "Available forms",
+      "status": "Status",
+      "verification": "Verification"
+    },
+    "forms": {
+      "none": "none",
+      "eigh.faer": "standard and generalized",
+      "eigh.cpu": "standard, mutable, generalized, and builder",
+      "eigh.gpu": "standard, mutable, generalized, and builder",
+      "eigvalsh.faer": "standard 2-D and stacked",
+      "eigvalsh.cpu": "standard 2-D/stacked, generalized 2-D/stacked, and builder (KML stacked forms excluded)",
+      "eigvalsh.gpu": "standard 2-D/stacked, generalized 2-D/stacked, and builder"
+    },
+    "api_intro": "Availability and verification across all public device classes. Detailed forms and evidence: [Device support]({book_link}) and [capabilities.json]({json_link}).",
+    "facade_intro": "Feature-independent availability and verification summary for the RSTSR eigh and eigvalsh APIs: all five public device classes are listed regardless of the docs.rs feature set, with detailed forms and evidence linked below.",
+    "links": "Details: [Device support]({book_link}); machine-readable facts: [capabilities.json]({json_link}).",
+    "notes": {
+      "faer": {
+        "eigh": "Faer implements eigh standard and generalized only; the mutable standard form and builder are not implemented. Verification is runtime-CI.",
+        "eigvalsh": "Faer implements eigvalsh standard 2-D and stacked only; those standard forms accept read-only/owned inputs and do not accept mutable views; generalized 2-D/stacked and the builder are not implemented. Verification is runtime-CI.",
+        "both": "Faer implements eigh standard and generalized, and eigvalsh standard 2-D and stacked only; eigvalsh standard forms accept read-only/owned inputs and do not accept mutable views. eigh mutable, eigvalsh generalized 2-D/stacked, and both builders are not implemented. Verification is runtime-CI."
+      },
+      "cpu": {
+        "eigh": "CPU BLAS: runtime-CI covers OpenBLAS (all forms) and Accelerate (non-builder forms); MKL, BLIS, AOCL, KML, and Accelerate builders are compile-only; no successful builder solve. Details: [CPU BLAS]({cpu_blas_link}).",
+        "eigvalsh": "CPU BLAS: runtime-CI covers OpenBLAS (all forms) and Accelerate (non-builder forms); MKL, BLIS, AOCL, KML, and Accelerate builders are compile-only; no successful builder solve. KML lacks stacked eigvalsh forms (not implemented, route none, not verified; InvalidLayout); KML 2-D tuple forms discard eigenvectors and the KML builder requires caller-set eigvals_only = true; wrong or omitted values are InvalidValue. Details: [CPU BLAS]({cpu_blas_link}).",
+        "both": "CPU BLAS: runtime-CI covers OpenBLAS (all forms) and Accelerate non-builder forms; MKL, BLIS, AOCL, KML, and Accelerate builders are compile-only; no successful builder solve. KML implements all eigh forms; lacks stacked eigvalsh forms (not implemented, route none, not verified; InvalidLayout); KML 2-D tuple forms discard eigenvectors; KML builder requires caller-set eigvals_only = true; wrong/omitted values are InvalidValue. See [CPU BLAS]({cpu_blas_link})."
+      },
+      "gpu": "CUDA (cuSOLVER) and HIP (hipSOLVER) require the matching runtime; builders are 2-D with drivers evd/gvd only, and generalized forms use the typed sygvd path where the generic Xsygvd route is unavailable (HIP also accepts Effective compute policy only). Verification is runtime-manual on one named host and configuration; host-CI-only and compile-only CI are not runtime evidence.",
+      "endpoint": {
+        "eigh": "DeviceCudaPinned (alias DeviceHipPinned in the HIP prelude) is the pinned transfer endpoint, not a compute device: eigh is not applicable (route none, verification not verified), never not implemented.",
+        "eigvalsh": "DeviceCudaPinned (alias DeviceHipPinned in the HIP prelude) is the pinned transfer endpoint, not a compute device: eigvalsh is not applicable (route none, verification not verified), never not implemented.",
+        "both": "DeviceCudaPinned (alias DeviceHipPinned in the HIP prelude) is the pinned transfer endpoint, not a compute device: eigh and eigvalsh are not applicable (route none, verification not verified), never not implemented."
+      }
+    }
+  }
+}

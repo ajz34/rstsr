@@ -1,0 +1,131 @@
+---
+slug: "/reference/device-support"
+sidebar_label: "Overview"
+sidebar_position: 1
+rstsr_meta:
+  ai_generated: true
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+Generated file — do not edit by hand. Edit the ledger in `book/docs-harness/data/` or the locale files in `book/docs-harness/locales/`, then run `npm run docs:generate` from `book/`. `npm run docs:check` fails if this file is stale.
+:::
+
+# Device support
+
+This page is the reader-facing view of the RSTSR `eigh`/`eigvalsh` capability ledger: which devices and forms are implemented, how each form is routed, what verification exists at the snapshot, and where the gaps are. It is generated from the same data as the machine-readable [capabilities.json](pathname:///data/capabilities.json) and the API `# Device support` blocks.
+
+## Snapshot and scope {#snapshot-and-scope}
+
+Every fact below belongs to one curated snapshot. `reviewed: partial` means the snapshot and its evidence are recorded and consistency-checked, while independent review and maintainer acceptance are still pending.
+
+- RSTSR version: `0.11.0-alpha.1`
+- Public series: `0.11`
+- Snapshot date: 2026-12-16
+- Source commit: `00977b772352b7e84723e7b5bdafba80ab0966c6`
+- Reference pins: NumPy `2.5.2`, Array API `2024.12`
+- Scope: functions `eigh`, `eigh_f`, `eigvalsh`, `eigvalsh_f`; traits `EighAPI`, `EigvalshAPI`; 9 forms on 11 concrete devices
+- Completeness: 9 forms × 11 concrete devices = 99 records (`eigh` + `eigvalsh`), exhaustive within scope; outside scope: `eig` and `eigvals` (general eigenproblems), other linalg functions, and non-linalg tensor APIs
+- Review state: `reviewed: partial` — independent semantic and translation review and maintainer acceptance remain pending
+
+## Device register {#device-register}
+
+The official register contains eleven concrete devices: five public compute classes and one pinned-host transfer endpoint. `DeviceCpu` and `DeviceBLAS` are aliases and never rows. Concrete device links go to the class detail page; feature and source notes follow the table.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — device register (crate, feature, runtime, docs).**
+
+| Concrete device | Device class | Crate | Feature(s) | Runtime | Docs |
+| --- | --- | --- | --- | --- | --- |
+| [`DeviceCpuSerial`](./device-support/serial#device-register) | [Serial](./device-support/serial) | `rstsr-core` | `rstsr-core`: no feature required | CPU host, no external library | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_cpu_serial/device/struct.DeviceCpuSerial.html) |
+| [`DeviceFaer`](./device-support/faer#device-register) | [Faer](./device-support/faer) | `rstsr-core` | `rstsr`: `faer`; `rstsr-core`: `faer` | in-process Rust (faer) | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_faer/device/struct.DeviceFaer.html) |
+| [`DeviceOpenBLAS`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-openblas` | `rstsr`: `openblas`; `rstsr-openblas`: `linalg` | OpenBLAS runtime library | [docs.rs](https://docs.rs/rstsr-openblas/0.11.0-alpha.1/rstsr_openblas/struct.DeviceOpenBLAS.html) |
+| [`DeviceMKL`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-mkl` | `rstsr`: `mkl`; `rstsr-mkl`: `linalg` | Intel MKL runtime library | [docs.rs](https://docs.rs/rstsr-mkl/0.11.0-alpha.1/rstsr_mkl/struct.DeviceMKL.html) |
+| [`DeviceBLIS`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-blis` | `rstsr`: `blis`; `rstsr-blis`: `linalg` | BLIS runtime library | [docs.rs](https://docs.rs/rstsr-blis/0.11.0-alpha.1/rstsr_blis/struct.DeviceBLIS.html) |
+| [`DeviceAOCL`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-aocl` | `rstsr`: `aocl`; `rstsr-aocl`: `linalg` | AMD AOCL runtime library | [docs.rs](https://docs.rs/rstsr-aocl/0.11.0-alpha.1/rstsr_aocl/struct.DeviceAOCL.html) |
+| [`DeviceKML`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-kml` | `rstsr`: `kml`; `rstsr-kml`: `linalg` | KML runtime library | [docs.rs](https://docs.rs/rstsr-kml/0.11.0-alpha.1/rstsr_kml/struct.DeviceKML.html) |
+| [`DeviceAccelerate`](./device-support/cpu-blas#backend-register) | [CPU BLAS](./device-support/cpu-blas) | `rstsr-accelerate` | `rstsr`: `accelerate`; `rstsr-accelerate`: `linalg` | Apple Accelerate framework | [docs.rs](https://docs.rs/rstsr-accelerate/0.11.0-alpha.1/rstsr_accelerate/struct.DeviceAccelerate.html) |
+| [`DeviceCuda`](./device-support/cuda#device-register) | [CUDA](./device-support/cuda) | `rstsr-cuda` | `rstsr`: `cuda` | CUDA driver/runtime and cuSOLVER | [docs.rs](https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/device/struct.DeviceCuda.html) |
+| [`DeviceHip`](./device-support/hip#device-register) | [HIP](./device-support/hip) | `rstsr-hip` | `rstsr`: `hip` | ROCm/HIP runtime and hipSOLVER | [docs.rs](https://docs.rs/rstsr-hip/0.11.0-alpha.1/rstsr_hip/) |
+| [`DeviceCudaPinned`](#transfer-endpoint) | [Transfer endpoint](#transfer-endpoint) | `rstsr-cuda` | `rstsr`: `cuda` | pinned host memory (CUDA); transfer only | [docs.rs](https://docs.rs/rstsr-cuda/0.11.0-alpha.1/rstsr_cuda/pinned/device/struct.DeviceCudaPinned.html) |
+
+### Feature notes, aliases, and source references {#register-notes}
+
+Feature notes, aliases, and source references for the register entries. The machine JSON carries the same fields in structured form.
+
+**Device notes and source references**
+
+- `DeviceCpuSerial` — Always available; no eigensolver implementor. Source: `rstsr-core/src/device_cpu_serial/device.rs`, `rstsr-core/src/device_cpu_serial/mod.rs`.
+- `DeviceFaer` — Default CPU device family; `faer` feature. Source: `rstsr-core/src/device_faer/device.rs`, `rstsr-linalg-traits/src/faer_impl/eigh.rs`, `rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`.
+- `DeviceOpenBLAS` — Tier 1 runtime CI for the recorded forms; builder forms run in `tier1-linalg-traits`. Source: `crates-device/rstsr-openblas/src/lib.rs`, `crates-device/rstsr-openblas/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-openblas/src/linalg_auto_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`.
+- `DeviceMKL` — Compile-only at this snapshot; no runtime CI. Source: `crates-device/rstsr-mkl/src/lib.rs`, `crates-device/rstsr-mkl/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-mkl/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceBLIS` — Compile-only at this snapshot; no runtime CI. Source: `crates-device/rstsr-blis/src/lib.rs`, `crates-device/rstsr-blis/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-blis/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceAOCL` — Compile-only at this snapshot; no runtime CI. Source: `crates-device/rstsr-aocl/src/lib.rs`, `crates-device/rstsr-aocl/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-aocl/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceKML` — Compile-only; 2-D-only `eigvalsh` with stacked refusal. Source: `crates-device/rstsr-kml/src/lib.rs`, `crates-device/rstsr-kml/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-kml/src/linalg_spec_impl/eigvalsh.rs`, `crates-device/rstsr-kml/tests/tests_linalg_func.rs`, `crates-device/rstsr-kml/tests/README.md`.
+- `DeviceAccelerate` — `DeviceAccelerate` only: non-builder forms run in tier 2 on push `main` or PR label `ci:full`; builder forms have compile-only evidence for successful solves (tier 2 may run builder subset-refusal tests; no successful builder solve is recorded). Source: `crates-device/rstsr-accelerate/src/lib.rs`, `crates-device/rstsr-accelerate/src/linalg_auto_impl/eigh.rs`, `crates-device/rstsr-accelerate/src/linalg_auto_impl/eigvalsh.rs`.
+- `DeviceCuda` — Conditional; cuSOLVER; runtime-manual (2026-12-16); not runtime-CI. Source: `crates-device/rstsr-cuda/src/lib.rs`, `crates-device/rstsr-cuda/src/device.rs`, `crates-device/rstsr-cuda/src/linalg/func_impl/eigh.rs`, `crates-device/rstsr-cuda/src/linalg/func_impl/eigvalsh.rs`, `crates-device/rstsr-cuda/src/linalg/doc.md`.
+- `DeviceHip` — Conditional; hipSOLVER; runtime-manual (2026-12-16); not runtime-CI. Source: `crates-device/rstsr-hip/src/lib.rs`, `crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs`, `crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs`, `crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs`, `crates-device/rstsr-hip/support.md`.
+- `DeviceCudaPinned` — Pinned-host transfer endpoint; not a compute device. Source: `crates-device/rstsr-cuda/src/pinned/device.rs`, `crates-device/rstsr-cuda/src/pinned/mod.rs`, `crates-device/rstsr-cuda/src/lib.rs`, `crates-device/rstsr-hip/src/prelude.rs`.
+
+**Feature notes**
+
+- `DeviceFaer`: `faer` is a default facade feature; `faer_as_default` makes `DeviceFaer` the `DeviceCpu` alias.
+- `DeviceOpenBLAS`: One backend feature; the facade enables `rstsr-openblas/openmp` by default.
+- `DeviceMKL`: One backend feature; the runtime MKL library must be available.
+- `DeviceBLIS`: One backend feature; the runtime BLIS library must be available.
+- `DeviceAOCL`: One backend feature; the runtime AOCL library must be available.
+- `DeviceKML`: One backend feature; the runtime KML library must be available.
+- `DeviceAccelerate`: One backend feature; macOS 15 or later on arm64 only.
+- `DeviceCuda`, `DeviceCudaPinned`: `cuda` enables the crate; its linalg module is unconditional. The cudarc ABI is pinned by a `cuda-*` feature, `CUDARC_CUDA_VERSION`, or the build system; docs.rs builds with `docs` and `cutensor` (CUDA 12.6 ABI).
+- `DeviceHip`: `hip` enables the crate; its linalg module is unconditional. docs.rs builds with `docs` and `hiptensor` (toolkit-free `hiprc` ABI pin); runtime requires ROCm/HIP.
+
+**Aliases**
+
+- `DeviceCpu` → `DeviceCpuSerial`, `DeviceFaer`. `DeviceCpu` resolves to `DeviceFaer` when `faer_as_default` is enabled, otherwise to `DeviceCpuSerial`.
+- `DeviceBLAS` → `DeviceOpenBLAS`, `DeviceMKL`, `DeviceBLIS`, `DeviceAOCL`, `DeviceKML`, `DeviceAccelerate`. `DeviceBLAS` resolves to the one enabled CPU BLAS backend in `rstsr::prelude`; it is an alias, not a separate device or row.
+- `DeviceHipPinned` → `DeviceCudaPinned`. `DeviceHipPinned` is a HIP-prelude alias of `DeviceCudaPinned`.
+
+## Transfer endpoint {#transfer-endpoint}
+
+`DeviceCudaPinned` is a pinned-host transfer endpoint in the CUDA crate; the HIP prelude exposes it as the `DeviceHipPinned` alias. It has no compute operation traits, so `eigh` and `eigvalsh` are not applicable to it: all nine forms are recorded as not applicable with route none and verification not verified, never as not implemented. It is not one of the five public compute classes and has no grouped row.
+
+## Function and device index {#function-device-index}
+
+A compact status-only cross-check of the two free functions against the five compute classes; `eigh_f` and `eigvalsh_f` share the forms and statuses of their infallible twins.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — status across recorded forms by function and device class.**
+
+| Function | [Serial](./device-support/serial) | [Faer](./device-support/faer) | [CPU BLAS](./device-support/cpu-blas) | [CUDA](./device-support/cuda) | [HIP](./device-support/hip) |
+| --- | --- | --- | --- | --- | --- |
+| `eigh` / `eigh_f` | not implemented | implemented; not implemented | implemented | conditional | conditional |
+| `eigvalsh` / `eigvalsh_f` | not implemented | implemented; not implemented | implemented; not implemented | conditional | conditional |
+
+Cells list the status values present across the recorded forms for that function and class; a cell with two statuses means some forms are implemented and others are not. Transfer endpoints are not compute classes and are excluded. See Known gaps and the per-class detail pages for the form-level facts.
+
+**Status legend**
+
+- implemented: The form has a route for this device or class and is intended to be callable under its recorded conditions.
+- conditional: A route exists, but a call can be refused at run time under the recorded runtime, policy, library, or gate conditions.
+- not implemented: The form has no route on this device or class; the missing route is recorded in the notes below.
+
+## Known gaps {#known-gaps}
+
+Known gaps and verification limits at this snapshot. Form-level facts are on the class detail pages; the machine JSON records every individual status and evidence link.
+
+- `DeviceCpuSerial` has no `EighAPI` or `EigvalshAPI` implementor: all nine forms are not implemented (route none, verification not verified).
+- Faer gaps: `eigh.standard.mutable` and `eigh.builder`, plus `eigvalsh.generalized.2d`, `eigvalsh.generalized.stacked`, and `eigvalsh.builder`, are not implemented (route none, verification not verified). Implemented Faer forms run in tier 1.
+- CPU BLAS verification is per backend and can differ by backend: runtime-CI for `DeviceOpenBLAS` (all forms), `DeviceAccelerate` (non-builder forms); compile-only for `DeviceMKL` (all forms), `DeviceBLIS` (all forms), `DeviceAOCL` (all forms), `DeviceKML` (its implemented forms; the two stacked `eigvalsh` forms are not implemented), `DeviceAccelerate` (builder forms). Tier 2 runtime CI runs for `DeviceAccelerate` only, and only on push to `main` or on a pull request labeled `ci:full`. See the [CPU BLAS detail page](./device-support/cpu-blas).
+- KML exception: `eigvalsh.standard.stacked` and `eigvalsh.generalized.stacked` are not implemented (route none, verification not verified; run-time `InvalidLayout`); the KML 2-D tuple `eigvalsh` forms (`eigvalsh.standard.2d`, `eigvalsh.generalized.2d`) run the `eigh` path and compute/discard eigenvectors; all four `eigh` forms are implemented, and the KML builder requires caller-provided `eigvals_only = true`, refusing omitted or false values with `InvalidValue` (on accepted calls the solver computes eigenvalues only). KML is compile-only in CI. See the [CPU BLAS detail page](./device-support/cpu-blas#kml-exception).
+- CUDA: all nine forms are conditional and runtime-manual, never runtime-CI. Standard forms use specialized `cusolverDnXsyevd`; generalized forms and the generalized builder branch use a `cusolverDnXsygvd`-then-typed-`?sygvd` fallback chain; builders accept drivers `evd`/`gvd` only; compute policy and failure policy conditions apply. Manual evidence: 2026-12-16 on a-Revomech (NVIDIA GeForce RTX 5070 Laptop GPU), commit `78c4c311`; passed 7 filtered `eigh` entry tests, 5 filtered `eigvalsh` entry tests, and 26 of 28 `test_linalg_entries` (2 `alloc_trace`-gated tests not compiled). Runtime-manual only, not runtime-CI.
+- HIP: all nine forms are conditional and runtime-manual, never runtime-CI. Standard forms use specialized `hipsolverDnXsyevd`; generalized forms and the generalized builder branch use typed `?sygvd`; builders accept drivers `evd`/`gvd` only; hipSOLVER accepts `Effective` only, HIP-only complex diagonal canonicalization applies, and the shared failure policy applies. Manual evidence: 2026-12-16 on MSI (AMD Radeon RX 9070 (gfx1201)), commit `78c4c311`; passed 7 filtered `eigh` entry tests, 5 filtered `eigvalsh` entry tests, 26 of 28 `test_linalg_entries` (2 `alloc_trace`-gated tests not compiled), and 2 `test_eigh_manifest` tests. Runtime-manual only, not runtime-CI.
+- `DeviceCudaPinned` (`DeviceHipPinned` alias) is a transfer endpoint: all nine forms are not applicable (route none, verification not verified).
+- No runtime CI covers MKL, BLIS, AOCL, KML, CUDA, or HIP; CUDA/HIP host-CI-only and compile-only CI evidence are not runtime evidence. No manual run is recorded for MKL, BLIS, AOCL, KML, Accelerate, or `DeviceCpuSerial`.
+
+## Completeness and review {#completeness}
+
+Completeness is declared for the recorded scope only: every combination of the nine forms and eleven concrete devices appears exactly once in the ledger (99 records), and the source scan rejects an unregistered `EighAPI` or `EigvalshAPI` implementor. APIs outside `eigh`/`eigvalsh` are not covered and are not implied to be unsupported. Manual evidence covers only the named host and configuration. `reviewed: partial` remains until independent review and maintainer acceptance.
+
+Exhaustive within the recorded scope: 9 forms × 11 concrete devices = 99 records (`eigh` + `eigvalsh`). Outside scope: `eig` and `eigvals` (general eigenproblems), other linalg functions, and non-linalg tensor APIs.
+
+Snapshot 0.11.0-alpha.1 (2026-12-16, commit 00977b77); `reviewed: partial`. Sources: [capabilities.json](pathname:///data/capabilities.json) and [Device support](./device-support).

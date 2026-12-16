@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot": {
+    "date": "2026-12-16",
+    "source_commit": "00977b772352b7e84723e7b5bdafba80ab0966c6",
+    "reference_pins": {
+      "numpy": "2.5.2",
+      "array_api": "2024.12"
+    }
+  },
+  "scope": {
+    "api_family": "eigh",
+    "functions": [
+      "eigh",
+      "eigh_f",
+      "eigvalsh",
+      "eigvalsh_f"
+    ],
+    "traits": [
+      "EighAPI",
+      "EigvalshAPI"
+    ],
+    "forms": [
+      "eigh.standard",
+      "eigh.standard.mutable",
+      "eigh.generalized",
+      "eigh.builder",
+      "eigvalsh.standard.2d",
+      "eigvalsh.standard.stacked",
+      "eigvalsh.generalized.2d",
+      "eigvalsh.generalized.stacked",
+      "eigvalsh.builder"
+    ],
+    "public_classes": [
+      "Serial",
+      "Faer",
+      "CPU BLAS",
+      "CUDA",
+      "HIP"
+    ],
+    "concrete_devices": [
+      "DeviceCpuSerial",
+      "DeviceFaer",
+      "DeviceOpenBLAS",
+      "DeviceMKL",
+      "DeviceBLIS",
+      "DeviceAOCL",
+      "DeviceKML",
+      "DeviceAccelerate",
+      "DeviceCuda",
+      "DeviceHip",
+      "DeviceCudaPinned"
+    ],
+    "completeness": "exhaustive_within_scope",
+    "outside_scope": [
+      "eig and eigvals (general eigenproblems)",
+      "other linalg functions",
+      "non-linalg tensor APIs"
+    ],
+    "version_source": "Cargo.toml [workspace.package].version",
+    "docs_base": "https://docs.rs",
+    "site_base": "https://restgroup.github.io/rstsr",
+    "book_base": "https://restgroup.github.io/rstsr/docs"
+  }
+}

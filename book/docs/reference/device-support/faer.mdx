@@ -1,0 +1,169 @@
+---
+slug: "/reference/device-support/faer"
+sidebar_label: "Faer"
+sidebar_position: 3
+rstsr_meta:
+  ai_generated: true
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+Generated file — do not edit by hand. Edit the ledger in `book/docs-harness/data/` or the locale files in `book/docs-harness/locales/`, then run `npm run docs:generate` from `book/`. `npm run docs:check` fails if this file is stale.
+:::
+
+# Faer
+
+The Faer class contains one compute device, `DeviceFaer`, enabled by the `faer` feature. Standard and generalized `eigh` and standard `eigvalsh` are implemented and run in tier 1; there is no mutable-view write-back form, no `EighArgs` builder, and no generalized `eigvalsh`.
+
+## Device register {#device-register}
+
+The official register entry for this device: crate, feature requirements, runtime, and exact-version docs link. Feature notes, aliases, and source references follow the table.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — Faer device register (crate, feature, runtime, docs).**
+
+| Concrete device | Crate | Feature(s) | Runtime | Docs |
+| --- | --- | --- | --- | --- |
+| `DeviceFaer` | `rstsr-core` | `rstsr`: `faer`; `rstsr-core`: `faer` | in-process Rust (faer) | [docs.rs](https://docs.rs/rstsr-core/0.11.0-alpha.1/rstsr_core/device_faer/device/struct.DeviceFaer.html) |
+
+**Device notes and source references**
+
+- `DeviceFaer` — Default CPU device family; `faer` feature. Source: `rstsr-core/src/device_faer/device.rs`, `rstsr-linalg-traits/src/faer_impl/eigh.rs`, `rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`.
+
+**Feature notes**
+
+- `DeviceFaer`: `faer` is a default facade feature; `faer_as_default` makes `DeviceFaer` the `DeviceCpu` alias.
+
+**Aliases**
+
+- `DeviceCpu` → `DeviceCpuSerial`, `DeviceFaer`. `DeviceCpu` resolves to `DeviceFaer` when `faer_as_default` is enabled, otherwise to `DeviceCpuSerial`.
+
+## Form coverage {#form-coverage}
+
+Every recorded form for this device or class, with its call forms and verification. Status, route, and verification values are plain text; conditions and behaviors are expanded in the sections below.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — Faer DeviceFaer form coverage.**
+
+| Form key | Call forms | Status | Route | Verification |
+| --- | --- | --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))`; `eigh((a, None))`; `eigh((a, Some(uplo)))` | implemented | specialized | runtime-CI |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | not implemented | none | not verified |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | implemented | composed | runtime-CI |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | not implemented | none | not verified |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))`; `eigvalsh((a, None))`; `eigvalsh((a, Some(uplo)))` | implemented | specialized | runtime-CI |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))`; `eigvalsh((a, None))`; `eigvalsh((a, Some(uplo)))` | implemented | specialized | runtime-CI |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | not implemented | none | not verified |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | not implemented | none | not verified |
+
+**Status legend**
+
+- implemented: The form has a route for this device or class and is intended to be callable under its recorded conditions.
+- not implemented: The form has no route on this device or class; the missing route is recorded in the notes below.
+
+**Route legend**
+
+- specialized: A dedicated eigensolver routine or builder path handles the form.
+- composed: The form is built from other operations rather than one eigensolver call.
+- none: No route exists for the form.
+
+**Verification legend**
+
+- runtime-CI: At least one concrete record is executed in CI; grouped class evidence can differ by backend.
+- not verified: No runtime or compile verification is claimed for this record.
+
+## Conditions and notes {#conditions}
+
+These notes expand the compact table into the conditions, routes, and known gaps that the table cells do not carry. The machine JSON retains every structured condition.
+
+**Device conditions**
+
+- Feature (`rstsr`): `faer`
+- Feature (`rstsr-core`): `faer`
+- Runtime: in-process Rust (faer)
+- Dtypes: `f32`, `f64`, `c32`, `c64`
+- Layout: matrix axes and the default triangle follow the device default order (`RowMajor`: trailing axes and `Lower`; `ColMajor`: leading axes and `Upper`)
+
+**Form conditions and behaviors**
+
+- `eigh.standard` — standard problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: Faer self-adjoint eigensolver; an owned input is accepted unchanged and outputs are freshly allocated.
+  - Ownership: an owned standard input is accepted unchanged and outputs are freshly allocated; a mutable view is not accepted.
+  - Faer standard forms also accept the optional-triangle overloads `(a, None)` and `(a, Some(uplo))`; `None` follows the device order and `Some(uplo)` selects the triangle explicitly.
+- `eigh.standard.mutable` — standard problem, mutable/owned write-back
+  - `DeviceFaer` has no mutable-view overload for `eigh`: an owned standard input is accepted but returns fresh eigenvectors, so there is no write-back form.
+- `eigh.generalized` — generalized problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - composed: Cholesky factorization of the generalized matrix, triangular solves, then the self-adjoint eigensolver.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigh.builder` — 2-D builder
+  - `DeviceFaer` does not implement the `EighArgs`/`EighArgs_` builder; the builder is available on the CPU BLAS, CUDA and HIP devices only.
+- `eigvalsh.standard.2d` — standard problem, 2-D
+  - Shape: 2-D operands
+  - specialized: Faer self-adjoint eigenvalues; an owned input is accepted unchanged and outputs are freshly allocated.
+  - Ownership: an owned input is accepted unchanged and a mutable view is not accepted.
+  - Faer standard forms also accept the optional-triangle overloads `(a, None)` and `(a, Some(uplo))`; `None` follows the device order and `Some(uplo)` selects the triangle explicitly.
+- `eigvalsh.standard.stacked` — standard problem, stacked
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - specialized: Faer self-adjoint eigenvalues; an owned input is accepted unchanged and outputs are freshly allocated.
+  - Ownership: an owned input is accepted unchanged and a mutable view is not accepted.
+  - Faer standard forms also accept the optional-triangle overloads `(a, None)` and `(a, Some(uplo))`; `None` follows the device order and `Some(uplo)` selects the triangle explicitly.
+- `eigvalsh.generalized.2d` — generalized problem, 2-D
+  - No generalized `eigvalsh` implementation exists on `DeviceFaer`; compute generalized eigenvalues with `eigh` and read the eigenvalues field.
+- `eigvalsh.generalized.stacked` — generalized problem, stacked
+  - No generalized `eigvalsh` implementation exists on `DeviceFaer`; compute generalized eigenvalues with `eigh` and read the eigenvalues field.
+- `eigvalsh.builder` — 2-D builder
+  - `DeviceFaer` does not implement the `EighArgs`/`EighArgs_` builder; the builder is available on the CPU BLAS, CUDA and HIP devices only.
+
+## Evidence coverage by form {#evidence-coverage}
+
+Each bullet lists the evidence identifiers referenced by the records of that form on this page; the Evidence section defines every identifier.
+
+- `eigh.standard` — `source.faer`, `test.doc-draft`, `test.faer`, `ci.linalg-traits`, `ci.linalg-traits-doc`
+- `eigh.standard.mutable` — `source.api-traits`, `source.faer`
+- `eigh.generalized` — `source.faer`, `test.doc-draft`, `test.faer`, `ci.linalg-traits`, `ci.linalg-traits-doc`
+- `eigh.builder` — `source.api-traits`, `source.faer`
+- `eigvalsh.standard.2d` — `source.faer`, `test.doc-draft`, `test.faer`, `ci.linalg-traits`, `ci.linalg-traits-doc`
+- `eigvalsh.standard.stacked` — `source.faer`, `test.doc-draft`, `test.faer`, `ci.linalg-traits`, `ci.linalg-traits-doc`
+- `eigvalsh.generalized.2d` — `source.api-traits`, `source.faer`
+- `eigvalsh.generalized.stacked` — `source.api-traits`, `source.faer`
+- `eigvalsh.builder` — `source.api-traits`, `source.faer`
+
+## Evidence {#evidence}
+
+Evidence entries are grouped by type. Runtime-CI and compile-only CI commands are quoted from the workflows; manual runs are dated snapshots on a named host and configuration. Commands run from the repository root. Source and test paths are workspace-relative; the HIP manual commands allow `/opt/rocm/lib` on the loader path.
+
+### Source evidence {#evidence-source}
+
+- `source.api-traits` — **Trait surface and reference implementations**. `EighAPI`, `EigvalshAPI`, `EighArgs`, and `EighArgs_` definitions, dispatch/reference implementations, and the shared CPU BLAS entry templates; scanned for concrete implementors.
+  - Source paths: `rstsr-linalg-traits/src/traits_def.rs`, `rstsr-linalg-traits/src/blas_impl/eigh.rs`, `rstsr-linalg-traits/src/blas_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/faer_impl/eigh.rs`, `rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/ref_impl_blas.rs`
+- `source.faer` — **Faer eigh/eigvalsh implementation**. `DeviceFaer` implementations cover standard and generalized `eigh` and standard `eigvalsh` only; no mutable-view, builder, or generalized `eigvalsh` implementation exists.
+  - Source paths: `rstsr-linalg-traits/src/faer_impl/eigh.rs`, `rstsr-linalg-traits/src/faer_impl/eigvalsh.rs`, `rstsr-linalg-traits/src/traits_def.rs`
+
+### Test evidence {#evidence-test}
+
+- `test.doc-draft` — **Doc-draft eigh/eigvalsh examples**. OpenBLAS and Faer doc examples covering standard, generalized, stacked, mutable/owned, builder, subset refusal, and argument errors; run in `tier1-linalg-traits`.
+  - Test paths: `rstsr-linalg-traits/tests/doc_draft.rs`, `rstsr-linalg-traits/tests/doc_draft/eigh.rs`, `rstsr-linalg-traits/tests/doc_draft/eigh_args.rs`, `rstsr-linalg-traits/tests/doc_draft/eigh_uplo_order.rs`, `rstsr-linalg-traits/tests/doc_draft/eigvalsh.rs`
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `test.faer` — **Faer functional tests**. Faer `eigh`/`eigvalsh` functional tests for f64 and c64, including generalized and generalized-ND cases; no generalized `eigvalsh` claim for Faer.
+  - Test paths: `rstsr-linalg-traits/tests/test_faer_func/func_f64.rs`, `rstsr-linalg-traits/tests/test_faer_func/func_c64.rs`
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+
+### CI evidence {#evidence-ci}
+
+- `ci.linalg-traits` — **linalg-traits tier 1 runtime**. Runs doc-draft and Faer integration tests, including OpenBLAS builder examples, on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier1-linalg-traits.yml`
+  - Evidence level: runtime-CI
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --test "*" --release --features="faer" -- --test-threads=1`
+- `ci.linalg-traits-doc` — **linalg-traits tier 1 doctests**. Runs `rstsr-linalg-traits` doctests (API documentation examples, including OpenBLAS and Faer `eigh`/`eigvalsh` examples) on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier1-linalg-traits.yml`
+  - Evidence level: runtime-CI
+  - Commands:
+    - `RSTSR_DEV=1 cargo test -p rstsr-linalg-traits --doc --release --features faer -- --test-threads=1`
+
+Snapshot 0.11.0-alpha.1 (2026-12-16, commit 00977b77); `reviewed: partial`. Sources: [capabilities.json](pathname:///data/capabilities.json) and [Device support](../device-support).

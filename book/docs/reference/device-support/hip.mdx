@@ -1,0 +1,199 @@
+---
+slug: "/reference/device-support/hip"
+sidebar_label: "HIP"
+sidebar_position: 6
+rstsr_meta:
+  ai_generated: true
+  date: "2026-12-16"
+  rstsr_version: "0.11.0-alpha.1"
+  reviewed: partial
+---
+
+:::warning
+Generated file — do not edit by hand. Edit the ledger in `book/docs-harness/data/` or the locale files in `book/docs-harness/locales/`, then run `npm run docs:generate` from `book/`. `npm run docs:check` fails if this file is stale.
+:::
+
+# HIP
+
+The HIP class contains one compute device, `DeviceHip`, enabled by the `hip` feature. All nine forms are conditional on a ROCm/HIP runtime and hipSOLVER, with recorded compute-policy, driver, failure-policy, and HIP-only complex canonicalization conditions; runtime verification is a dated manual run on one host, not CI.
+
+## Device register {#device-register}
+
+The official register entry for this device: crate, feature requirements, runtime, and exact-version docs link. Feature notes, aliases, and source references follow the table.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — HIP device register (crate, feature, runtime, docs).**
+
+| Concrete device | Crate | Feature(s) | Runtime | Docs |
+| --- | --- | --- | --- | --- |
+| `DeviceHip` | `rstsr-hip` | `rstsr`: `hip` | ROCm/HIP runtime and hipSOLVER | [docs.rs](https://docs.rs/rstsr-hip/0.11.0-alpha.1/rstsr_hip/) |
+
+**Device notes and source references**
+
+- `DeviceHip` — Conditional; hipSOLVER; runtime-manual (2026-12-16); not runtime-CI. Source: `crates-device/rstsr-hip/src/lib.rs`, `crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs`, `crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs`, `crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs`, `crates-device/rstsr-hip/support.md`.
+
+**Feature notes**
+
+- `DeviceHip`: `hip` enables the crate; its linalg module is unconditional. docs.rs builds with `docs` and `hiptensor` (toolkit-free `hiprc` ABI pin); runtime requires ROCm/HIP.
+
+## Form coverage {#form-coverage}
+
+Every recorded form for this device or class, with its call forms and verification. Status, route, and verification values are plain text; conditions and behaviors are expanded in the sections below.
+
+**RSTSR 0.11.0-alpha.1, snapshot 2026-12-16 — HIP DeviceHip form coverage.**
+
+| Form key | Call forms | Status | Route | Verification |
+| --- | --- | --- | --- | --- |
+| `eigh.standard` | `eigh(a)`; `eigh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigh.standard.mutable` | `eigh(a.view_mut())`; `eigh(a)` | conditional | specialized | runtime-manual |
+| `eigh.generalized` | `eigh((a, b))`; `eigh((a, b, uplo))`; `eigh((a, b, uplo, eig_type))` | conditional | specialized | runtime-manual |
+| `eigh.builder` | `eigh(EighArgs::default().a(..).build()?)`; `eigh(EighArgs::default().a(..).b(..).build()?)` | conditional | specialized | runtime-manual |
+| `eigvalsh.standard.2d` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigvalsh.standard.stacked` | `eigvalsh(a)`; `eigvalsh((a, uplo))` | conditional | specialized | runtime-manual |
+| `eigvalsh.generalized.2d` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | conditional | specialized | runtime-manual |
+| `eigvalsh.generalized.stacked` | `eigvalsh((a, b))`; `eigvalsh((a, b, uplo))`; `eigvalsh((a, b, uplo, eig_type))` | conditional | specialized | runtime-manual |
+| `eigvalsh.builder` | `eigvalsh(EighArgs::default().a(..).eigvals_only(true).build()?)`; `eigvalsh(EighArgs::default().a(..).b(..).eigvals_only(true).build()?)` | conditional | specialized | runtime-manual |
+
+**Status legend**
+
+- conditional: A route exists, but a call can be refused at run time under the recorded runtime, policy, library, or gate conditions.
+
+**Route legend**
+
+- specialized: A dedicated eigensolver routine or builder path handles the form.
+
+**Verification legend**
+
+- runtime-manual: Runtime execution is recorded only in a dated manual run on a named host and configuration, not in CI.
+
+## Conditions and notes {#conditions}
+
+These notes expand the compact table into the conditions, routes, and known gaps that the table cells do not carry. The machine JSON retains every structured condition.
+
+**Device conditions**
+
+- Feature (`rstsr`): `hip`
+- Runtime: ROCm/HIP runtime and hipSOLVER
+- Dtypes: `f32`, `f64`, `c32`, `c64`
+- Layout: matrix axes and the default triangle follow the device default order (`RowMajor`: trailing axes and `Lower`; `ColMajor`: leading axes and `Upper`)
+- Compute policy: default `Effective`; `Emulated` and `Reduced` are refused, and hipSOLVER accepts `Effective` only (`Pedantic` and `Performant` are refused)
+- Failure policy: a failed slice is NaN-filled and recorded in the stream poison slot; `linalg_check_info` raises the solver error instead
+- Manual evidence: 2026-12-16, commit `78c4c311`; verification is runtime-manual, not runtime-CI.
+- HIP complex canonicalization: the imaginary part of the packed complex diagonal of A is zeroed on device before the standard and typed generalized eigensolver calls; for generalized pencils, A only, never B. CUDA is unchanged.
+
+**Form conditions and behaviors**
+
+- `eigh.standard` — standard problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: `hipsolverDnXsyevd` through the shared `cusolverDnXsyevd` translation.
+  - Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.
+- `eigh.standard.mutable` — standard problem, mutable/owned write-back
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: `hipsolverDnXsyevd` through the shared `cusolverDnXsyevd` translation.
+  - Ownership: a mutable or owned standard input is overwritten with the eigenvectors; a read-only input returns fresh tensors.
+- `eigh.generalized` — generalized problem
+  - Shape: 2-D and stacked operands (batch axes per device order)
+  - specialized: typed hipSOLVER `?sygvd`; the generic Xsygvd route is not compiled for hipSOLVER.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigh.builder` — 2-D builder
+  - Shape: strictly 2-D operands (`EighArgs`/`EighArgs_` builder)
+  - Builder standard driver: `evd`
+  - Builder generalized driver: `gvd`
+  - standard uses `hipsolverDnXsyevd`; generalized uses typed `?sygvd`.
+  - Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.
+  - Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.
+- `eigvalsh.standard.2d` — standard problem, 2-D
+  - Shape: 2-D operands
+  - specialized: `hipsolverDnXsyevd` through the shared `cusolverDnXsyevd` translation.
+  - Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched.
+- `eigvalsh.standard.stacked` — standard problem, stacked
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - specialized: `hipsolverDnXsyevd` through the shared `cusolverDnXsyevd` translation.
+  - Ownership: a mutable or owned input may be overwritten as scratch and must be treated as destroyed; a read-only input is left untouched.
+- `eigvalsh.generalized.2d` — generalized problem, 2-D
+  - Shape: 2-D operands
+  - specialized: typed hipSOLVER `?sygvd`; the generic Xsygvd route is not compiled for hipSOLVER.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigvalsh.generalized.stacked` — generalized problem, stacked
+  - Shape: stacked operands (at least 3-D; batch axes per device order)
+  - specialized: typed hipSOLVER `?sygvd`; the generic Xsygvd route is not compiled for hipSOLVER.
+  - Ownership: generalized tuple inputs are read-only and the outputs are freshly allocated.
+- `eigvalsh.builder` — 2-D builder
+  - Shape: strictly 2-D operands (`EighArgs`/`EighArgs_` builder)
+  - Builder standard driver: `evd`
+  - Builder generalized driver: `gvd`
+  - standard uses `hipsolverDnXsyevd`; generalized uses typed `?sygvd`.
+  - Builder contract: `EighArgs`/`EighArgs_` take borrowed 2-D `TensorReference` operands; `eigh` requires `eigvals_only = false` and writes eigenvectors into a mutable `a`, `eigvalsh` requires `eigvals_only = true`, the wrong setting is refused with `InvalidValue`, and subset options are refused with `UnImplemented`.
+  - Builder scratch: a mutable `a` passed to `eigvalsh` may be overwritten as scratch; a mutable `b` may be overwritten with its Cholesky factor; immutable operands stay untouched.
+
+## Evidence coverage by form {#evidence-coverage}
+
+Each bullet lists the evidence identifiers referenced by the records of that form on this page; the Evidence section defines every identifier.
+
+- `eigh.standard` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigh.standard.mutable` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigh.generalized` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigh.builder` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigvalsh.standard.2d` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigvalsh.standard.stacked` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigvalsh.generalized.2d` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigvalsh.generalized.stacked` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+- `eigvalsh.builder` — `source.hip`, `test.hip-entry`, `test.hip-develop`, `ci.tier3-hip-host`, `ci.tier3-hip-linalg`, `ci.tier3-hip-compile`, `manual.hip`
+
+## Evidence {#evidence}
+
+Evidence entries are grouped by type. Runtime-CI and compile-only CI commands are quoted from the workflows; manual runs are dated snapshots on a named host and configuration. Commands run from the repository root. Source and test paths are workspace-relative; the HIP manual commands allow `/opt/rocm/lib` on the loader path.
+
+### Source evidence {#evidence-source}
+
+- `source.hip` — **HIP sources, drivers, and support statement**. HIP crate surface, shared sources, typed `sygvd` driver with HIP-only complex diagonal canonicalization, build configuration, and the `support.md` policy statement.
+  - Source paths: `crates-device/rstsr-hip/src/lib.rs`, `crates-device/rstsr-hip/support.md`, `crates-device/rstsr-hip/build.rs`, `crates-device/rstsr-hip/src/linalg/func_impl/eigh.rs`, `crates-device/rstsr-hip/src/linalg/func_impl/eigvalsh.rs`, `crates-device/rstsr-hip/src/linalg/hip-doc.md`, `crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/xsyevd.rs`, `crates-device/rstsr-hip/src/driver_impl/cusolver/eigh/sygvd.rs`
+
+### Test evidence {#evidence-test}
+
+- `test.hip-entry` — **HIP entry_linalg_hip**. HIP shared linalg entry; manual runs filtered `eigh` (7 tests) and `eigvalsh` (5 tests) across the f64/c64 shared bodies.
+  - Test paths: `crates-device/rstsr-hip/tests/entry_linalg_hip.rs`, `crates-device/rstsr-hip/tests/README.md`
+- `test.hip-develop` — **HIP entry_develop linalg and manifest tests**. HIP development entry: 26 `test_linalg_entries` passed (28 defined, 2 `alloc_trace`-gated) and both `test_eigh_manifest` c32 tests passed.
+  - Test paths: `crates-device/rstsr-hip/tests/entry_develop/main.rs`, `crates-device/rstsr-hip/tests/entry_develop/test_linalg_entries.rs`, `crates-device/rstsr-hip/tests/entry_develop/test_eigh_manifest.rs`
+
+### CI evidence {#evidence-ci}
+
+- `ci.tier3-hip-host` — **HIP host-side unit tests**. Runs HIP host-side `--lib` tests without a GPU or ROCm on every pull request and push to `main`.
+  - Workflow: `.github/workflows/tier3-hip.yml`
+  - Evidence level: host-CI-only
+  - Commands:
+    - `cargo test -p rstsr-hip --lib --release --features docs -- --test-threads=1`
+- `ci.tier3-hip-linalg` — **HIP host-side linalg entry and builder tests**. Runs `entry_develop` linalg builder/entry tests on the host with `alloc_trace`; device cases skip without a GPU, so this is host-CI-only evidence.
+  - Workflow: `.github/workflows/tier3-hip.yml`
+  - Evidence level: host-CI-only
+  - Commands:
+    - `cargo test -p rstsr-hip --test entry_develop test_linalg --release --features "docs,alloc_trace" -- --test-threads=1`
+- `ci.tier3-hip-compile` — **HIP hardware-suite compile**. Compiles the HIP hardware test suite (`--all-targets --no-run`) without running it; compile-only evidence.
+  - Workflow: `.github/workflows/tier3-hip.yml`
+  - Evidence level: compile-only
+  - Commands:
+    - `cargo test -p rstsr-hip --all-targets --no-run --release --features "docs,hiptensor"`
+
+### Manual evidence {#evidence-manual}
+
+- `manual.hip` — **Manual HIP run (2026-12-16)**. AMD Radeon RX 9070 (gfx1201) on MSI, HIP 7.17.26434, hipSOLVER 3.8.0, rocSOLVER 3.38.0; the commands ran the filtered `eigh`/`eigvalsh` entry tests, `test_linalg_entries`, and `test_eigh_manifest`. This covers one host and configuration only; it does not cover other GPUs, ROCm versions, or runtime CI.
+  - Verification: runtime-manual
+  - Host: MSI
+  - Device: AMD Radeon RX 9070 (gfx1201)
+  - Driver: HIP 7.17.26434
+  - Date: 2026-12-16
+  - Commit: `78c4c3115bfd9fa350a9b7b2fc81af32306278b6`
+  - Libraries:
+    - hipSOLVER: `3.8.0`
+    - rocSOLVER: `3.38.0`
+  - Commands:
+    - `LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_linalg_hip eigh -- --test-threads=1 --nocapture`
+    - `LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_linalg_hip eigvalsh -- --test-threads=1 --nocapture`
+    - `LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_develop test_linalg_entries -- --test-threads=1 --nocapture`
+    - `LD_LIBRARY_PATH=/opt/rocm/lib RUST_BACKTRACE=1 cargo test -p rstsr-hip --test entry_develop test_eigh_manifest -- --test-threads=1 --nocapture`
+  - Outcome:
+    - `eigh` entry tests: 7 passed
+    - `eigvalsh` entry tests: 5 passed
+    - `test_linalg_entries`: 26 passed (28 defined, 2 `alloc_trace`-gated tests not compiled)
+    - `test_eigh_manifest`: 2 passed
+
+Snapshot 0.11.0-alpha.1 (2026-12-16, commit 00977b77); `reviewed: partial`. Sources: [capabilities.json](pathname:///data/capabilities.json) and [Device support](../device-support).

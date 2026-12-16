@@ -1,0 +1,505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rstsr:docs-harness:capabilities:1.0.0",
+  "title": "RSTSR docs harness capabilities projection",
+  "description": "Machine-readable capability ledger published at book/static/data/capabilities.json. Generated deterministically by book/docs-harness/generate.mjs from data/snapshot.json, data/devices.json, and data/eigh.json. The top-level checksum covers the UTF-8 JSON text with the checksum field omitted (two-space indentation, trailing newline).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generator",
+    "version",
+    "series",
+    "release_tag",
+    "snapshot",
+    "scope",
+    "urls",
+    "closed_vocabularies",
+    "legends",
+    "presentation",
+    "counts",
+    "public_classes",
+    "aliases",
+    "devices",
+    "forms",
+    "records",
+    "evidence",
+    "checksum"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "generator": { "const": "book/docs-harness/generate.mjs" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
+    "series": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+    "release_tag": { "type": "string", "pattern": "^rstsr-v" },
+    "snapshot": { "$ref": "#/$defs/snapshot" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "urls": { "$ref": "#/$defs/urls" },
+    "closed_vocabularies": { "$ref": "#/$defs/closedVocabularies" },
+    "legends": { "$ref": "#/$defs/legends" },
+    "presentation": { "$ref": "#/$defs/presentation" },
+    "counts": { "$ref": "#/$defs/counts" },
+    "public_classes": { "type": "array", "items": { "$ref": "#/$defs/publicClass" } },
+    "aliases": { "type": "array", "items": { "$ref": "#/$defs/alias" } },
+    "devices": { "type": "array", "items": { "$ref": "#/$defs/device" }, "minItems": 1 },
+    "forms": { "type": "array", "items": { "$ref": "#/$defs/form" }, "minItems": 1 },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" }, "minItems": 1 },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" }, "minItems": 1 },
+    "checksum": { "$ref": "#/$defs/checksum" }
+  },
+  "$defs": {
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "source_commit", "reference_pins"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "source_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "reference_pins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numpy", "array_api"],
+          "properties": {
+            "numpy": { "type": "string" },
+            "array_api": { "type": "string" }
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "api_family",
+        "functions",
+        "traits",
+        "forms",
+        "public_classes",
+        "concrete_devices",
+        "completeness",
+        "outside_scope",
+        "version_source",
+        "docs_base",
+        "site_base",
+        "book_base"
+      ],
+      "properties": {
+        "api_family": { "const": "eigh" },
+        "functions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "traits": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "forms": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "public_classes": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "concrete_devices": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "completeness": { "const": "exhaustive_within_scope" },
+        "outside_scope": { "type": "array", "items": { "type": "string" } },
+        "version_source": { "const": "Cargo.toml [workspace.package].version" },
+        "docs_base": { "const": "https://docs.rs" },
+        "site_base": { "type": "string", "pattern": "^https://" },
+        "book_base": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "urls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book", "machine_json", "docs_base", "eigh_api", "eigvalsh_api", "cpu_blas_detail"],
+      "properties": {
+        "book": { "type": "string", "pattern": "^https://" },
+        "machine_json": { "type": "string", "pattern": "^https://" },
+        "docs_base": { "const": "https://docs.rs" },
+        "eigh_api": { "type": "string", "pattern": "^https://docs\\.rs/" },
+        "eigvalsh_api": { "type": "string", "pattern": "^https://docs\\.rs/" },
+        "cpu_blas_detail": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "closedVocabularies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "route", "verification", "evidence_levels", "evidence_types"],
+      "properties": {
+        "status": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "route": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "verification": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "evidence_levels": { "type": "array", "items": { "$ref": "#/$defs/evidenceLevel" } },
+        "evidence_types": { "type": "array", "items": { "$ref": "#/$defs/evidenceType" } }
+      }
+    },
+    "legends": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "route", "verification", "evidence_levels", "evidence_types"],
+      "properties": {
+        "status": { "type": "object", "additionalProperties": { "type": "string" } },
+        "route": { "type": "object", "additionalProperties": { "type": "string" } },
+        "verification": { "type": "object", "additionalProperties": { "type": "string" } },
+        "evidence_levels": { "type": "object", "additionalProperties": { "type": "string" } },
+        "evidence_types": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewed", "class_summary_policy", "manual_evidence_policy", "grouping"],
+      "properties": {
+        "reviewed": { "const": "partial" },
+        "class_summary_policy": { "type": "string" },
+        "manual_evidence_policy": { "type": "string" },
+        "grouping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cpu_blas_runtime_ci",
+            "cpu_blas_compile_only",
+            "cpu_blas_not_verified",
+            "accelerate_trigger",
+            "manual_cuda",
+            "manual_hip"
+          ],
+          "properties": {
+            "cpu_blas_runtime_ci": { "type": "string" },
+            "cpu_blas_compile_only": { "type": "string" },
+            "cpu_blas_not_verified": { "type": "string" },
+            "accelerate_trigger": { "type": "string" },
+            "manual_cuda": { "type": "string" },
+            "manual_hip": { "type": "string" }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "records",
+        "concrete_devices",
+        "public_classes",
+        "forms",
+        "by_api",
+        "by_class",
+        "by_role",
+        "transfer_endpoint_records",
+        "by_device",
+        "by_status",
+        "by_verification",
+        "by_route",
+        "by_form",
+        "evidence"
+      ],
+      "properties": {
+        "records": { "type": "integer", "minimum": 1 },
+        "concrete_devices": { "type": "integer", "minimum": 1 },
+        "public_classes": { "type": "integer", "minimum": 1 },
+        "forms": { "type": "integer", "minimum": 1 },
+        "by_api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eigh", "eigvalsh"],
+          "properties": {
+            "eigh": { "type": "integer", "minimum": 1 },
+            "eigvalsh": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "by_class": {
+          "type": "object",
+          "description": "Public compute classes only; transfer endpoints are excluded and counted separately.",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        },
+        "by_role": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["compute", "transfer"],
+          "properties": {
+            "compute": { "type": "integer", "minimum": 1 },
+            "transfer": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "transfer_endpoint_records": { "type": "integer", "minimum": 0 },
+        "by_device": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+        "by_status": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "by_verification": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "by_route": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "by_form": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "source", "test", "ci", "manual"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 1 },
+            "source": { "type": "integer", "minimum": 0 },
+            "test": { "type": "integer", "minimum": 0 },
+            "ci": { "type": "integer", "minimum": 0 },
+            "manual": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "publicClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "position", "page_slug", "device_ids", "book_url", "summary"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "position": { "type": "integer", "minimum": 1 },
+        "page_slug": { "type": "string" },
+        "device_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "book_url": { "type": "string", "pattern": "^https://" },
+        "summary": { "type": "string" }
+      }
+    },
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "targets", "note", "source_refs"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^Device" },
+        "targets": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "note": { "type": "string" },
+        "source_refs": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "featureRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crate", "features"],
+      "properties": {
+        "crate": { "type": "string" },
+        "features": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "class",
+        "role",
+        "page_slug",
+        "crate",
+        "rust_path",
+        "features",
+        "feature_note",
+        "runtime_key",
+        "runtime",
+        "platform_key",
+        "docs_rs_path",
+        "docs_url",
+        "book_url",
+        "source_refs",
+        "aliases",
+        "note"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^Device" },
+        "class": { "type": ["string", "null"] },
+        "role": { "enum": ["compute", "transfer"] },
+        "page_slug": { "type": ["string", "null"] },
+        "crate": { "type": "string" },
+        "rust_path": { "type": "string" },
+        "features": { "type": "array", "items": { "$ref": "#/$defs/featureRequirement" }, "minItems": 1 },
+        "feature_note": { "type": ["string", "null"] },
+        "runtime_key": { "type": "string" },
+        "runtime": { "type": "string" },
+        "platform_key": { "type": ["string", "null"] },
+        "docs_rs_path": { "type": "string" },
+        "docs_url": { "type": "string", "pattern": "^https://docs\\.rs/" },
+        "book_url": { "type": "string", "pattern": "^https://" },
+        "source_refs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "api", "label", "call_forms"],
+      "properties": {
+        "id": { "type": "string" },
+        "api": { "enum": ["eigh", "eigvalsh"] },
+        "label": { "type": "string" },
+        "call_forms": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "device_call_forms": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "feature",
+            "runtime",
+            "dtype",
+            "shape",
+            "layout",
+            "platform",
+            "runtime-trigger",
+            "evidence-context",
+            "compute-policy",
+            "failure-policy",
+            "manual-evidence",
+            "driver-standard",
+            "driver-generalized"
+          ]
+        },
+        "crate": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "value": { "type": "string" },
+        "evidence": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "feature" } } },
+          "then": { "required": ["crate", "values"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": ["runtime", "shape", "layout", "platform", "runtime-trigger", "evidence-context", "compute-policy", "failure-policy"]
+              }
+            }
+          },
+          "then": { "required": ["value"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "manual-evidence" } } },
+          "then": { "required": ["evidence"] }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["dtype", "driver-standard", "driver-generalized"] } } },
+          "then": { "required": ["values"] }
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "form",
+        "api",
+        "device",
+        "device_class",
+        "status",
+        "route",
+        "route_detail",
+        "verification",
+        "lifecycle",
+        "gap_kind",
+        "reason",
+        "reason_text",
+        "behavior",
+        "conditions",
+        "call_forms",
+        "evidence"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "form": { "type": "string" },
+        "api": { "enum": ["eigh", "eigvalsh"] },
+        "device": { "type": "string", "pattern": "^Device" },
+        "device_class": { "type": ["string", "null"] },
+        "status": { "$ref": "#/$defs/status" },
+        "route": { "$ref": "#/$defs/route" },
+        "route_detail": { "type": ["string", "null"] },
+        "verification": { "$ref": "#/$defs/verification" },
+        "lifecycle": { "enum": ["active", "deprecated", "removed"] },
+        "gap_kind": { "enum": ["absent", "runtime-refusal", "transfer-endpoint", null] },
+        "reason": { "type": ["string", "null"] },
+        "reason_text": { "type": ["string", "null"] },
+        "behavior": { "type": "array", "items": { "type": "string" } },
+        "conditions": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "call_forms": { "type": ["array", "null"], "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "status": { "enum": ["implemented", "conditional", "not implemented", "not applicable"] },
+    "route": { "enum": ["specialized", "composed", "generic", "fallback chain", "emulated", "none"] },
+    "verification": { "enum": ["runtime-CI", "runtime-manual", "host-CI-only", "compile-only", "not verified"] },
+    "evidenceLevel": { "enum": ["runtime-CI", "host-CI-only", "compile-only"] },
+    "evidenceType": { "enum": ["source", "test", "ci", "manual"] },
+    "evidenceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "title", "scope"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "$ref": "#/$defs/evidenceType" },
+        "kind": { "enum": ["surface", "absence", "implementation", "runtime-refusal", "transfer-endpoint"] },
+        "title": { "type": "string" },
+        "scope": { "type": "string" },
+        "paths": { "type": "array", "items": { "type": "string" } },
+        "commands": { "type": "array", "items": { "type": "string" } },
+        "workflow": { "type": "string" },
+        "verification": { "$ref": "#/$defs/evidenceLevel" },
+        "host": { "type": "string" },
+        "device": { "type": "string" },
+        "driver": { "type": "string" },
+        "libraries": { "type": "object", "additionalProperties": { "type": "string" } },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "entry_eigh", "entry_eigvalsh", "linalg_entries"],
+          "properties": {
+            "status": { "const": "passed" },
+            "entry_eigh": { "$ref": "#/$defs/outcomeCount" },
+            "entry_eigvalsh": { "$ref": "#/$defs/outcomeCount" },
+            "linalg_entries": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["passed", "defined", "gated_out", "command_index"],
+              "properties": {
+                "passed": { "type": "integer", "minimum": 1 },
+                "defined": { "type": "integer", "minimum": 1 },
+                "gated_out": { "type": "integer", "minimum": 0 },
+                "command_index": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "eigh_manifest": { "$ref": "#/$defs/outcomeCount" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["source", "test"] } } },
+          "then": { "required": ["paths"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "ci" } } },
+          "then": { "required": ["commands", "workflow", "verification"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "manual" } } },
+          "then": {
+            "required": ["commands", "host", "device", "driver", "libraries", "date", "commit", "outcome"]
+          }
+        }
+      ]
+    },
+    "outcomeCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "command_index"],
+      "properties": {
+        "passed": { "type": "integer", "minimum": 1 },
+        "command_index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "checksum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "target", "value"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "target": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
